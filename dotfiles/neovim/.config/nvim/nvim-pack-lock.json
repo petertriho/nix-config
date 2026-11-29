@@ -17,11 +17,11 @@
       "src": "https://github.com/vidocqh/auto-indent.nvim"
     },
     "blink-ripgrep.nvim": {
-      "rev": "f6d9fb8b939e7478899eb2762f6cbc78f12b8f0e",
+      "rev": "9fcf7d9e76efbcc0fb31417e1d9af5c271c05bfc",
       "src": "https://github.com/mikavilpas/blink-ripgrep.nvim"
     },
     "blink.cmp": {
-      "rev": "3d3631f641e6e9b60066f269f435d23c524ceeb0",
+      "rev": "05fec02922375f9a1e43df377105ef2bcb644f35",
       "src": "https://github.com/saghen/blink.cmp",
       "version": "'main'"
     },
@@ -210,7 +210,7 @@
       "src": "https://github.com/nvim-tree/nvim-tree.lua"
     },
     "nvim-treesitter": {
-      "rev": "52773f0d13a0c11d0c3ef33c14ab6ecc1c17148b",
+      "rev": "ff9ed1238a7ddc18bdce65b5ef94e62b441fb5f1",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
@@ -260,7 +260,7 @@
       "src": "https://github.com/cenk1cenk2/schema-companion.nvim"
     },
     "schemastore.nvim": {
-      "rev": "6ad680dc81c58ae141c4e7533164ca54d65db2a0",
+      "rev": "b3025386000bbaacb3d63565011f33e726084116",
       "src": "https://github.com/b0o/schemastore.nvim"
     },
     "scope.nvim": {
@@ -292,7 +292,7 @@
       "src": "https://github.com/tenxsoydev/tabs-vs-spaces.nvim"
     },
     "tmux-oil.nvim": {
-      "rev": "7ec14752992e715fb7e50788839c61a0bad66440",
+      "rev": "02d3012dcdb857c4120f9e15e12a394ec4035464",
       "src": "https://github.com/minhyeoky/tmux-oil.nvim"
     },
     "todo-comments.nvim": {
