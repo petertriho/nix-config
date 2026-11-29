@@ -39,7 +39,7 @@ in
       dotenv-linter
       golangci-lint
       google-java-format
-      hadolint
+      stable.hadolint # unstable deps language-docker and spdx reject GHC 9.12.4 time and Cabal-syntax
       htmlhint
       luaPackages.luacheck
       # python3Packages.vulture

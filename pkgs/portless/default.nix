@@ -15,8 +15,8 @@ stdenv.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "vercel-labs";
     repo = "portless";
-    rev = "6aa7bf2656abd385fed065ed52516c9acb111830";
-    hash = "sha256-02lLSiCyykpCNscoNl1Bb93XF64iCLS3e0KrndXf2Sc=";
+    rev = "83ed9d00cfdf352ea5056d31e9da774868c857c7";
+    hash = "sha256-+G1foKHzUUScz61QetLGmMM9Llwu00e0pg2pC32UJhg=";
   };
 
   # The workspace also holds the Next.js docs site, tests, and examples.

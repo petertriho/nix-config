@@ -12,22 +12,22 @@ let
   assets = {
     x86_64-linux = {
       url = "https://github.com/dondai44423/donsetch/releases/download/v${version}/donsetch-linux-x64.tar.gz";
-      hash = "sha256-GE9GdxK7ZYTslVIBa9BKYPpKKUInBE1cZINc/jnQn64=";
+      hash = "sha256-Cvs5xqcKl79oWVHZTfO1SMikm8sl8tOTuP542FnfS6s=";
     };
     aarch64-linux = {
       url = "https://github.com/dondai44423/donsetch/releases/download/v${version}/donsetch-linux-arm64.tar.gz";
-      hash = "sha256-1a2v+zyOnhTK1X9iqdUrEkwZxv3eNx98FCp+qCwnSWc=";
+      hash = "sha256-886StwvmWzFMtD6w61x/pxw1EdAbltjBm2KDnIxILcU=";
     };
     aarch64-darwin = {
       url = "https://github.com/dondai44423/donsetch/releases/download/v${version}/donsetch-darwin-arm64.tar.gz";
-      hash = "sha256-UPtgCaQ1xvHpizU5wT7UgUextZzqRd0vlXRE5BT/y3c=";
+      hash = "sha256-qd3ydpyavIwnefhdYuESKffLGxC2sDdWEwMmdgRNrJ8=";
     };
     x86_64-darwin = {
       url = "https://github.com/dondai44423/donsetch/releases/download/v${version}/donsetch-darwin-x64.tar.gz";
-      hash = "sha256-X1byG0H4Y3bFVnIi4+qlZ5FhvWeITpvsgQ9ISMJlEjQ=";
+      hash = "sha256-m0cOArJYedX02MlBa6bp1z1ZDjDrErld4/HZJ0kZsAI=";
     };
   };
-  version = "5.6.0";
+  version = "5.6.1";
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "donsetch";

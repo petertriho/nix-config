@@ -67,27 +67,10 @@ let
         buildInputs = (old.buildInputs or [ ]) ++ [ final.libgit2 ];
       });
 
-      # Without subPackages, buildGoModule also installs the CI runner in
-      # scripts/test as bin/test, which shadows coreutils test on PATH.
-      # nixos-rebuild then fails its `test -f .../nixos-version` check.
-      gh-stack = prev.gh-stack.overrideAttrs { subPackages = [ "." ]; };
-
       # Fixed upstream in NixOS/nixpkgs@eeae8a6c12.
       zizmor = prev.zizmor.overrideAttrs (old: {
         buildInputs = (old.buildInputs or [ ]) ++ [ final.aws-lc ];
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ final.pkg-config ];
-      });
-
-      # Nix 2.35 `nix flake metadata` reports the flake's store path but does not
-      # copy the source there. nix-update then fails on `getFlake <path>` with
-      # "opening file ... No such file or directory". `nix flake prefetch` copies
-      # the source and reports the same path and `dir` fields.
-      nix-update = prev.nix-update.overridePythonAttrs (old: {
-        postPatch = (old.postPatch or "") + ''
-          substituteInPlace nix_update/options.py \
-            --replace-fail '["nix", "flake", "metadata", "--json"]' '["nix", "flake", "prefetch", "--json", "."]' \
-            --replace-fail 'path = metadata.get("path")' 'path = metadata.get("storePath")'
-        '';
       });
 
       pythonPackagesExtensions = prev.pythonPackagesExtensions or [ ] ++ [
