@@ -13,6 +13,7 @@
     inputs.stylix.darwinModules.stylix
     outputs.systemModules.darwin
     ./modules/homebrew.nix
+    ./modules/spotlight.nix
     ./modules/system.nix
   ];
 
