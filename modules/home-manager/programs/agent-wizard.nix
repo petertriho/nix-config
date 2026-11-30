@@ -51,9 +51,14 @@ in
             matcher = "^(startup|resume|clear|compact|fork)$";
             # The hook writes a temp file under ${TMPDIR:-/tmp} and exits 0 if
             # it cannot. The nono Claude profile leaves TMPDIR unset and can
-            # write only Claude's own /tmp/claude-$UID.
+            # write only Claude's own /tmp/claude-$UID. Paseo and Orca agents
+            # read the same settings.json, so the guard keeps taw from
+            # recording their sessions as the session of a tmux pane. Orca sets
+            # ORCA_TERMINAL_HANDLE in its terminals and ORCA_AGENT_SESSION_ID
+            # in its chats. A tmux server started in an Orca terminal inherits
+            # ORCA_TERMINAL_HANDLE, so an agent in a tmux pane still records.
             hooks = [
-              (sessionStartHook ''d="''${TMPDIR:-/tmp/claude-$(id -u)}"; mkdir -m 700 -p "$d" 2>/dev/null; TMPDIR="$d" bash "$HOME/.claude/hooks/taw-agent-state.sh" session'')
+              (sessionStartHook ''[ -n "''${PASEO_AGENT_ID:-}" ] || { [ -z "''${TMUX_PANE:-}" ] && [ -n "''${ORCA_TERMINAL_HANDLE:-}''${ORCA_AGENT_SESSION_ID:-}" ]; } || { d="''${TMPDIR:-/tmp/claude-$(id -u)}"; mkdir -m 700 -p "$d" 2>/dev/null; TMPDIR="$d" bash "$HOME/.claude/hooks/taw-agent-state.sh" session; }'')
             ];
           }
         ];

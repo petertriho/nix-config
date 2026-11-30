@@ -42,11 +42,18 @@ in
       (lib.mkIf config.programs.claude-code.enable {
         programs.claude-code.settings.hooks =
           let
+            # Paseo and Orca agents read the same settings.json. Skip them, so
+            # they never set the status of a tmux window. A clean environment
+            # is not enough: without TMUX_PANE, workmux can find a window from
+            # the working directory. Orca sets ORCA_TERMINAL_HANDLE in its
+            # terminals and ORCA_AGENT_SESSION_ID in its chats. A tmux server
+            # started in an Orca terminal inherits ORCA_TERMINAL_HANDLE, so an
+            # agent in a tmux pane still reports.
             setStatus = status: {
               hooks = [
                 {
                   type = "command";
-                  command = "workmux set-window-status ${status}";
+                  command = ''[ -n "''${PASEO_AGENT_ID:-}" ] || { [ -z "''${TMUX_PANE:-}" ] && [ -n "''${ORCA_TERMINAL_HANDLE:-}''${ORCA_AGENT_SESSION_ID:-}" ]; } || workmux set-window-status ${status}'';
                 }
               ];
             };
