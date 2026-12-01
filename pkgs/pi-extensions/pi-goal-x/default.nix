@@ -7,14 +7,14 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "pi-goal-x";
-  version = "0.35.4-unstable-2026-11-28";
+  version = "0.35.5-unstable-2026-11-30";
 
   # Pinned snapshot of upstream main.
   src = fetchFromGitHub {
     owner = "tmonk";
     repo = "pi-goal-x";
-    rev = "8cd2d9dcc39e8e5d4a12bcf516d83c68503e4f6e";
-    hash = "sha256-CFq0s3CIBywqtFT2Vme4J8hhIv+DlEV02Y8N95zS06g=";
+    rev = "1c589ef7cde1189cfe056376000996fd301b350c";
+    hash = "sha256-59oXq9zWT5V6gPaUeFdb1HU90b1wady7wfC2mU2mLvw=";
   };
 
   nativeBuildInputs = [

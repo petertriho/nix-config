@@ -7,13 +7,13 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "impeccable";
-  version = "skill-v4.12.0-unstable-2026-11-28";
+  version = "skill-v4.12.1-unstable-2026-12-01";
 
   src = fetchFromGitHub {
     owner = "pbakaus";
     repo = "impeccable";
-    rev = "89dd7ea1627fa5a68fc528212293fa9e46ee8972";
-    hash = "sha256-yMm1mF37wylkAVxwTASKbimgk1pCkMjIy8NCs3QTFDI=";
+    rev = "d0a9235405a0e7878f6dc674679806d580fd5d8e";
+    hash = "sha256-3Mk7z3OK1w3pnsjrjyArI82W3L6G2q7TWHI1ZLPLO/o=";
   };
 
   nativeBuildInputs = [
