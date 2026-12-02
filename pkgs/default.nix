@@ -30,9 +30,6 @@ with pkgs;
   portless = callPackage ./portless { };
   pybetter = callPackage ./pybetter { inherit pkgs; };
   python-validity = callPackage ./python-validity { };
-  repowise = callPackage ./repowise {
-    inherit (inputs) uv2nix pyproject-nix pyproject-build-systems;
-  };
   sort-package-json = callPackage ./sort-package-json { };
   spotlight-exclude = callPackage ./spotlight-exclude { };
   strix = callPackage ./strix { };

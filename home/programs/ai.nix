@@ -303,7 +303,6 @@ in
     playwriter.enable = false;
     portless.enable = true;
     rea.enable = lib.mkDefault false;
-    repowise.enable = false;
     superpowers.enable = false;
     taste-skill = {
       enable = false;

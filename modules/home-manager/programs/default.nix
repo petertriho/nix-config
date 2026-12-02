@@ -24,7 +24,6 @@
     ./playwriter.nix
     ./portless.nix
     ./rea.nix
-    ./repowise.nix
     ./superpowers.nix
     ./taste-skill.nix
     ./terraform-skill.nix
