@@ -34,9 +34,6 @@ with pkgs;
     inherit (inputs) uv2nix pyproject-nix pyproject-build-systems;
   };
   sort-package-json = callPackage ./sort-package-json { };
-  spawnpoint = callPackage ./spawnpoint {
-    inherit (inputs) uv2nix pyproject-nix pyproject-build-systems;
-  };
   spotlight-exclude = callPackage ./spotlight-exclude { };
   strix = callPackage ./strix { };
   superpowers = callPackage ./superpowers { };

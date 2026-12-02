@@ -304,7 +304,6 @@ in
     portless.enable = true;
     rea.enable = lib.mkDefault false;
     repowise.enable = false;
-    spawnpoint.enable = false;
     superpowers.enable = false;
     taste-skill = {
       enable = false;

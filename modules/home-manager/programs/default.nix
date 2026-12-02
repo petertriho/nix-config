@@ -25,7 +25,6 @@
     ./portless.nix
     ./rea.nix
     ./repowise.nix
-    ./spawnpoint.nix
     ./superpowers.nix
     ./taste-skill.nix
     ./terraform-skill.nix
