@@ -205,10 +205,14 @@ or `Plan` prompt needs only the question, the folder, and the report.
 - **Gone.** When you did not stop the agent yourself, read the result and
   tell the user. Do not resume the agent by yourself. Ask the user first. The
   next `SendMessage` reopens the agent on the same pi session.
-- **Starting for more than 2 minutes.** The panel shows the time. pi in the
-  window may show an error, or the agent extension did not load, so the
-  prompt did not start. Use `AgentRead`, and tell the user what the screen
-  shows.
+- **Starting for more than 2 minutes.** The panel shows the time. The shell
+  of the window may still run a hook, for example one that builds a
+  development environment, and pi starts after it. pi in the window may also
+  show an error, or the agent extension did not load, so the prompt did not
+  start. Use `AgentRead`, and tell the user what the screen shows.
+- **An error that starts with "pi did not start".** The shell of the window
+  did not run the launch command. Use `AgentRead`, and tell the user what
+  the screen shows. The next `SendMessage` launches the agent again.
 - **`/new`, `/resume`, or `/fork` in this session.** The agents belong to the
   pi session that started them. After a switch, the panel shows only the
   agents of the new session. The results of the other agents wait until

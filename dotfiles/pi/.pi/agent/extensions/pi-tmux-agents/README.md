@@ -137,17 +137,21 @@ grants it in the nono profile of pi.
 
 | File | Writer | Content |
 | ---- | ------ | ------- |
-| `meta.json` | CLI | `id`, `name`, `cwd`, `session`, `session_dir`, `window_base`, `window_name`, `window_id`, `pane`, `pi_session`, `lead_session`, `lead_pane`, `model`, `thinking`, `pi_args`, `agent_type`, `description`, `tools`, `auto_stop`, `worktree`, `branch`, `base`, `consumed`, `launch_count`, `launch_seq`, `launched_at`, `gone_reported`, `stopped`, and `created`. |
+| `meta.json` | CLI | `id`, `name`, `cwd`, `session`, `session_dir`, `window_base`, `window_name`, `window_id`, `pane`, `pi_session`, `lead_session`, `lead_pane`, `model`, `thinking`, `pi_args`, `agent_type`, `description`, `tools`, `auto_stop`, `worktree`, `branch`, `base`, `consumed`, `launch_count`, `launch_seq`, `launched_at`, `launch_started`, `launch_failed`, `gone_reported`, `stopped`, and `created`. |
 | `system-prompt.md` | CLI | A copy of `--system-prompt-file`. Each launch passes it again with `--append-system-prompt`, as it passes `--tools`. |
-| `turns.jsonl` | Agent mode | One JSON line for each event: `{seq, event, text, message, session_id, ts}`. This is the shape of the `tmux-worker` file `turn-signal.sh`. `seq` is the line number. |
+| `turns.jsonl` | Agent mode, `deliver` | One JSON line for each event: `{seq, event, text, message, session_id, ts}`. This is the shape of the `tmux-worker` file `turn-signal.sh`. `seq` is the line number. `deliver` writes only an `error` event, when pi does not start. |
 | `inbox/` | CLI | One file for each request: `<20-digit epoch ns>-message.txt` or `<20-digit epoch ns>-abort`. The CLI writes a dot file, then renames it. Agent mode skips dot files and deletes each request that it handled. |
 | `session.json` | Agent mode | `{session_id, session_file}`. The result card shows the session file. |
 | `pi.exit` | `launch` | The exit status of pi. |
+| `deliver.log` | `deliver` | One line for each launch command that `deliver` types, and the reason when pi does not start. |
 
 `launch_seq` is the last `seq` in `turns.jsonl` at the last launch. `list`
 shows `starting` until a newer line exists. `consumed` is the last `seq` that
 `pull` or `wait` reported. `gone_reported` is the `launch_count` of the last
-`gone` record, so `gone` comes once for each launch.
+`gone` record, so `gone` comes once for each launch. `launch_started` is the
+`launch_count` of the last launch that ran `launch`. `launch_failed` is the
+`launch_count` of a launch that `deliver` gave up on. Then the agent does not
+run, and `send` launches it again.
 
 The writers lock with `mkdir`. Agent mode appends under `.turns.lock`. The
 CLI changes `meta.json` under `.meta.lock`, and writes a temp file that it
@@ -171,6 +175,19 @@ or `pi.exit` exists without a newer event. It is never in `turns.jsonl`.
   fetched first. An existing path is used only when it is a worktree of the
   same repository on the branch. The CLI never removes a worktree or a
   branch.
+- The agent window starts the interactive shell of the user, so the shell
+  hooks (direnv) run before pi. `spawn` and `send` start `deliver` with
+  `tmux run-shell -b`, and return at once. `deliver` types the `launch`
+  command only when the shell waits for a command line: the shell is the
+  only process in the foreground process group of the terminal, and the
+  terminal is not in canonical mode, for 5 polls in a row. Typed keys are
+  not safe before that, because a program that a shell hook runs, such as
+  the devenv progress display, can read and drop them. When `launch` does not
+  start, `deliver` sends `Ctrl-C`, waits for the shell again, and types the
+  command again, up to 5 times. After 5 dropped commands, or after
+  `PI_TMUX_AGENTS_DELIVER_TIMEOUT` seconds (default 600) without a shell that
+  waits for a command line, `deliver` adds an `error` event that starts with
+  "pi did not start".
 - A new tmux window gets the environment of the process that creates it. An
   agent therefore gets the environment of the lead pi, including `PATH`.
   `launch` unsets `PI_SESSION_ID`, `PI_SESSION_FILE`, `PI_PROVIDER`,

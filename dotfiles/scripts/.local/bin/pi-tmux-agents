@@ -5,8 +5,10 @@
 #
 # An agent runs in a window of a tmux session, in a folder that the caller
 # prepared (usually a git worktree). The window starts the user's interactive
-# shell, and spawn types "pi-tmux-agents launch <id>" into it, so the shell
-# hooks (direnv) run before pi starts. In that pi, the global pi extension
+# shell, and "pi-tmux-agents launch <id>" is typed into it, so the shell hooks
+# (direnv) run before pi starts. A background deliver job types the command
+# only when the shell waits for a command line, because a program that a
+# shell hook runs can read and drop typed keys. In that pi, the global pi extension
 # pi-tmux-agents runs in agent mode: it appends one JSON line for each event
 # to <state>/<id>/turns.jsonl, and it delivers the requests that this script
 # writes to <state>/<id>/inbox/. pull, wait, and list read turns.jsonl.
@@ -20,6 +22,10 @@ prog=pi-tmux-agents
 # The agent windows get PI_TMUX_AGENTS_STATE_DIR from open_window, because a
 # tmux window does not inherit the environment of spawn.
 state_root="${PI_TMUX_AGENTS_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/pi-tmux-agents}"
+# Seconds that deliver waits for a shell that does not read a command line,
+# for example while a shell hook builds a development environment.
+deliver_timeout=${PI_TMUX_AGENTS_DELIVER_TIMEOUT:-600}
+[[ $deliver_timeout =~ ^[1-9][0-9]*$ ]] || deliver_timeout=600
 self="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
 
 # Set by resolve and spawn.
@@ -112,6 +118,10 @@ list       Print the agents: id, name, status, target, and cwd. The status is
            one lead session.
 launch     Run pi for the agent. spawn and send type this command into the
            agent window. Do not run it yourself.
+deliver    Wait until the shell of the agent window waits for a command line,
+           then type the launch command into it, and type it again when the
+           shell drops it. When pi does not start, add an error event. spawn
+           and send start it in the background. Do not run it yourself.
 
 Exit codes of wait:
   0    the turn ended (stop)
@@ -131,6 +141,10 @@ Environment:
   XDG_STATE_HOME             the state is in
                              ${XDG_STATE_HOME:-~/.local/state}/pi-tmux-agents/<id>/
   PI_TMUX_AGENTS_STATE_DIR   overrides the state folder
+  PI_TMUX_AGENTS_DELIVER_TIMEOUT
+                             seconds that deliver waits for the shell of a
+                             new agent window to read a command line
+                             (default 600)
 USAGE
 }
 
@@ -266,9 +280,10 @@ pane_alive() {
     [ "$(tmux display-message -p -t "$pane" '#{@pi_tmux_agent_id}' 2>/dev/null)" = "$id" ]
 }
 
-# pi runs, or is about to start, in the agent pane.
+# pi runs, or is about to start, in the agent pane. After deliver gave up on
+# a launch, pi does not start.
 pi_running() {
-    ! meta_true .stopped && [ ! -f "$dir/pi.exit" ] && pane_alive
+    ! meta_true '.stopped or .launch_failed == .launch_count' && [ ! -f "$dir/pi.exit" ] && pane_alive
 }
 
 latest_seq() {
@@ -463,17 +478,116 @@ open_window() {
         '.window_name = $win | .window_id = $wid | .pane = $pane | .stopped = false'
 }
 
-# Types the launch command into the shell of the agent pane.
+# sh_quote <text>: one word for sh, which tmux run-shell uses.
+sh_quote() {
+    printf "'%s'" "${1//\'/\'\\\'\'}"
+}
+
+# Records a new launch, and starts deliver to type the launch command into the
+# shell of the agent pane. tmux runs deliver, so it outlives the caller, also a
+# lead tool call that ends. tmux shows the output of a job in a pane, so the
+# output goes to deliver.log.
 type_launch() {
-    local pane
-    pane=$(meta_get .pane)
     rm -f "$dir/pi.exit"
     # An abort request from before this launch would stop its first turn.
     rm -f "$dir"/inbox/*-abort
     meta_update --argjson seq "$(latest_seq)" --argjson now "$(date +%s)" \
         '.launch_count += 1 | .launch_seq = $seq | .launched_at = $now'
-    tmux send-keys -t "$pane" -l "$(printf '%q launch %q' "$self" "$id")"
-    tmux send-keys -t "$pane" Enter
+    tmux run-shell -b "env PI_TMUX_AGENTS_STATE_DIR=$(sh_quote "$state_root") PI_TMUX_AGENTS_DELIVER_TIMEOUT=$deliver_timeout $(sh_quote "$self") deliver $(sh_quote "$id") $(meta_get .launch_count) >>$(sh_quote "$dir/deliver.log") 2>&1"
+}
+
+# tty_modes <tty>: the modes of a terminal. GNU stty takes -F, BSD stty -f.
+tty_modes() {
+    stty -F "$1" -a 2>/dev/null || stty -f "$1" -a 2>/dev/null
+}
+
+# shell_reads <pane>: the shell of the pane waits for a command line. Only then
+# are typed keys safe: a program that a shell hook runs, such as the progress
+# display of devenv under direnv, can read and drop them. The line editor of
+# the shell is then the only process in the foreground process group of the
+# terminal, and it turned off canonical mode. A shell hook can run in the
+# process group of the shell, so the group must have one process. deliver
+# checks that this holds for some time, because a shell turns off canonical
+# mode a moment before it runs its prompt hooks.
+shell_reads() {
+    local info dead tty fg modes
+    info=$(tmux display-message -p -t "$1" '#{pane_dead} #{pane_tty}' 2>/dev/null) || return 1
+    read -r dead tty <<<"$info"
+    [ "$dead" = 0 ] && [ -n "$tty" ] || return 1
+    fg=$(ps -t "${tty#/dev/}" -o pgid=,tpgid= 2>/dev/null |
+        awk '$1 == $2 { n++ } END { print n + 0 }') || return 1
+    [ "$fg" = 1 ] || return 1
+    modes=$(tty_modes "$tty") || return 1
+    [[ $modes =~ (^|[[:space:]])-icanon([[:space:]]|$) ]]
+}
+
+# append_turn <event> <message>: one event in turns.jsonl, with the lock and the
+# line format of the agent extension.
+append_turn() {
+    local lock="$dir/.turns.lock" tries=0
+    until mkdir "$lock" 2>/dev/null; do
+        tries=$((tries + 1))
+        # A stale lock from a killed writer: take it over after about 1 second.
+        [ "$tries" -lt 20 ] || break
+        sleep 0.05
+    done
+    jq -cn --argjson seq "$(($(latest_seq) + 1))" --arg event "$1" --arg message "$2" \
+        --argjson ts "$(date +%s)" \
+        '{seq: $seq, event: $event, text: "", message: $message, session_id: "", ts: $ts}' \
+        >>"$dir/turns.jsonl"
+    rmdir "$lock" 2>/dev/null || true
+}
+
+deliver_attempts=5
+
+# deliver <agent> <launch>: types the launch command when the shell of the pane
+# waits for a command line, for 5 polls in a row. When pi does not start, the
+# shell dropped the command, and deliver types it again. Before each new try,
+# Ctrl-C clears a part of the command that the shell got, and deliver waits
+# for the new prompt and its hooks. deliver ends when this launch starts, a
+# newer launch replaces it, or the agent is stopped or gone.
+cmd_deliver() {
+    resolve "${1:-}"
+    local launch=${2:-} pane stable=0 attempts=0 clear=false start=$SECONDS reason=""
+    [[ $launch =~ ^[1-9][0-9]*$ ]] || fail 64 "deliver needs the launch number"
+    pane=$(meta_get .pane)
+    while :; do
+        [ "$(meta_get .launch_count)" = "$launch" ] || return 0
+        [ "$(meta_get .launch_started)" != "$launch" ] || return 0
+        ! meta_true .stopped || return 0
+        pane_alive || return 0
+        if shell_reads "$pane"; then
+            stable=$((stable + 1))
+        else
+            stable=0
+        fi
+        if [ "$stable" -ge 5 ]; then
+            stable=0
+            if $clear; then
+                tmux send-keys -t "$pane" C-c
+                clear=false
+            elif [ "$attempts" -ge "$deliver_attempts" ]; then
+                reason="the shell of the pane dropped the launch command $attempts times"
+                break
+            else
+                attempts=$((attempts + 1))
+                note "id=$id launch=$launch types the launch command (try $attempts)"
+                tmux send-keys -t "$pane" -l "$(printf '%q launch %q' "$self" "$id")"
+                tmux send-keys -t "$pane" Enter
+                clear=true
+            fi
+        fi
+        if [ $((SECONDS - start)) -ge "$deliver_timeout" ]; then
+            reason="the shell of the pane did not wait for a command line for ${deliver_timeout}s"
+            break
+        fi
+        sleep 0.1
+    done
+    note "id=$id launch=$launch pi did not start: $reason"
+    # send launches again. The error event reports this launch, so pull does
+    # not also report it as gone.
+    meta_update '.launch_failed = .launch_count | .gone_reported = .launch_count'
+    append_turn error "pi did not start: $reason. Read the pane with: $prog read $id"
 }
 
 # write_inbox <message|abort> [text]: the file name starts with the time in
@@ -730,6 +844,9 @@ cmd_launch() {
         extra+=("$arg")
     done < <(jq -j '.pi_args // [] | .[] | . + "\u0000"' "$dir/meta.json")
     args+=("${extra[@]}")
+    # deliver stops typing the launch command. A launch typed by hand after
+    # deliver gave up runs pi too.
+    meta_update '.launch_started = .launch_count | del(.launch_failed)'
     rm -f "$dir/pi.exit"
     cd "$(meta_get .cwd)"
     set +e
@@ -985,6 +1102,7 @@ main() {
     case $command in
     spawn) cmd_spawn "$@" ;;
     launch) cmd_launch "$@" ;;
+    deliver) cmd_deliver "$@" ;;
     wait) cmd_wait "$@" ;;
     send) cmd_send "$@" ;;
     pull) cmd_pull "$@" ;;
