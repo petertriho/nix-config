@@ -24,13 +24,10 @@ let
       pi-codex-tools
       pi-context-view
       pi-fzfp
-      # pi-goal-x
       pi-vim
     ]
     ++ lib.optional cfg.enablePiLens pi-lens
     ++ [
-      # pi-subagents
-      # pi-tasks
       # pi-vcc
       (pine-of-glass.override { enableContextimate = false; })
     ];

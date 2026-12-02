@@ -19,15 +19,10 @@ in
   };
   pi-context-view = callPackage ./pi-context-view { };
   pi-fzfp = callPackage ./pi-fzfp { };
-  pi-goal-x = callPackage ./pi-goal-x { };
   pi-lens = callPackage ./pi-lens {
     inherit stripNpmManifest updateNpmLock;
   };
   pine-of-glass = callPackage ./pine-of-glass { };
-  pi-subagents = callPackage ./pi-subagents {
-    inherit stripNpmManifest updateNpmLock;
-  };
-  pi-tasks = callPackage ./pi-tasks { };
   pi-vcc = callPackage ./pi-vcc { };
   pi-vim = callPackage ./pi-vim { };
   rpiv-args = callPackage ./rpiv-args { inherit (rpiv-mono) src version; };
