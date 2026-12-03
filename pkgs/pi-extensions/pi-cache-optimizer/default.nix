@@ -6,13 +6,13 @@
 }:
 stdenvNoCC.mkDerivation {
   pname = "pi-cache-optimizer";
-  version = "2.10.10-unstable-2026-12-02";
+  version = "2.10.11-unstable-2026-12-03";
 
   src = fetchFromGitHub {
     owner = "jiangge";
     repo = "pi-cache-optimizer";
-    rev = "bef49c8ab32e0fae65d73307d0e7a060792e3899";
-    hash = "sha256-ZRhWmODqiaioLyxJPlc6fZ2KGf/Ai+MbY9dRyMXkfV4=";
+    rev = "940727b41aab285f34865aefe1c0c32709d8b5fa";
+    hash = "sha256-ZgsLN4W1mdueZF+sTQ95oeZjAVFT8up/u4vcreSmYgs=";
   };
 
   nativeBuildInputs = [ jq ];

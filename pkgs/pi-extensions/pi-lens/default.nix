@@ -41,8 +41,8 @@ buildNpmPackage (finalAttrs: {
   src = fetchFromGitHub {
     owner = "apmantza";
     repo = "pi-lens";
-    rev = "01f4bbfad6ae6b6d8bf7c789dd7805619b63307b";
-    hash = "sha256-ynYSfgGBMqMs21JK7b4mbV4WCoocwkYTBuQN85rcT08=";
+    rev = "3b7d42d651d503f31dba8b1bd52714ab607c5ee0";
+    hash = "sha256-xto7ihqEOXsnaBz7vKBP1F9GOGksem1hyNL57kHei0Y=";
   };
 
   nodejs = nodejs_24;
