@@ -29,6 +29,7 @@ in
     systemd.services.openlinkhub = {
       after = [ "sleep.target" ];
       wantedBy = [ "multi-user.target" ];
+      path = [ pkgs.pciutils ];
 
       unitConfig = {
         StartLimitIntervalSec = 60;
