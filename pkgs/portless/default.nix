@@ -10,13 +10,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "portless";
-  version = "0.19.0-unstable-2026-12-03";
+  version = "0.19.0-unstable-2026-12-04";
 
   src = fetchFromGitHub {
     owner = "vercel-labs";
     repo = "portless";
-    rev = "00c951ed18b9a12f9cd708ef3ef5238b03f02fe2";
-    hash = "sha256-7awB9i41kpqebuCJx5SP4LWv6qHuwFNJq/EwmjEFwOM=";
+    rev = "2eea0bb766b477ecafe6217c93dc526a6c279493";
+    hash = "sha256-OAnU4o28MAn+2m1LFsvxZBoUP/MNjpNUcPcvS4D2jG8=";
   };
 
   # The workspace also holds the Next.js docs site, tests, and examples.
@@ -32,7 +32,7 @@ stdenv.mkDerivation (finalAttrs: {
       ;
     pnpm = pnpm_11;
     fetcherVersion = 5;
-    hash = "sha256-hirSn/Wx6GiqyolK7bVHoDpqys4XNDspTKqSc9mVxGQ=";
+    hash = "sha256-gEilcoMM+vJlxJNNa0bOW86jbCL730ACiLQAh9BhauE=";
   };
 
   nativeBuildInputs = [
