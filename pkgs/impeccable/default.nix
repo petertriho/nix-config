@@ -12,8 +12,8 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   src = fetchFromGitHub {
     owner = "pbakaus";
     repo = "impeccable";
-    rev = "fd00b34ef636a3b69b82e500b18370664dc9274e";
-    hash = "sha256-5WK7hCbvl3iwxQpQhLzzfoRtjkJmSp/Wy4GLR2fN8BQ=";
+    rev = "6c9c26fa99a6ab37e1547fa6fb393f51ceee853b";
+    hash = "sha256-d/LL/bmzigP5A9XKZ/W3pHVVo50wfiWrPsijIwNC7Pc=";
   };
 
   nativeBuildInputs = [

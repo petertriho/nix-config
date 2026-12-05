@@ -17,8 +17,8 @@ stdenvNoCC.mkDerivation {
   src = fetchFromGitHub {
     owner = "google";
     repo = "elephant-goldfish-model";
-    rev = "cdfd9aadb6a75917a5331de95f8f6d995551eb2d";
-    hash = "sha256-Vtl3Bu+Uyn4svCuQ1IoTL2I2/Df6YwS/p39FZAfVhNs=";
+    rev = "d35a61db814c81aa8714aee0087464867e1b9981";
+    hash = "sha256-H41PmgnhIl0CWUJNXm/D86mPPRtRq+LIvLeYqFnNXdk=";
   };
 
   nativeBuildInputs = [ python3 ];
