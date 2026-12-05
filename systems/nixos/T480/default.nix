@@ -18,6 +18,14 @@
 
   services.throttled.enable = lib.mkForce false;
 
+  services.kanata.keyboards.thinkpad = {
+    devices = [
+      "/dev/input/by-path/platform-i8042-serio-0-event-kbd"
+    ];
+    extraDefCfg = "process-unmapped-keys yes";
+    config = (import ../../../modules/system/kanata/keymaps.nix).thinkpad;
+  };
+
   specialisation = {
     powersave.configuration = {
       system.nixos.tags = [ "powersave" ];

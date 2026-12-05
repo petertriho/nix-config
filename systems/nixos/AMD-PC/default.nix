@@ -1,4 +1,8 @@
-{ inputs, ... }: {
+{ inputs, ... }:
+let
+  keymaps = import ../../../modules/system/kanata/keymaps.nix;
+in
+{
   imports = [
     ../desktop
     ./hardware-configuration.nix
@@ -16,6 +20,32 @@
 
   services.input-remapper.enable = true;
   services.openlinkhub.enable = true;
+
+  services.udev.extraRules = ''
+    # Allow browser WebHID configurators to open the MAD 68 Pro R.
+    KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="373b", ATTRS{idProduct}=="10d4", MODE="0660", GROUP="users"
+
+    # Allow browser WebHID configurators to open the Womier SK75 TMR.
+    KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3151", ATTRS{idProduct}=="5030", MODE="0660", GROUP="users"
+  '';
+
+  services.kanata.keyboards = {
+    mad68pror = {
+      devices = [
+        "/dev/input/by-id/usb-Shenzhen_Yizhita_Technology_Co.__Ltd._MAD_68_Pro_R_2024-04-25-event-kbd"
+      ];
+      extraDefCfg = "process-unmapped-keys yes";
+      config = keymaps.mad68pror;
+    };
+
+    sk75tmr = {
+      devices = [
+        "/dev/input/by-id/usb-_SK75_TMR-event-kbd"
+      ];
+      extraDefCfg = "process-unmapped-keys yes";
+      config = keymaps.sk75tmr;
+    };
+  };
 
   system.stateVersion = "25.11";
 }
