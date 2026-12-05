@@ -22,6 +22,7 @@ with pkgs;
   };
   lg-buddy = callPackage ./lg-buddy { };
   impeccable = callPackage ./impeccable { };
+  mddog = callPackage ./mddog { };
   mermaid-ascii = callPackage ./mermaid-ascii { };
   modern-web-guidance = callPackage ./modern-web-guidance { };
   nono-packs = callPackage ./nono-packs { };
