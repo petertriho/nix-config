@@ -9,10 +9,10 @@
       k9s
       kubectl
       kubectl-prof
-      kubectx
+      # kubectx
       # kubernetes-helm
-      kubeswitch
-      kubevpn
+      # kubeswitch
+      # kubevpn
       kubie
       # minikube
       # NOTE: add these to direnv/devenv instead

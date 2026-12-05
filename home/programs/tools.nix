@@ -9,7 +9,7 @@ let
 in
 {
   home.packages = with pkgs; [
-    bun # JavaScript runtime
+    # bun # JavaScript runtime
     chafa # terminal image viewer
     coreutils # GNU core utilities
     # dive # inspect docker images
@@ -32,17 +32,17 @@ in
     jq # JSON processor
     lsof # list open files
     lstr # tree replacement
-    lynx # text-based web browser
+    # lynx # text-based web browser
     mddog # markdown viewer
     # mermaid-ascii # render mermaid diagrams in terminal
-    mermaid-cli # render mermaid diagrams
-    navi # interactive cheatsheet tool
+    # mermaid-cli # render mermaid diagrams
+    # navi # interactive cheatsheet tool
     nix-auth # nix auth for providers (e.g. GitHub)
     nix-update # update Nix packages
     nurl # generate nix fetcher calls
     openssl # for generating certificates
     poppler-utils # PDF utilities (pdftotext, pdfinfo, etc.)
-    python3Packages.pipdeptree # view installed Python packages as a tree
+    # python3Packages.pipdeptree # view installed Python packages as a tree
     ripgrep # search tool
     television # fuzzy finder tui
     # tldr # help pages for command-line tools
@@ -53,7 +53,7 @@ in
     update-nix-fetchgit # update fetchgit URLs in Nix files
     vhs # record terminal sessions as GIFs
     watchexec # run commands when files change
-    unstable.witr # why is this running?
+    # unstable.witr # why is this running?
     wget # network downloader
     yq-go # YAML processor
     zip # zip files

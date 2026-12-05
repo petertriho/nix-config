@@ -24,7 +24,7 @@
       # jujutsu
       mergiraf # git merge conflict resolver
       # rs-git-fsmonitor
-      llm-agents.tuicr
+      # llm-agents.tuicr
       # watchman
       worktrunk
     ];

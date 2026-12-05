@@ -10,7 +10,7 @@
     # gron # make JSON greppable
     grpc-tools # grpc protocol buffer compiler tools
     # pgadmin4 # PostgreSQL administration and management GUI
-    postgresql # PostgreSQL database server
+    # postgresql # PostgreSQL database server
     # python3Packages.pgcli # PostgreSQL CLI with autocompletion
     # rainfrog # Database TUI
     # sqlit-tui # Database TUI
