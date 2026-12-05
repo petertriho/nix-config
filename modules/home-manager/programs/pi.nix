@@ -41,6 +41,7 @@ let
   # Native MCP reads the agent directory, not the shared XDG MCP file.
   # Normalize disabled flags and wrap file-backed environment variables.
   mcpJson = jsonFormat.generate "pi-coding-agent-mcp.json" {
+    "$schema" = "https://pi.dev/schemas/mcp.schema.json";
     mcpServers = lib.mapAttrs (
       name: server:
       (lib.hm.mcp.transformMcpServer {
