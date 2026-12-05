@@ -106,6 +106,12 @@ in
     nomods = [ "lctl a s d f j k l ;" ];
   };
 
+  sk75tmr = mkKeymap {
+    defsrc = [ "lctl a s d f j k l ;" ];
+    base = [ "@cap @a @s @d @f @j @k @l @;" ];
+    nomods = [ "lctl a s d f j k l ;" ];
+  };
+
   darwin = mkKeymap {
     defcfg = lines [
       "(defcfg"
