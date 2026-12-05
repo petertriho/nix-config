@@ -4,7 +4,7 @@
     inputs.vicinae.nixosModules.default
     ../base.nix
     ../modules/desktop-environment
-    ../modules/kanata.nix
+    ../modules/keyboard.nix
     ./audio.nix
     ./bluetooth.nix
     ./bootloader.nix

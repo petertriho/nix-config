@@ -17,10 +17,5 @@
   services.input-remapper.enable = true;
   services.openlinkhub.enable = true;
 
-  hardware.keyboard.qmk = {
-    enable = true;
-    keychronSupport = true;
-  };
-
   system.stateVersion = "25.11";
 }
