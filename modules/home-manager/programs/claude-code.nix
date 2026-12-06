@@ -153,7 +153,7 @@ in
             # value withholds the Artifact tool. DISABLE_ERROR_REPORTING,
             # DISABLE_FEEDBACK_COMMAND, DISABLE_TELEMETRY, and DISABLE_AUTOUPDATER
             # keep its other opt-outs.
-            CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS = 1;
+            # CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS = 1;
             # Code mode also needs the remote gate `tengu_rustling_blossom`.
             # DISABLE_TELEMETRY turns off flag fetches, so the gate reads as
             # unknown and code mode refuses with `no_flags`. The disk-cache
