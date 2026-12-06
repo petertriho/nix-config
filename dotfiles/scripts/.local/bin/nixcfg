@@ -491,6 +491,7 @@ function tool:nix {
     tool:nix:flake
     tool:pkgs:update "$@"
     tool:nix:rebuild
+    tool:nix:scan
     echo_success "Nix update complete"
 }
 
@@ -559,6 +560,26 @@ function tool:nix:rebuild {
     activate_selected_target
     tool:fish
     echo_success "Nix config rebuilt"
+}
+
+# The command dispatcher passes arguments to this function dynamically.
+# shellcheck disable=SC2120
+function tool:nix:scan {
+    if ! command -v vulnscan &> /dev/null; then
+        echo_warning "vulnscan not found, skipping CVE scan"
+        return
+    fi
+
+    echo_header "Scanning installed packages for CVEs"
+    # vulnscan exits 1 when it finds CVEs. The scan only reports, so neither
+    # findings nor a failed scan stop an update or a restore.
+    local status=0
+    vulnscan "$@" || status=$?
+    case "$status" in
+        0) echo_success "No known CVEs found" ;;
+        1) echo_warning "Known CVEs found, see the list above" ;;
+        *) echo_warning "CVE scan failed (exit $status), continuing" ;;
+    esac
 }
 
 function git_path_changed() {
@@ -1148,6 +1169,7 @@ function tool:restore {
 
     tool:nvim:restore
     tool:nix:rebuild
+    tool:nix:scan
     tool:clean
     echo_success "System restore complete"
 }
