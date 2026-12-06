@@ -75,10 +75,8 @@ test("pickMode picks agent, lead, or no mode from the marker variables", () => {
   assert.equal(pickMode({ PI_TMUX_AGENT_ID: "a1", PI_TMUX_AGENT_DIR: "/state/a1" }), "agent");
   assert.equal(pickMode({}), "lead");
   assert.equal(pickMode({ PI_TMUX_AGENT_ID: "a1" }), "none", "an agent without its folder cannot work");
-  for (const marker of ["TMUX_WORKER_ID", "PI_SUBAGENT_ID", "PI_SUBAGENT_SESSION"]) {
-    assert.equal(pickMode({ [marker]: "x" }), "none", marker);
-  }
-  assert.equal(pickMode({ PI_TMUX_AGENT_ID: "", PI_SUBAGENT_ID: "" }), "lead", "empty markers do not count");
+  assert.equal(pickMode({ TMUX_WORKER_ID: "x" }), "none", "TMUX_WORKER_ID");
+  assert.equal(pickMode({ PI_TMUX_AGENT_ID: "", TMUX_WORKER_ID: "" }), "lead", "empty markers do not count");
 });
 
 test("a turn line has the keys, order, and types of turn-signal.sh", () => {

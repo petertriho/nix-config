@@ -72,8 +72,8 @@ spawn      Start pi in a new detached tmux window in --cwd (default: the
            --session-dir, which defaults to --cwd. --lead records the pi
            session of the lead (default: $PI_SESSION_ID). Each --pi-arg passes
            one more argument to pi, at the first launch and at each resume.
-           spawn refuses to run inside an agent: when PI_TMUX_AGENT_ID,
-           TMUX_WORKER_ID, PI_SUBAGENT_ID, or PI_SUBAGENT_SESSION is set.
+           spawn refuses to run inside an agent: when PI_TMUX_AGENT_ID or
+           TMUX_WORKER_ID is set.
            Agent type: --agent-type and --description are labels.
            --system-prompt-file is copied to the state folder and appended
            to the system prompt of pi (--append-system-prompt). --tools is
@@ -183,11 +183,11 @@ expand_home() {
     esac
 }
 
-# A pi agent, a tmux worker, or a pi subagent that starts agents would hide
-# work from the lead and the user.
+# A pi agent or a tmux worker that starts agents would hide work from the
+# lead and the user.
 refuse_nested() {
     local v
-    for v in PI_TMUX_AGENT_ID TMUX_WORKER_ID PI_SUBAGENT_ID PI_SUBAGENT_SESSION; do
+    for v in PI_TMUX_AGENT_ID TMUX_WORKER_ID; do
         [ -z "${!v:-}" ] || fail 64 "$v is set: an agent cannot start pi tmux agents"
     done
 }
@@ -820,10 +820,8 @@ cmd_spawn() {
 cmd_launch() {
     resolve "${1:-}"
     local args=() extra=() arg status session model thinking tools
-    # The variables of an outer pi session would describe the wrong session,
-    # and the subagent markers would turn off agent mode.
-    unset PI_SESSION_ID PI_SESSION_FILE PI_PROVIDER PI_MODEL PI_REASONING_LEVEL \
-        PI_SUBAGENT_ID PI_SUBAGENT_SESSION
+    # The variables of an outer pi session would describe the wrong session.
+    unset PI_SESSION_ID PI_SESSION_FILE PI_PROVIDER PI_MODEL PI_REASONING_LEVEL
     export PI_TMUX_AGENT_ID="$id" PI_TMUX_AGENT_DIR="$dir"
     # The agent extension records the session id that pi really uses, also
     # after /new in the agent window.

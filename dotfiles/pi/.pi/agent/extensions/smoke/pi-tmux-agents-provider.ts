@@ -4,7 +4,6 @@ import { Type } from "typebox";
 
 /**
  * Offline model for the pi-tmux-agents smoke. Never load in production.
- * fake-provider.ts always calls TaskCreate, and this smoke needs other turns.
  * The reply depends on the last user message:
  * - "SLOW <n>": wait n seconds, then reply "slow done". An abort ends it.
  * - "ASK": call SmokeAsk, which opens a confirm dialog, then reply "asked: <answer>".

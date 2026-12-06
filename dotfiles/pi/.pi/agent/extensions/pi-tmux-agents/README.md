@@ -7,9 +7,6 @@ result later as a follow-up message (background). The user can watch each
 agent window and type into it. It is the pi port of the Claude Code
 `tmux-worker` skill, and it does not change `tmux-worker`.
 
-Do not enable `pi-subagents` with this extension. Both register a tool named
-`Agent`.
-
 Home Manager links this directory into the global pi extension directory, so
 every pi session loads it. The implementation targets pi `1.6.0` on Node
 `24.x`. It has no runtime npm dependencies.
@@ -26,10 +23,6 @@ every pi session loads it. The implementation targets pi `1.6.0` on Node
 | Presentation | `presentation/` | The panel, the result card, and the tool rows. |
 | Skill | `skills/pi-tmux-agents/SKILL.md` | The lead procedure. Lead mode adds the folder through `resources_discover`. |
 
-`presentation/ui.ts` is a copy of `pi-subagents/presentation/ui.ts`, so the
-panel and the cards look like those of `pi-subagents`. Its header comment
-names the source. A change to the source does not reach the copy.
-
 ## Modes
 
 `index.ts` reads the environment once, when pi loads the extension:
@@ -37,7 +30,7 @@ names the source. A change to the source does not reach the copy.
 | Environment | Mode |
 | ----------- | ---- |
 | `PI_TMUX_AGENT_ID` and `PI_TMUX_AGENT_DIR` are set | Agent mode |
-| `PI_TMUX_AGENT_ID`, `TMUX_WORKER_ID`, `PI_SUBAGENT_ID`, or `PI_SUBAGENT_SESSION` is set otherwise | No mode. A tmux worker or a pi subagent gets no tools. |
+| `PI_TMUX_AGENT_ID` or `TMUX_WORKER_ID` is set otherwise | No mode. A tmux worker gets no tools. |
 | None of these is set | Lead mode |
 
 An empty variable counts as not set.
@@ -191,8 +184,7 @@ or `pi.exit` exists without a newer event. It is never in `turns.jsonl`.
 - A new tmux window gets the environment of the process that creates it. An
   agent therefore gets the environment of the lead pi, including `PATH`.
   `launch` unsets `PI_SESSION_ID`, `PI_SESSION_FILE`, `PI_PROVIDER`,
-  `PI_MODEL`, `PI_REASONING_LEVEL`, `PI_SUBAGENT_ID`, and
-  `PI_SUBAGENT_SESSION`, then sets `PI_TMUX_AGENT_ID` and
+  `PI_MODEL`, and `PI_REASONING_LEVEL`, then sets `PI_TMUX_AGENT_ID` and
   `PI_TMUX_AGENT_DIR`.
 - A message to a working agent joins its run as a follow-up, and one result
   comes for the combined run.

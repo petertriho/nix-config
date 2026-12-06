@@ -33,8 +33,7 @@ const path = (process.env.PATH ?? "").split(":")
   .filter((entry) => !entry.endsWith("/node_modules/.bin")).join(":");
 const env = { ...process.env, PATH: path, PI_TMUX_AGENTS_STATE_DIR: state };
 for (const name of [
-  "PI_TMUX_AGENT_ID", "PI_TMUX_AGENT_DIR", "TMUX_WORKER_ID", "PI_SUBAGENT_ID",
-  "PI_SUBAGENT_SESSION", "PI_SESSION_ID",
+  "PI_TMUX_AGENT_ID", "PI_TMUX_AGENT_DIR", "TMUX_WORKER_ID", "PI_SESSION_ID",
 ]) delete env[name];
 
 function run(args, extraEnv = {}) {

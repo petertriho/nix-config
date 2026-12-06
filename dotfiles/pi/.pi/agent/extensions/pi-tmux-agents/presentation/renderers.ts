@@ -13,8 +13,7 @@ export const RESULT_TYPE = "pi_tmux_agents_result";
 type CardBg = "toolSuccessBg" | "toolErrorBg" | "customMessageBg";
 
 /**
- * The look of each event. A waiting card uses the background of the
- * pi-subagents "needs help" card (subagent_ping), which has the same state.
+ * The look of each event. A waiting card uses the custom message background.
  */
 export const EVENT_PRESENTATIONS: Readonly<Record<PulledEvent, { state: SemanticState; label: string; bg: CardBg }>> = {
   stop: { state: "completed", label: "turn ended", bg: "toolSuccessBg" },
@@ -146,8 +145,7 @@ export function registerResultRenderer(pi: Pick<ExtensionAPI, "registerMessageRe
   });
 }
 
-// Tool rows follow pi-subagents/presentation/tool-renderers.ts:
-// identity · metadata · state.
+// Tool rows: identity · metadata · state.
 
 export type ToolAction = "agent" | "send" | "read" | "interrupt" | "stop" | "list";
 

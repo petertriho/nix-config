@@ -403,9 +403,6 @@ in
           config.lib.meta.mkDotfilesSymlink "pi/.pi/agent/extensions/pi-message-diagnostics.ts";
         "${cfg.configDir}/extensions/pi-tui-shell.ts".source =
           config.lib.meta.mkDotfilesSymlink "pi/.pi/agent/extensions/pi-tui-shell.ts";
-        # One loadable extension includes the workflow coordinator and provider modules.
-        # "${cfg.configDir}/extensions/pi-subagents".source =
-        #   config.lib.meta.mkDotfilesSymlink "pi/.pi/agent/extensions/pi-subagents";
         "${cfg.configDir}/extensions/pi-history".source =
           config.lib.meta.mkDotfilesSymlink "pi/.pi/agent/extensions/pi-history";
         "${cfg.configDir}/extensions/pi-tmux-agents".source =

@@ -66,7 +66,7 @@ test("stateRoot follows the precedence of the CLI", () => {
   assert.match(stateRoot({}), /\/\.local\/state\/pi-tmux-agents$/);
 });
 
-test("the status mapping uses the pi-subagents states", () => {
+test("the status mapping uses the semantic panel states", () => {
   assert.deepEqual(
     Object.fromEntries(Object.entries(STATUS_PRESENTATIONS).map(([status, p]) => [status, [p.state, p.label]])),
     {

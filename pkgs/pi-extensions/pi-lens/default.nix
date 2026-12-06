@@ -51,7 +51,7 @@ buildNpmPackage (finalAttrs: {
   npmPackFlags = [ "--ignore-scripts" ];
 
   # package.json is stripped in place and the lockfile regenerated from the
-  # stripped manifest is vendored (the pi-tasks / pi-subagents pattern):
+  # stripped manifest is vendored (the pi-tasks pattern):
   #  - @earendil-works/pi-coding-agent is declared both as an optional
   #    peerDependency (pi injects it at runtime) and as a devDependency (for
   #    type-checking). Its nested transitive deps land in npm's lockfile with

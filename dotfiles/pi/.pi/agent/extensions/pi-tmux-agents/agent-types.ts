@@ -31,8 +31,7 @@ function unquote(value: string): string {
 
 /**
  * Parses one definition file. The frontmatter holds one `key: value` pair on
- * each line, as in the pi-subagents agent files. A file without a valid name
- * or description gives no type.
+ * each line. A file without a valid name or description gives no type.
  */
 export function parseAgentType(content: string, path: string, source: AgentType["source"]): AgentType | undefined {
   const match = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n([\s\S]*))?$/.exec(content);

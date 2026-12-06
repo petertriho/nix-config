@@ -11,7 +11,7 @@ export const PANEL_TITLE = "tmux agents";
 /** The panel hides stopped agents. */
 export type PanelStatus = Exclude<AgentStatus, "stopped">;
 
-/** Agent status to the panel states of pi-subagents. The order is the order of the counts. */
+/** Agent status to the semantic panel states. The order is the order of the counts. */
 export const STATUS_PRESENTATIONS: Readonly<Record<PanelStatus, { state: SemanticState; label: string }>> = {
   starting: { state: "starting", label: "starting" },
   working: { state: "running", label: "working" },
@@ -88,7 +88,7 @@ export function renderPanelLines(
   return lines;
 }
 
-/** The widget lines, with the one-column margin of the pi-subagents panel. */
+/** The widget lines, with a one-column margin. */
 export function renderWidgetLines(
   theme: UiTheme,
   agents: readonly ListedAgent[],

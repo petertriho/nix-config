@@ -1,7 +1,3 @@
-// Copied from pi-subagents/presentation/ui.ts, so that the pi-tmux-agents
-// panel and result cards look like those of pi-subagents. The copy is
-// intended: pi-tmux-agents does not import pi-subagents. Copy a change of the
-// source file here to keep the look in step.
 import type { ExtensionContext } from "@earendil-works/pi-coding-agent";
 import {
   stripTerminalSequences,

@@ -18,8 +18,8 @@ their status, and the time since the last change.
 1. Check that `TMUX` is set, with `printenv TMUX`. Outside tmux, tell the
    user and stop.
 2. Check that the `Agent` and `SendMessage` tools exist. pi registers them
-   only in a lead session. A tmux agent, a tmux worker, or a pi subagent
-   cannot start agents. When the tools are missing, tell the user and stop.
+   only in a lead session. A tmux agent or a tmux worker cannot start
+   agents. When the tools are missing, tell the user and stop.
 
 ## Tools
 
