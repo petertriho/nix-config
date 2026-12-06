@@ -157,6 +157,13 @@
         hostsForOutput "homeConfigurations"
       );
 
-      checks.x86_64-linux.t480-encryption = nixpkgs.legacyPackages.x86_64-linux.testers.runNixOSTest ./systems/nixos/T480/encryption-test.nix;
+      checks.x86_64-linux = {
+        t480-encryption = nixpkgs.legacyPackages.x86_64-linux.testers.runNixOSTest ./systems/nixos/T480/encryption-test.nix;
+        t480-secure-boot = nixpkgs.legacyPackages.x86_64-linux.testers.runNixOSTest {
+          imports = [ ./systems/nixos/T480/secure-boot-test.nix ];
+          # secure-boot.nix imports the pinned Lanzaboote module through `inputs`.
+          node.specialArgs = { inherit inputs; };
+        };
+      };
     };
 }
