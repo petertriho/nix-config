@@ -156,5 +156,7 @@
       homeConfigurations = lib.mapAttrs (_: host: getHomeConfiguration host) (
         hostsForOutput "homeConfigurations"
       );
+
+      checks.x86_64-linux.t480-encryption = nixpkgs.legacyPackages.x86_64-linux.testers.runNixOSTest ./systems/nixos/T480/encryption-test.nix;
     };
 }
