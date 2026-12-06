@@ -121,6 +121,13 @@ in
     # unlocked. A locked root account gives no shell there. With
     # users.mutableUsers, this applies only when the account is created, so
     # also install with `nixos-install --no-root-passwd`.
-    users.users.root.hashedPassword = "!";
+    users.users.root = {
+      hashedPassword = "!";
+      # With users.mutableUsers, these options take precedence over
+      # hashedPassword. A value at normal priority elsewhere fails evaluation,
+      # and a lower-priority value is overridden. Only mkForce gets past this.
+      password = null;
+      hashedPasswordFile = null;
+    };
   };
 }
