@@ -602,35 +602,29 @@ M.setup = function()
     local base_config = make_base_config()
     vim.lsp.config("*", base_config)
 
-    local overrides = require("peter.lsp.overrides")
-
-    for server, override in pairs(overrides) do
-        if override.lazy then
-            if override.filetypes and #override.filetypes > 0 then
-                vim.api.nvim_create_autocmd("FileType", {
-                    pattern = override.filetypes,
-                    callback = function()
-                        if override.config then
-                            local config = override.config()
-                            vim.lsp.config(server, config)
-                        end
-                        vim.lsp.enable(server)
-                    end,
-                    once = true,
-                })
-            end
-        else
-            local enabled = true
-            local config = override
-
-            if type(override.config) == "function" then
-                enabled = not override.disabled
-                config = override.config()
-            end
-
-            vim.lsp.config(server, config)
-            vim.lsp.enable(server, enabled)
+    -- With a list, `vim.lsp.enable()` enables nothing if one config file raises an error. So each
+    -- server is enabled alone, and a broken file stops only its own server.
+    local function enable_server(name)
+        local ok, err = pcall(vim.lsp.enable, name)
+        if not ok then
+            vim.notify(string.format("LSP: cannot enable %s: %s", name, err), vim.log.levels.ERROR)
         end
+    end
+
+    local servers = require("peter.lsp.servers")
+
+    for _, name in ipairs(servers.enabled) do
+        enable_server(name)
+    end
+
+    for name, filetypes in pairs(servers.lazy) do
+        vim.api.nvim_create_autocmd("FileType", {
+            pattern = filetypes,
+            callback = function()
+                enable_server(name)
+            end,
+            once = true,
+        })
     end
 end
 
