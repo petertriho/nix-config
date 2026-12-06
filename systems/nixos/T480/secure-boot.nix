@@ -65,5 +65,14 @@ in
       fwupd-efi.enable = false;
       fwupd.environment.FWUPD_EFIAPPDIR = lib.mkForce "${config.services.fwupd.package.fwupd-efi}/libexec/fwupd/efi";
     };
+
+    # The owner PK rejects KEK updates signed by Lenovo's PK. New db
+    # certificates widen what the firmware trusts and change PCR 7, and NixOS
+    # boots only with the owner db key. dbx updates stay available and are
+    # applied manually, followed by TPM re-enrollment.
+    services.fwupd.daemonSettings.DisabledPlugins = [
+      "uefi_db"
+      "uefi_kek"
+    ];
   };
 }
