@@ -9,7 +9,6 @@
 .plans
 .scratch
 .tasks
-.workmux.yaml
 .worktrees
 bench
 docs/superpowers

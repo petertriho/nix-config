@@ -167,18 +167,6 @@
       ts = "tokscale";
       tst = "tokscale --light --today";
       upe = "set -x UV_PROJECT_ENVIRONMENT .venv";
-      wm = "workmux";
-      wma = "workmux add";
-      wmc = "workmux close";
-      wmd = "workmux dashboard";
-      wmi = "workmux init";
-      wml = "workmux list";
-      wmm = "workmux merge";
-      wmo = "workmux open";
-      wmp = "workmux path";
-      wmr = "workmux remove";
-      wpl = "workmux-pull";
-      wps = "workmux-push";
       ysdk = "yarn dlx @yarnpkg/sdks base"; # https://yarnpkg.com/getting-started/editor-sdks#neovim-native-lsp
     }
     // (

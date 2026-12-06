@@ -16,8 +16,9 @@ let
   # does not follow symlinks it finds underneath that path:
   #
   #   * A link to a file or to a whole directory can be named directly
-  #     (`$HOME/.config/workmux/config.yaml`, `$HOME/.gittemplates`). The tracked
-  #     target is granted with it, so the grant survives moves in `dotfiles/`.
+  #     (`$HOME/.config/tmux-agent-wizard/config.toml`, `$HOME/.gittemplates`).
+  #     The tracked target is granted with it, so the grant survives moves in
+  #     `dotfiles/`.
   #   * A real directory holding per-entry links (`$HOME/.config/git`,
   #     `$HOME/.agents/skills`) only gets traversal that way, so name the
   #     tracked target directory (`$HOME/.nix-config/dotfiles/...`) instead.
@@ -100,7 +101,8 @@ in
       default = { };
       description = ''
         Grants merged into every generated profile, for tooling each harness
-        runs regardless of which agent it is (git, workmux, and similar).
+        runs regardless of which agent it is (git, tmux-agent-wizard, and
+        similar).
       '';
     };
 
@@ -108,7 +110,7 @@ in
       type = lib.types.attrsOf grantSubmodule;
       default = { };
       example = lib.literalExpression ''
-        { claude.read_file = [ "$HOME/.config/workmux/config.yaml" ]; }
+        { claude.read_file = [ "$HOME/.config/tmux-agent-wizard/config.toml" ]; }
       '';
       description = ''
         Grants merged into every profile whose `agent` matches the attribute

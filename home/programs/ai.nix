@@ -324,7 +324,6 @@ in
       ];
     };
     terraform-skill.enable = false;
-    workmux.enable = true;
     write-better.enable = true;
   };
   xdg.configFile = { };

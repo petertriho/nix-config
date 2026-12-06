@@ -53,8 +53,7 @@ set -g status-right "#{agent_session_dots} #{agent_indicator} "\
 "#{?window_activity_flag, 󰐰,}"\
 "#{?window_silence_flag, 󰒲,}"\
 "#{?window_marked_flag, 󰃀,}"\
-"#{?pane_synchronized, 󰓦,}"\
-"#{?@workmux_status, #{@workmux_status},}"
+"#{?pane_synchronized, 󰓦,}"
 
 setw -g window-status-separator ""
 setw -g window-status-style "fg=${stylix_fg},bg=${stylix_bg_alt}"
