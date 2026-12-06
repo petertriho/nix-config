@@ -33,7 +33,7 @@ Read these bundled references when needed:
   `architecture-review`.
 - Do not change code under this skill. If the user asks to fix findings, stop the
   review, summarize the actionable findings, and wait for explicit approval before
-  switching to `execute` as a separate workflow.
+  fixing them as a separate workflow.
 - Keep behavior-preserving cleanup of changed code or named files with `simplify`.
 - Do not run this as a mandatory post-edit gate when the user did not ask for a
   review.

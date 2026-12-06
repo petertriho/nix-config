@@ -1,9 +1,6 @@
 # Generated skill evaluation artifacts; existing tracked files remain tracked.
 /dotfiles/agents/.agents/skills/systematic-debugging-workspace/
-/dotfiles/agents/.agents/skills/plan-evaluate-workspace/
-/dotfiles/agents/.agents/skills/execution-review-workspace/
 /dotfiles/agents/.agents/skills/plan-to-tasks-workspace/
-/dotfiles/agents/.agents/skills/execute-workspace/
 /dotfiles/agents/.agents/skills/planner-workspace/
 /dotfiles/agents/.agents/skills/handoff-workspace/
 __pycache__/
