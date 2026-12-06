@@ -28,6 +28,7 @@
     ./superpowers.nix
     ./taste-skill.nix
     ./terraform-skill.nix
+    ./vulnscan.nix
     ./write-better.nix
   ];
 }

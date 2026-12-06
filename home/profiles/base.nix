@@ -24,6 +24,7 @@
     ../programs/starship.nix
     ../programs/tmux.nix
     ../programs/tools.nix
+    ../programs/vulnscan.nix
     ../programs/yazi.nix
   ];
 
