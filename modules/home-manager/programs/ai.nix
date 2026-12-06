@@ -270,21 +270,23 @@ let
     };
   };
 
-  lspClientType = lib.types.submodule {
-    options = {
-      enable = lib.mkOption {
-        type = lib.types.bool;
-        default = true;
-        description = "Whether to expose this LSP capability to the client.";
-      };
+  lspClientType =
+    enableByDefault:
+    lib.types.submodule {
+      options = {
+        enable = lib.mkOption {
+          type = lib.types.bool;
+          default = enableByDefault;
+          description = "Whether to expose this LSP capability to the client.";
+        };
 
-      settings = lib.mkOption {
-        type = lib.types.attrsOf lib.types.anything;
-        default = { };
-        description = "Client-specific LSP settings.";
+        settings = lib.mkOption {
+          type = lib.types.attrsOf lib.types.anything;
+          default = { };
+          description = "Client-specific LSP settings.";
+        };
       };
     };
-  };
 
   lspType = lib.types.submodule {
     options = {
@@ -308,14 +310,18 @@ let
       clients = lib.mkOption {
         type = lib.types.submodule {
           options = {
+            # Off by default, like OpenCode 2, which runs no language servers.
+            # Set `clients."claude-code".enable = true` to render a server.
             "claude-code" = lib.mkOption {
-              type = lspClientType;
+              type = lspClientType false;
               default = { };
               description = "Claude Code rendering settings for this LSP server.";
             };
 
+            # Pi renders servers only into the pi-lens config, which exists
+            # only when `programs.pi-coding-agent.enablePiLens` is set.
             pi = lib.mkOption {
-              type = lspClientType;
+              type = lspClientType true;
               default = { };
               description = "Pi rendering settings for this LSP server.";
             };
