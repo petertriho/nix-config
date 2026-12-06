@@ -37,8 +37,8 @@ async def subject(case, version, args):
     # Exclusive marker survives failures: reruns require a NEW workspace.
     with (run / "started.json").open("x") as stream:
         json.dump({"provider": args.provider, "model": args.model}, stream)
-    env = {k: v for k, v in os.environ.items() if not k.startswith("PI_SUBAGENT")
-           and k not in {"PI_DENY_TOOLS", "PI_SESSION_FILE", "PI_SESSION_ID"}}
+    env = {k: v for k, v in os.environ.items()
+           if k not in {"PI_DENY_TOOLS", "PI_SESSION_FILE", "PI_SESSION_ID"}}
     env.update(EVAL_RUN=str(run), EVAL_VERSION=version,
                EVAL_EXTENSION=str(SOURCE / "fixture-tools.ts"),
                EVAL_PYTHON=sys.executable, PI_SKIP_VERSION_CHECK="1",

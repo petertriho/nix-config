@@ -1,6 +1,6 @@
 ---
 name: tmux-worker
-description: "Start Claude Code workers in tmux windows and get their replies back: start a worker in a worktree or folder, wait for its turn to end, send follow-ups, read its screen, interrupt, stop, and resume it. Use only when the user names tmux for workers or agents, such as \"tmux workers\", \"orchestrate this in tmux\", \"start a claude in tmux for each repo\", or \"send this to the tmux worker\". Do not use for Orca (orchestration, orca-cli), Paseo (paseo), or pi (pi-subagent), and do not use for ordinary subagent or parallel work, which uses built-in subagents."
+description: "Start Claude Code workers in tmux windows and get their replies back: start a worker in a worktree or folder, wait for its turn to end, send follow-ups, read its screen, interrupt, stop, and resume it. Use only when the user names tmux for workers or agents, such as \"tmux workers\", \"orchestrate this in tmux\", \"start a claude in tmux for each repo\", or \"send this to the tmux worker\". Do not use for Orca (orchestration, orca-cli) or Paseo (paseo), and do not use for ordinary subagent or parallel work, which uses built-in subagents."
 allowed-tools: Bash(tmux-worker *)
 ---
 
