@@ -24,23 +24,21 @@
   ];
   boot.extraModulePackages = [ ];
 
+  # The root filesystem is inside the LUKS2 volume from encryption.nix.
   fileSystems."/" = {
-    device = "/dev/disk/by-label/ROOT";
+    device = "/dev/mapper/cryptroot";
     fsType = "ext4";
   };
 
+  # The install sets this volume ID with `mkfs.vfat -i 94f882e8` (#25).
   fileSystems."/boot" = {
-    device = "/dev/disk/by-label/BOOT";
+    device = "/dev/disk/by-uuid/94F8-82E8";
     fsType = "vfat";
     options = [
       "fmask=0077"
       "dmask=0077"
     ];
   };
-
-  swapDevices = [
-    { device = "/dev/disk/by-label/SWAP"; }
-  ];
 
   # Enables DHCP on each ethernet and wireless interface. In case of scripted networking
   # (the default) this is the recommended approach. When using systemd-networkd it's
