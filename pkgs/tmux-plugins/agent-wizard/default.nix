@@ -38,6 +38,7 @@ let
       install -Dm644 "$HOME/.codex/taw-agent-state.sh" "$share/codex/taw-agent-state.sh"
       install -Dm644 "$HOME/.config/opencode/plugins/taw-agent-state.js" "$share/opencode/taw-agent-state.js"
       install -Dm644 "$HOME/.config/opencode/taw-tui-session.js" "$share/opencode/taw-tui-session.js"
+      install -Dm644 "$HOME/.config/opencode/taw-opencode/tui.js" "$share/opencode/taw-opencode/tui.js"
       install -Dm644 "$HOME/.pi/agent/extensions/taw-agent-state.ts" "$share/pi/taw-agent-state.ts"
 
       # Without python3 on the agent's PATH, these hooks exit 0 and report nothing.
@@ -47,7 +48,13 @@ let
           --replace-fail 'python3 - <<' '${lib.getExe python3} - <<'
       done
 
+      # The OpenCode 2 entry only re-exports the TUI plugin, so it does not
+      # name taw. Its import must stay valid beside `taw-tui-session.js`.
+      v2Entry="$share/opencode/taw-opencode/tui.js"
       for file in "$share"/*/*; do
+        if [ "$file" = "$(dirname "$v2Entry")" ]; then
+          continue
+        fi
         if ! grep -qF "$out/bin/taw" "$file"; then
           echo "$file does not name $out/bin/taw" >&2
           exit 1
@@ -57,6 +64,14 @@ let
           exit 1
         fi
       done
+      if ! grep -qF '"../taw-tui-session.js"' "$v2Entry"; then
+        echo "$v2Entry does not re-export ../taw-tui-session.js" >&2
+        exit 1
+      fi
+      if grep -qF '{{' "$v2Entry"; then
+        echo "$v2Entry has an unrendered placeholder" >&2
+        exit 1
+      fi
     '';
 
     meta = {

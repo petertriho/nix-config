@@ -71,10 +71,11 @@ in
       #     "${pkgs.tmuxPlugins.agent-indicator}/share/tmux-plugins/agent-indicator/adapters/codex-notify.sh"
       #   ];
       # })
-      (lib.mkIf (config.programs.opencode.enable) {
-        xdg.configFile."opencode/plugins/opencode-tmux-agent-indicator.js".source =
-          "${pkgs.tmuxPlugins.agent-indicator}/share/agent-indicator/opencode/plugins/opencode-tmux-agent-indicator.js";
-      })
+      # The OpenCode plugin has no OpenCode 2 release (checked 2026-12-06).
+      # (lib.mkIf (config.programs.opencode.enable) {
+      #   xdg.configFile."opencode/plugins/opencode-tmux-agent-indicator.js".source =
+      #     "${pkgs.tmuxPlugins.agent-indicator}/share/agent-indicator/opencode/plugins/opencode-tmux-agent-indicator.js";
+      # })
       (lib.mkIf (config.programs.pi-coding-agent.enable) {
         home.file."${config.programs.pi-coding-agent.configDir}/extensions/tmux-agent-indicator.ts".text =
           # typescript

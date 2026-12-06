@@ -95,17 +95,6 @@ let
   enabledLspFor =
     clientName: lib.filterAttrs (_: server: server.clients.${clientName}.enable) cfg.lsp;
 
-  toOpencodeLsp =
-    _: server:
-    let
-      extensions = map (ft: extensionMap.${ft} or ".${ft}") server.filetypes;
-    in
-    {
-      command = [ server.command ] ++ server.args;
-      inherit extensions;
-    }
-    // server.clients.opencode.settings;
-
   toClaudeCodeLsp =
     _: server:
     {
@@ -144,6 +133,37 @@ let
     "terraform"
     "typescript"
   ];
+
+  # OpenCode 2 MCP server shape: `command` holds the command and its
+  # arguments, and only a disabled server sets `disabled`.
+  toOpencodeMcp =
+    name: server:
+    let
+      enabled = lib.hm.mcp.resolveEnabled server;
+      environment = lib.hm.mcp.renderEnv (path: "{file:${path}}") (server.env or { });
+    in
+    (
+      if (server.url or null) != null then
+        {
+          type = "remote";
+          inherit (server) url;
+        }
+        // lib.optionalAttrs ((server.headers or { }) != { }) { inherit (server) headers; }
+      else
+        {
+          type = "local";
+          command = [ server.command ] ++ (server.args or [ ]);
+        }
+        // lib.optionalAttrs (environment != { }) { inherit environment; }
+    )
+    // lib.optionalAttrs (enabled == false) { disabled = true; }
+    // (cfg.mcp.${name}.clients.opencode.settings or { });
+
+  opencodeMcpServers = lib.mapAttrs toOpencodeMcp (
+    lib.filterAttrs (
+      name: _: cfg.mcp.${name}.clients.opencode.enable or true
+    ) config.programs.mcp.servers
+  );
 
   cleanMcpServer =
     server:
@@ -288,12 +308,6 @@ let
       clients = lib.mkOption {
         type = lib.types.submodule {
           options = {
-            opencode = lib.mkOption {
-              type = lspClientType;
-              default = { };
-              description = "OpenCode rendering settings for this LSP server.";
-            };
-
             "claude-code" = lib.mkOption {
               type = lspClientType;
               default = { };
@@ -423,9 +437,10 @@ in
       xdg.configFile = filesFor "opencode" // skillFilesFor "opencode" "opencode/skills";
       programs.opencode = {
         commands = commandsFor "opencode";
+        # OpenCode 2 runs no language servers, so it gets no LSP rendering.
         settings = {
-          lsp = lib.mapAttrs toOpencodeLsp (enabledLspFor "opencode");
-          plugin = pluginEntriesFor "opencode";
+          plugins = pluginEntriesFor "opencode";
+          mcp.servers = lib.mkIf (config.programs.mcp.enable && opencodeMcpServers != { }) opencodeMcpServers;
         };
       };
     })

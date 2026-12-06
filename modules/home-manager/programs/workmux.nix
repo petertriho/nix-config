@@ -32,8 +32,10 @@ in
         };
       }
       (lib.mkIf config.programs.opencode.enable {
-        xdg.configFile."opencode/plugins/workmux-status.ts".source =
-          "${cfg.package.src}/resources/opencode/plugins/workmux-status.ts";
+        # OpenCode 2 loads `index.ts` as the server part and `tui.ts` as the TUI
+        # part of a plugin directory.
+        xdg.configFile."opencode/plugins/workmux-status".source =
+          "${cfg.package.src}/resources/opencode/v2/workmux-status";
       })
       (lib.mkIf config.programs.pi-coding-agent.enable {
         home.file."${config.programs.pi-coding-agent.configDir}/extensions/workmux-status.ts".source =

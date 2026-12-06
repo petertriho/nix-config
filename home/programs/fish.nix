@@ -141,8 +141,6 @@
       nrs = "nixcfg nix:rebuild";
       ns = "nix search nixpkgs";
       oc = "opencode";
-      ocb = "set -x OPENCODE_AGENT_BUILD_MODEL (models-dev)";
-      ocp = "set -x OPENCODE_AGENT_PLAN_MODEL (models-dev)";
       ops = "openspec";
       opsa = "openspec archive";
       opsas = "openspec archive --skip-specs";

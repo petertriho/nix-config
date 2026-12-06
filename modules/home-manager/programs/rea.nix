@@ -19,13 +19,12 @@ in
     home.packages = [ cfg.package ];
 
     programs = {
-      opencode.settings.mcp.rea = {
+      opencode.settings.mcp.servers.rea = {
         type = "local";
         command = [
           (lib.getExe' cfg.package "rea")
           "mcp"
         ];
-        enabled = true;
       };
 
       pi-coding-agent.mcpServers.rea = {

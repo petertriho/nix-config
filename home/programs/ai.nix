@@ -8,6 +8,11 @@ let
   mcpServerPackages = [
     # pkgs.mcp-servers.context7-mcp
   ];
+  allowNixStore = action: {
+    inherit action;
+    resource = "/nix/store/**";
+    effect = "allow";
+  };
   llmAgents = with pkgs.llm-agents; [
     pi-acp
     tokscale
@@ -31,8 +36,8 @@ in
       ++ mcpServerPackages
       ++ llmAgents;
     file = {
-      ".config/opencode/plugins/skills-sidebar.tsx".source =
-        config.lib.meta.mkDotfilesSymlink "opencode/.config/opencode/plugins/skills-sidebar.tsx";
+      ".config/opencode/plugins/skills-sidebar".source =
+        config.lib.meta.mkDotfilesSymlink "opencode/.config/opencode/plugins/skills-sidebar";
     };
     sessionVariables = {
       OPENSPEC_TELEMETRY = 0;
@@ -160,64 +165,60 @@ in
       enable = true;
       # package = pkgs.unstable.opencode;
       package = pkgs.llm-agents.opencode;
-      enableMcpIntegration = true;
+      # The upstream integration renders the OpenCode 1 MCP shape.
+      # modules/home-manager/programs/ai.nix renders `mcp.servers` instead.
+      enableMcpIntegration = false;
       settings = {
-        autoshare = false;
-        autoupdate = false;
-        # snapshot = false;
-        lsp = {
-          lua-ls.disabled = true;
-          pyright.disabled = true;
-          typescript.disabled = true;
-        };
-        small_model = "openai/gpt-6-luna";
-        plugin = [
+        share = "manual";
+        update = "disable";
+        # snapshots = false;
+        plugins = [
           # "@bastiangx/opencode-unmoji"
-          "@franlol/opencode-md-table-formatter"
+          # No OpenCode 2 release (checked 2026-12-06).
+          # "@franlol/opencode-md-table-formatter"
           # "@mohak34/opencode-notifier"
           # "@slkiser/opencode-quota"
           # "@tarquinen/opencode-dcp"
         ];
-        agent = {
-          plan = {
-            model = "{env:OPENCODE_AGENT_PLAN_MODEL}";
-            permission = {
-              edit = {
-                "*" = "deny";
-                ".artifacts/**" = "allow";
-              };
-            };
-          };
-          build = {
-            model = "{env:OPENCODE_AGENT_BUILD_MODEL}";
-            permission = {
-              external_directory = {
-                "/nix/store/**" = "allow";
-              };
-              read = {
-                "/nix/store/**" = "allow";
-              };
-              glob = {
-                "/nix/store/**" = "allow";
-              };
-            };
-          };
-        };
-        experimental = {
-          quotaToast = {
-            enableToast = false;
-            formatStyle = "grouped";
-            onlyCurrentModel = true;
-          };
+        # Agent permission rules are ordered: the last matching rule wins.
+        agents = {
+          title.model = "openai/gpt-6-luna";
+          plan.permissions = [
+            {
+              action = "edit";
+              resource = "*";
+              effect = "deny";
+            }
+            {
+              action = "edit";
+              resource = ".artifacts/**";
+              effect = "allow";
+            }
+          ];
+          build.permissions = map allowNixStore [
+            "external_directory"
+            "read"
+            "glob"
+          ];
         };
       };
-      tui = {
-        plugin = [
-          "./plugins/skills-sidebar.tsx"
-          "@ishaksebsib/opencode-tree"
+      # cli.json stays writable. modules/home-manager/programs/opencode.nix
+      # merges these keys into it.
+      cli = {
+        # Nix owns the whole array, also where no module adds a plugin.
+        plugins = [
+          # No OpenCode 2 release (checked 2026-12-06).
+          # "@ishaksebsib/opencode-tree"
           # "@slkiser/opencode-quota"
           #   "oc-tps"
         ];
+        diffs.wrap = "word";
+        session = {
+          sidebar = "auto";
+          scrollbar = false;
+          thinking = "hide";
+        };
+        animations = true;
       };
     };
     pi-coding-agent = {
@@ -228,7 +229,8 @@ in
     # contributed by the modules that own the underlying files.
     nono = {
       enable = true;
-      # Tracked target of the `skills-sidebar.tsx` symlink declared above.
+      # Tracked target of the `skills-sidebar` plugin directory symlink declared
+      # above.
       agentFilesystem.opencode.read = [
         "$HOME/.nix-config/dotfiles/opencode/.config/opencode/plugins"
       ];

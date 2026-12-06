@@ -1,4 +1,5 @@
-{ config, ... }: {
+{ config, lib, ... }:
+{
   stylix.targets = {
     bat.enable = true;
     btop.enable = true;
@@ -27,5 +28,13 @@
     wezterm.enable = false;
     vim.enable = false;
     firefox.enable = false;
+  };
+
+  programs.opencode = {
+    # The Stylix target still selects its theme through the OpenCode 1
+    # `tui.theme`, which OpenCode 2 ignores. The theme file itself works in
+    # OpenCode 2, so select it in cli.json.
+    tui = lib.mkForce { };
+    cli.theme.name = lib.mkIf (config.stylix.enable && config.stylix.targets.opencode.enable) "stylix";
   };
 }

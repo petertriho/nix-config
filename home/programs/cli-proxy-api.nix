@@ -69,7 +69,7 @@ lib.mkMerge [
     };
 
     programs.opencode.settings = {
-      provider.openai.options = {
+      providers.openai.settings = {
         baseURL = lib.mkDefault "${cliProxyApiBaseUrl}/v1";
         apiKey = "{env:${cliProxyApiKeyEnvVar}}";
       };

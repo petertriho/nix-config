@@ -17,6 +17,7 @@
     ./jscpd.nix
     ./modern-web-guidance.nix
     ./nono.nix
+    ./opencode.nix
     ./orca.nix
     ./paseo.nix
     ./pi.nix

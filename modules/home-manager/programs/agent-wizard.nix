@@ -76,13 +76,17 @@ in
           ];
         };
       })
-      # OpenCode 1 only: OpenCode 2 loads the TUI plugin from the mutable cli.json.
+      # OpenCode 2 discovers the server plugin in plugins/. The TUI plugin is the
+      # `tui.js` entry of the `taw-opencode` directory, which cli.json registers.
+      # That entry re-exports `../taw-tui-session.js`, which resolves both from
+      # the store and from the linked config directory.
       (lib.mkIf config.programs.opencode.enable {
         xdg.configFile = {
           "opencode/plugins/taw-agent-state.js".source = "${integrations}/opencode/taw-agent-state.js";
           "opencode/taw-tui-session.js".source = "${integrations}/opencode/taw-tui-session.js";
+          "opencode/taw-opencode/tui.js".source = "${integrations}/opencode/taw-opencode/tui.js";
         };
-        programs.opencode.tui.plugin = [ "./taw-tui-session.js" ];
+        programs.opencode.cli.plugins = [ "./taw-opencode" ];
       })
       (lib.mkIf config.programs.pi-coding-agent.enable {
         home.file."${config.programs.pi-coding-agent.configDir}/extensions/taw-agent-state.ts".source =

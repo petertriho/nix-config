@@ -8,15 +8,15 @@ const DEFAULT_TIMEOUT_MS = 5000;
 const DEFAULT_OVERWRITE = "1";
 const CACHE_VERSION = 2;
 
+// A provider transform runs again at each provider reload. After a failed
+// catalog request, wait this long before a transform requests it again.
+const RETRY_AFTER_MS = 60 * 1000;
+
 // Any client_version query value switches CLIProxyAPI from the bare OpenAI
 // model list to the Codex catalog, which carries visibility, display names,
 // context windows, output limits, reasoning levels and service tiers.
 const CATALOG_CLIENT_VERSION = "opencode";
 
-// Reasoning levels opencode may already know for a model (from models.dev).
-// Levels the catalog does not list are disabled so the picker matches the
-// proxy. Levels the catalog adds (for example "ultra") are enabled.
-const KNOWN_REASONING_EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"];
 const OPENAI_REASONING_INCLUDE = ["reasoning.encrypted_content"];
 
 // The catalog advertises "ultra" (Codex multi-agent delegation) for the
@@ -24,12 +24,13 @@ const OPENAI_REASONING_INCLUDE = ["reasoning.encrypted_content"];
 // valid levels: low, medium, high, xhigh, max` (internal/thinking/validate.go).
 const PROXY_REJECTED_EFFORTS = ["ultra"];
 
-// models.dev exposes the priority service tier as a "<id>-fast" model. Keep
-// that model visible and give it the same limits when the catalog reports the
-// tier. This relies on models.dev defining the mode; without it opencode would
-// create a "<id>-fast" model the proxy does not serve.
+// OpenCode 2 serves a service tier as its own "<id>-<speed>" model, whose
+// request goes to the base model with `serviceTier` set. models.dev names the
+// priority tier "fast". With the experimental `model_speeds` flag, models.dev
+// also sets `experimental.speed`, and the model picker then shows the tier as
+// a speed of the base model instead of as a separate model.
 const FAST_SERVICE_TIER = "priority";
-const FAST_MODEL_SUFFIX = "-fast";
+const FAST_SPEED_ID = "fast";
 
 function numberFromEnv(name, fallback) {
   const value = Number(process.env[name]);
@@ -52,18 +53,29 @@ function positiveNumber(value) {
     : null;
 }
 
+function clone(value) {
+  return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+}
+
 function cachePath() {
   const root =
     process.env.XDG_CACHE_HOME || join(process.env.HOME || ".", ".cache");
   return join(root, "opencode", `${PLUGIN_NAME}.json`);
 }
 
-function normalizeModelsURL(baseURL) {
+export function normalizeModelsURL(baseURL) {
   const url = new URL(baseURL);
   url.pathname = url.pathname.replace(/\/$/, "") + "/models";
   url.search = `client_version=${CATALOG_CLIENT_VERSION}`;
   url.hash = "";
   return url.toString();
+}
+
+// Resolves an `{env:NAME}` reference that reaches the plugin unresolved.
+export function resolveApiKey(value) {
+  if (typeof value !== "string" || !value) return undefined;
+  const ref = /^\{env:([^}]+)\}$/.exec(value);
+  return ref ? process.env[ref[1]] || undefined : value;
 }
 
 function isCatalogModel(value) {
@@ -116,7 +128,7 @@ function writeCache(path, modelsURL, models) {
   }
 }
 
-function normalizeCatalogModel(model) {
+export function normalizeCatalogModel(model) {
   if (!model || typeof model !== "object") return null;
   const id = typeof model.slug === "string" ? model.slug.trim() : "";
   if (!id) return null;
@@ -183,128 +195,312 @@ async function fetchModels(modelsURL, apiKey, timeoutMs) {
   }
 }
 
-function buildVariants(efforts) {
-  const variants = {};
-  for (const effort of efforts) {
-    variants[effort] = {
+// The same request settings that OpenCode 2.4.5 gives the reasoning variants
+// of a models.dev OpenAI model.
+export function buildVariants(efforts) {
+  return efforts.map((effort) => ({
+    id: effort,
+    settings: {
       reasoningEffort: effort,
       reasoningSummary: "auto",
-      include: OPENAI_REASONING_INCLUDE,
-    };
-  }
-  for (const effort of KNOWN_REASONING_EFFORTS) {
-    if (!efforts.includes(effort)) variants[effort] = { disabled: true };
-  }
-  return variants;
+      include: [...OPENAI_REASONING_INCLUDE],
+    },
+  }));
 }
 
-function modelEntry(model, name = model.name) {
+// Mirrors `Model.Info.default` of @opencode/schema 2.4.5, for models that
+// only the proxy serves. A plain copy keeps the plugin free of runtime
+// imports.
+export function defaultModelInfo(providerID, id) {
+  return {
+    id,
+    modelID: id,
+    providerID,
+    name: id,
+    capabilities: { tools: true, input: ["text", "image"], output: ["text"] },
+    variants: [],
+    time: { released: 0 },
+    cost: [],
+    status: "active",
+    enabled: true,
+    limit: { context: 200_000, output: 32_000 },
+  };
+}
+
+// One entry for the model, and one for its fast tier when the catalog lists
+// the priority service tier.
+export function catalogEntries(model) {
   const efforts = model.efforts.filter(
     (effort) => !PROXY_REJECTED_EFFORTS.includes(effort),
   );
-  const entry = { name, reasoning: efforts.length > 0 };
-
-  if (model.contextWindow && model.maxTokens) {
-    entry.limit = { context: model.contextWindow, output: model.maxTokens };
-  }
-  if (efforts.length > 0) entry.variants = buildVariants(efforts);
-
-  return entry;
-}
-
-function modelEntries(model) {
-  const entries = [[model.id, modelEntry(model)]];
+  const entry = {
+    id: model.id,
+    name: model.name,
+    variants: buildVariants(efforts),
+    limit:
+      model.contextWindow && model.maxTokens
+        ? { context: model.contextWindow, output: model.maxTokens }
+        : null,
+  };
+  const entries = [entry];
   if (model.serviceTiers.includes(FAST_SERVICE_TIER)) {
-    entries.push([
-      `${model.id}${FAST_MODEL_SUFFIX}`,
-      modelEntry(model, `${model.name} Fast`),
-    ]);
+    entries.push({
+      ...entry,
+      id: `${model.id}-${FAST_SPEED_ID}`,
+      name: `${model.name} Fast`,
+      speed: { base: model.id, id: FAST_SPEED_ID, faster: true },
+    });
   }
   return entries;
 }
 
-async function loadModels(provider) {
-  const options = provider.options || {};
-  const baseURL = typeof options.baseURL === "string" ? options.baseURL : null;
+function modelInfo(providerID, entry, source) {
+  const model = clone(source);
+  model.id = entry.id;
+  model.providerID = providerID;
+  model.name = entry.name;
+  model.variants = clone(entry.variants);
+  if (entry.limit) model.limit = { ...entry.limit };
+  return model;
+}
 
-  if (!baseURL) {
-    console.warn(`[${PLUGIN_NAME}] provider has no options.baseURL`);
-    return [];
+// A fast tier that models.dev does not define, built from its base model.
+function fastModelInfo(providerID, entry, base, speeds) {
+  const model = modelInfo(providerID, entry, base);
+  model.modelID = entry.speed.base;
+  model.settings = { ...model.settings, serviceTier: FAST_SERVICE_TIER };
+  if (speeds) {
+    model.experimental = { ...model.experimental, speed: { ...entry.speed } };
+  } else if (model.experimental) {
+    delete model.experimental.speed;
+  }
+  return model;
+}
+
+// Replaces the provider's model inventory with the models that the proxy
+// serves. Known models keep their models.dev data (capabilities, cost,
+// service tier requests), with the catalog names, limits and reasoning
+// variants on top.
+export function applyCatalog(editor, providerID, catalog, overwrite) {
+  const record = editor.get(providerID);
+  if (!record) return;
+
+  const visible = catalog.filter((model) => !model.hidden);
+  if (visible.length === 0) return;
+
+  const known = (id) => record.models.get(id);
+  // Follow the `model_speeds` mode that models.dev used for this provider.
+  const speeds = [...record.models.values()].some(
+    (model) => model.experimental?.speed,
+  );
+  const models = [];
+  for (const model of visible) {
+    for (const entry of catalogEntries(model)) {
+      const existing = known(entry.id);
+      if (existing && !overwrite) {
+        models.push(clone(existing));
+      } else if (existing) {
+        models.push(modelInfo(providerID, entry, existing));
+      } else if (entry.speed) {
+        const base =
+          known(entry.speed.base) ??
+          defaultModelInfo(providerID, entry.speed.base);
+        models.push(fastModelInfo(providerID, entry, base, speeds));
+      } else {
+        models.push(
+          modelInfo(providerID, entry, defaultModelInfo(providerID, entry.id)),
+        );
+      }
+    }
   }
 
-  const modelsURL = normalizeModelsURL(baseURL);
-  const path = cachePath();
+  editor.models.set(providerID, models);
+}
+
+function catalogSource(settings) {
+  const baseURL =
+    typeof settings?.baseURL === "string" && settings.baseURL
+      ? settings.baseURL
+      : null;
+  if (!baseURL) return null;
+
   const cacheDays = numberFromEnv(
     "OPENCODE_CLI_PROXY_MODELS_CACHE_DAYS",
     DEFAULT_CACHE_DAYS,
   );
-  const timeoutMs = numberFromEnv(
-    "OPENCODE_CLI_PROXY_MODELS_TIMEOUT_MS",
-    DEFAULT_TIMEOUT_MS,
-  );
-  const maxAgeMs = cacheDays * 24 * 60 * 60 * 1000;
-  const cached =
-    process.env.OPENCODE_CLI_PROXY_MODELS_FORCE_REFRESH === "1"
-      ? null
-      : readCache(path, modelsURL, maxAgeMs);
+  return {
+    modelsURL: normalizeModelsURL(baseURL),
+    apiKey: resolveApiKey(settings.apiKey),
+    path: cachePath(),
+    maxAgeMs: cacheDays * 24 * 60 * 60 * 1000,
+    timeoutMs: numberFromEnv(
+      "OPENCODE_CLI_PROXY_MODELS_TIMEOUT_MS",
+      DEFAULT_TIMEOUT_MS,
+    ),
+  };
+}
 
-  if (cached && !cached.stale) return cached.models;
+// Holds the catalog for the provider transform. Transforms are synchronous,
+// so they only read the cache file. Network requests run outside them, and a
+// changed result calls `reload` so that OpenCode replays the transform.
+export function createCatalog(reload) {
+  let loaded = null;
+  let inflight = null;
+  const failedAt = new Map();
 
-  const refresh = fetchModels(modelsURL, options.apiKey, timeoutMs).then(
-    (models) => {
-      writeCache(path, modelsURL, models);
-      return models;
-    },
-  );
+  function fetchCatalog(source) {
+    if (inflight?.modelsURL === source.modelsURL) return inflight.promise;
 
-  if (cached) {
-    // The config hook cannot update the running model list, so serve the
-    // stale cache now and refresh it for the next start.
-    refresh.catch((error) => {
-      console.warn(
-        `[${PLUGIN_NAME}] Background model refresh failed: ${error.message}`,
-      );
-    });
+    const promise = fetchModels(
+      source.modelsURL,
+      source.apiKey,
+      source.timeoutMs,
+    )
+      .then((models) => {
+        writeCache(source.path, source.modelsURL, models);
+        failedAt.delete(source.modelsURL);
+        const changed =
+          loaded?.modelsURL !== source.modelsURL ||
+          JSON.stringify(loaded.models) !== JSON.stringify(models);
+        loaded = { modelsURL: source.modelsURL, models };
+        return changed;
+      })
+      .catch((error) => {
+        failedAt.set(source.modelsURL, Date.now());
+        throw error;
+      })
+      .finally(() => {
+        if (inflight?.promise === promise) inflight = null;
+      });
+    inflight = { modelsURL: source.modelsURL, promise };
+    return promise;
+  }
+
+  function fetchInBackground(source, failure) {
+    fetchCatalog(source)
+      .then((changed) => (changed ? reload() : undefined))
+      .catch((error) => {
+        console.warn(`[${PLUGIN_NAME}] ${failure}: ${error.message}`);
+      });
+  }
+
+  // Serves a loaded or cached catalog at once. A stale cache is refreshed in
+  // the background.
+  function fromCache(source) {
+    if (loaded?.modelsURL === source.modelsURL) return loaded.models;
+    if (process.env.OPENCODE_CLI_PROXY_MODELS_FORCE_REFRESH === "1")
+      return null;
+
+    const cached = readCache(source.path, source.modelsURL, source.maxAgeMs);
+    if (!cached) return null;
+
+    loaded = { modelsURL: source.modelsURL, models: cached.models };
+    if (cached.stale)
+      fetchInBackground(source, "Background model refresh failed");
     return cached.models;
   }
 
+  return {
+    // For plugin setup: waits for the proxy when no cache can serve.
+    async load(settings) {
+      const source = catalogSource(settings);
+      if (!source) return null;
+      const models = fromCache(source);
+      if (models) return models;
+
+      try {
+        await fetchCatalog(source);
+        return loaded.models;
+      } catch (error) {
+        console.warn(`[${PLUGIN_NAME}] Model discovery failed: ${error.message}`);
+        return null;
+      }
+    },
+
+    // For the provider transform: never waits. Without a catalog it requests
+    // one in the background, at most once per RETRY_AFTER_MS after a failure.
+    current(settings) {
+      const source = catalogSource(settings);
+      if (!source) return null;
+      const models = fromCache(source);
+      if (models) return models;
+
+      const failed = failedAt.get(source.modelsURL);
+      if (failed === undefined || Date.now() - failed >= RETRY_AFTER_MS)
+        fetchInBackground(source, "Model discovery failed");
+      return null;
+    },
+  };
+}
+
+async function providerSettings(ctx, providerID, timeoutMs) {
+  let timer;
   try {
-    return await refresh;
+    const result = await Promise.race([
+      ctx.provider.get({ providerID }),
+      new Promise((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`timed out after ${timeoutMs} ms`)),
+          timeoutMs,
+        );
+      }),
+    ]);
+    return result?.data?.settings ?? null;
   } catch (error) {
-    console.warn(`[${PLUGIN_NAME}] Model discovery failed: ${error.message}`);
-    return [];
+    console.warn(
+      `[${PLUGIN_NAME}] Failed to read provider ${providerID}: ${error.message}`,
+    );
+    return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 
-export const CliProxyApiModels = async () => ({
-  config: async (config) => {
+export default {
+  id: PLUGIN_NAME,
+  async setup(ctx) {
     const providerID =
       process.env.OPENCODE_CLI_PROXY_MODELS_PROVIDER || DEFAULT_PROVIDER_ID;
-    const provider = config.provider?.[providerID];
-    if (!provider) return;
-
-    const overwrite = boolFromEnv(
-      "OPENCODE_CLI_PROXY_MODELS_OVERWRITE",
-      DEFAULT_OVERWRITE,
+    const catalog = createCatalog(() =>
+      ctx.provider.reload().catch((error) => {
+        console.warn(
+          `[${PLUGIN_NAME}] Provider reload failed: ${error.message}`,
+        );
+      }),
     );
-    const discovered = (await loadModels(provider)).filter(
-      (model) => !model.hidden,
-    );
-    if (discovered.length === 0) return;
 
-    provider.models ||= {};
-    const ids = [];
-    for (const model of discovered) {
-      for (const [id, entry] of modelEntries(model)) {
-        ids.push(id);
-        if (provider.models[id] && !overwrite) continue;
-        provider.models[id] = entry;
+    const settings = await providerSettings(
+      ctx,
+      providerID,
+      numberFromEnv("OPENCODE_CLI_PROXY_MODELS_TIMEOUT_MS", DEFAULT_TIMEOUT_MS),
+    );
+    if (settings?.baseURL) await catalog.load(settings);
+
+    let warnedBaseURL = false;
+    await ctx.provider.transform((editor) => {
+      const record = editor.get(providerID);
+      if (!record) return;
+
+      // The provider record holds the current settings. Fall back to the
+      // settings from setup when the record does not expose the base URL.
+      const current = record.provider.settings?.baseURL
+        ? record.provider.settings
+        : settings;
+      if (!current?.baseURL) {
+        if (!warnedBaseURL)
+          console.warn(`[${PLUGIN_NAME}] provider has no settings.baseURL`);
+        warnedBaseURL = true;
+        return;
       }
-    }
+      const models = catalog.current(current);
+      if (!models) return;
 
-    // Hide the models.dev entries the proxy does not serve.
-    provider.whitelist = [
-      ...new Set([...(provider.whitelist ?? []), ...ids]),
-    ].sort();
+      applyCatalog(
+        editor,
+        providerID,
+        models,
+        boolFromEnv("OPENCODE_CLI_PROXY_MODELS_OVERWRITE", DEFAULT_OVERWRITE),
+      );
+    });
   },
-});
+};
