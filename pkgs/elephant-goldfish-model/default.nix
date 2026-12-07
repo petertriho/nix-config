@@ -12,13 +12,13 @@ let
 in
 stdenvNoCC.mkDerivation {
   pname = "elephant-goldfish-model";
-  version = "0.2.0-unstable-2026-12-05";
+  version = "0.2.0-unstable-2026-12-06";
 
   src = fetchFromGitHub {
     owner = "google";
     repo = "elephant-goldfish-model";
-    rev = "d35a61db814c81aa8714aee0087464867e1b9981";
-    hash = "sha256-H41PmgnhIl0CWUJNXm/D86mPPRtRq+LIvLeYqFnNXdk=";
+    rev = "e295575105a0877cf5773d315001192d2993b775";
+    hash = "sha256-k8ccoOMnO8RH4Th9n2jGKWlTr4UEZY2TgmAFSr6oeA0=";
   };
 
   nativeBuildInputs = [ python3 ];

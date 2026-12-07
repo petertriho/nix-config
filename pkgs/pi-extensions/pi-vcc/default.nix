@@ -5,13 +5,13 @@
 }:
 stdenv.mkDerivation {
   pname = "pi-vcc";
-  version = "0.12.1-unstable-2026-11-24";
+  version = "0.13.0-unstable-2026-12-06";
 
   src = fetchFromGitHub {
     owner = "sting8k";
     repo = "pi-vcc";
-    rev = "7a428b18ce0cd1f074fda18007047c15d7b99e3c";
-    hash = "sha256-mtHb2VYHseUUUkayqtCDjeCRli81SPbXlsajqkbU3x0=";
+    rev = "fd079ae3f3bbad9bc1bc3e455474a3100d841f0d";
+    hash = "sha256-2HyTunIC/XLEkSVwwyvM+c11K7SfkVaO1rRMVoSzs4Q=";
   };
 
   dontBuild = true;

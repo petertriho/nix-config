@@ -36,13 +36,13 @@ let
 in
 buildNpmPackage (finalAttrs: {
   pname = "pi-lens";
-  version = "4.5.3-unstable-2026-12-05";
+  version = "4.5.3-unstable-2026-12-07";
 
   src = fetchFromGitHub {
     owner = "apmantza";
     repo = "pi-lens";
-    rev = "2d0c9d55cf15ae25f084d5432eacfe6e14178248";
-    hash = "sha256-J380uTZDf4pWzZVyXg4pUaz71eUmx6MQsw00plWeAkY=";
+    rev = "044cec7612a51606e0ae3511cde043d6a85ca0a2";
+    hash = "sha256-mcZAZrID6U6bCsrQ7qhQMztTHFNlTsHphJlk2bCTGyw=";
   };
 
   nodejs = nodejs_24;
