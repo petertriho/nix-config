@@ -136,9 +136,15 @@ in
           machine.succeed(f"{generation1}/bin/switch-to-configuration boot")
           print(machine.succeed("find /boot -type f | sort"))
 
-          machine.succeed("sbctl enroll-keys --microsoft")
+          # #25 enrolls only the owner keys. sbctl refuses when the TPM event
+          # log has any EV_EFI_BOOT_SERVICES_DRIVER event, also one from a
+          # firmware volume, so the T480 needs the override too.
+          machine.succeed("sbctl enroll-keys --yes-this-might-brick-my-machine")
           status = sbctl_status()
           assert status["installed"] and not status["setup_mode"], status
+          enrolled = json.loads(machine.succeed("sbctl list-enrolled-keys --json"))
+          names = {v: [c["Subject"]["CommonName"] for c in enrolled[v]] for v in ("PK", "KEK", "DB")}
+          assert names == {"PK": ["Platform Key"], "KEK": ["Key Exchange Key"], "DB": ["Database Key"]}, names
 
       with subtest("enforced Secure Boot boots the signed generation with passphrase unlock"):
           reboot((passphrase_prompt, "${passphrase}"))
