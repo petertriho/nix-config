@@ -31,6 +31,7 @@ let
       boot.initrd.availableKernelModules = [ "tpm_tis" ];
       environment.systemPackages = with pkgs; [
         cryptsetup
+        dosfstools
         tpm2-tools
       ];
 
@@ -48,9 +49,17 @@ let
           device = "/dev/mapper/cryptroot";
           fsType = "ext4";
         };
-        # Show initrd error messages on the serial console, where the test
-        # reads them when the boot stops.
-        boot.kernelParams = [ "systemd.journald.forward_to_console=1" ];
+        boot.kernelParams = lib.mkMerge [
+          # Show initrd error messages on the serial console, where the test
+          # reads them when the boot stops.
+          [ "systemd.journald.forward_to_console=1" ]
+          # The last console= becomes /dev/console, the only terminal of
+          # sulogin in emergency mode. The test instrumentation puts tty0 last.
+          (lib.mkAfter [ "console=ttyS0" ])
+        ];
+        # The test instrumentation waits 300 s for a missing device. The
+        # failed /boot subtest waits for the missing ESP in every attempt.
+        virtualisation.fileSystems."/boot".options = [ "x-systemd.device-timeout=10s" ];
       };
     };
 in
@@ -78,6 +87,7 @@ in
       import base64
       import datetime
       import json
+      import time
 
       luks_uuid = "${luksUuid}"
       volume_key_id = "${volumeKeyId}"
@@ -122,6 +132,15 @@ in
               if all(n in line for n in needles):
                   return i
           raise AssertionError(f"no journal line contains {needles}")
+
+
+      def answer_sulogin(machine, text):
+          """Wait for the locked-root notice of sulogin, then type text on the serial console."""
+          machine.wait_for_console_text("the root account is locked", timeout=console_timeout)
+          machine.wait_for_console_text(r"Press Enter to continue\.", timeout=console_timeout)
+          # sulogin discards console input that arrives before it starts to read.
+          time.sleep(2)
+          machine.send_console(text)
 
 
       start_all()
@@ -173,9 +192,35 @@ in
           # The initrd resume unit never ran.
           assert measured.succeed("journalctl -b -q -o cat -u systemd-hibernate-resume.service").strip() == ""
           # In stage 2, systemd-hibernate-clear.service reads the variable only
-          # to delete it. Its log line also shows that the variable was set.
-          clear_log = measured.succeed("journalctl -b -q -o cat -u systemd-hibernate-clear.service")
-          assert "Reported hibernation image" in clear_log, clear_log
+          # to delete it. Its log lines also show that the variable was set.
+          # The unit runs early, and when journald is not ready yet, its
+          # messages reach the journal through the kernel log without the unit
+          # name. Only its --clear mode logs the "Successfully cleared" line.
+          boot_log = journal(measured)
+          assert "Reported hibernation image" in boot_log
+          assert "Successfully cleared HibernateLocation EFI variable." in boot_log
+          measured.fail(f"test -e {hibernate_location}")
+
+      # A new ESP label removes the /boot device, as a changed FAT serial does
+      # on the T480. The firmware still boots from the partition. Stage 2 then
+      # stops in emergency mode before the backdoor starts, so the test uses
+      # the serial console only.
+      with subtest("a failed /boot mount in stage 2 gives no shell"):
+          esp = measured.succeed("findmnt -n -o SOURCE /boot").strip()
+          measured.succeed("umount /boot")
+          measured.succeed(f"fatlabel {esp} NOESP")
+          measured.succeed("sync")
+          measured.crash()
+          boot_with_passphrase(measured)
+          measured.wait_for_console_text(r"Dependency failed for /boot\.", timeout=console_timeout)
+          # After Enter, systemd-sulogin-shell starts the default target again,
+          # and the /boot failure starts the next emergency mode.
+          answer_sulogin(measured, "\n")
+          # A root shell would print shell-42. sulogin reads the line without
+          # echo and starts the next attempt.
+          answer_sulogin(measured, "echo shell-$((6*7))\n")
+          measured.wait_for_console_text("the root account is locked", timeout=console_timeout)
+          assert "shell-42" not in measured.get_console_log()
 
       # The console shows unit descriptions, not unit names. After the failure,
       # the initrd panics (boot.panic_on_fail from the test instrumentation),
