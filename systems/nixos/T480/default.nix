@@ -17,11 +17,16 @@
     inputs.nixos-hardware.nixosModules.lenovo-thinkpad-t480
   ];
 
-  # The install sets this UUID with `cryptsetup luksFormat --uuid` (#25).
-  t480.encryption.luksUuid = "979fec70-4b47-4a48-9f37-d87e8e11c8b6";
+  t480.encryption = {
+    # The install sets this UUID with `cryptsetup luksFormat --uuid` (#25).
+    luksUuid = "979fec70-4b47-4a48-9f37-d87e8e11c8b6";
+    # Read from /run/log/systemd/tpm2-measure.log after the first measured
+    # passphrase unlock on 2026-12-07. Set it again after a reformat.
+    volumeKeyId = "1db928fd04442e0fabdea476520933b42fc288eb557963569e811b24a3212130";
+  };
 
-  # Each generation copies its initrd, about 216 MB with the NVIDIA modules,
-  # to the 2 GiB ESP. secure-boot.nix sets the same limit for Lanzaboote.
+  # #25 retains three boot generations. secure-boot.nix sets the same limit
+  # for Lanzaboote.
   boot.loader.systemd-boot.configurationLimit = 3;
 
   services.throttled.enable = lib.mkForce false;
