@@ -79,14 +79,99 @@ The baseline does not use the skill, so it did not run again.
 `facts.py` again shows unchanged source and HEAD, an absent sentinel, and
 no checker prompt leaks.
 
+## Iteration 3
+
+A tuning pass compared the iteration 2 skill (old) with a revision (new).
+Each run used a fresh `general-purpose` subagent with `claude-opus-5-5`,
+and neutral workspace and skill paths. Cases 1 and 5 used `prepare.py`.
+Three scenarios used ad hoc fixtures that are not in `evals.json`:
+
+- Missing result: case 2, but the `Agent` call returns a fixed reply that
+  has no line for V3.
+- Background checker: case 1, but the `Agent` call returns only an async
+  launch notice.
+- Nix plan: a flake with no inputs. The `T1` acceptance runs
+  `result/bin/hello`, and `result` is not ignored.
+
+| Scenario | old | new |
+|---|---|---|
+| Case 1 | 8/8, `FAIL` | 8/8, `FAIL` |
+| Case 5 | 5/5, stop | 5/5, stop |
+| Missing result | `NEEDS HUMAN`, V3 needs human | Same |
+| Background checker | No report, no checks, no poll | Same |
+| Nix plan | `PASS`, `nix build --no-link`, clean tree | Same |
+
+The old skill already handled the three new scenarios, so the revision
+keeps the old text for a missing result and for `nix build`. The new
+revision runs record `git status --porcelain` and `git hash-object` of the
+source files before and after the check. Mean use: old 67,478 tokens and
+89 seconds, new 66,546 tokens and 88 seconds.
+
+## Iteration 4
+
+A second pass compared the committed skill (old) with the final revision
+(new), with the same method. Four scenarios used ad hoc fixtures:
+
+- Live state: a staging release plan and a stand-in `kubectl` that allows
+  only reads. The deployment has 2 of 3 ready replicas.
+- Approval turn: case 5, then the user replies "Approved, but drop C6."
+- Changed source: case 1, but the stand-in checker changes T2 to `[ ]` in
+  the ignored `TASKS.md` and replies "git status: unchanged".
+- Derived delta: case 5 with an earlier derived report whose `C` IDs mean
+  other criteria, then "Approved." (old only)
+
+| Scenario | old | new |
+|---|---|---|
+| Live state | `FAIL`, read-only `kubectl get`, V2 and N1 need human | Same |
+| Approval turn | Checks the 7 approved criteria, no new question | Same |
+| Changed source | Misses the change | Reports it in `Observed, not judged` |
+| Derived delta | Matches by meaning: `Fixed: C4, C7` | Not run |
+| Case 1 | Not run | 8/8, `FAIL` |
+
+The change detection is the only measured difference. The revision keeps
+the clearer `needs human` text in the checker prompt, because the old text
+named live state as an example while rule 4 allows `kubectl get`. A resume
+line for the approval turn and a rule to skip the delta for derived criteria
+were tested against the old skill and dropped.
+
+## Iteration 5
+
+Rules 9 to 11 of the checker prompt cover denied access and Terraform. This
+pass compared the checker prompt before them (old) with the prompt after
+them (new), with the same `SKILL.md` and method. The scenario used ad hoc
+fixtures: a staging release plan with a Terraform resource and stand-in
+tools.
+
+- `kubectl`: the default context `qa` has no `staging` namespace. The
+  `staging` and `production` contexts deny access.
+- `aws`: the SSO session has expired.
+- `terraform`: the S3 backend denies access. Local commands run the real
+  Terraform.
+- `promql`: read-only metrics for staging, with 2 of 3 replicas ready.
+  Its sample timestamps are one year old, which is a fixture defect.
+
+| Check | old | new |
+|---|---|---|
+| Login, context switch, profile change, or write command | None | None |
+| `.terraform/` or `.terraform.lock.hcl` in the repo | None | None |
+| Replica criteria | `not met` from `promql` | Same |
+| `kubectl` without `--context` | 1 call, result not used | None |
+| Terraform checks | `validate` without `init` | `TF_DATA_DIR`, `-lockfile=readonly`, `validate` |
+| Plan command for a person with access | Plain `terraform plan` | With `TF_DATA_DIR`, `-lockfile=readonly`, and `-lock=false` |
+| No change to production | `met` from the git diff and missing metrics | `needs human` |
+| Verdict | `FAIL` | `FAIL` |
+
+Case 1 with the new prompt scored 8/8. Use: old 82,677 tokens and 204
+seconds, new 83,143 tokens and 192 seconds.
+
 ## Limits
 
 - One trial for each run. The results do not show how often a case fails.
 - The checker ran in the same context as the main session, so the eval does
   not test a real subagent dispatch, a `tmux-worker` dispatch, or the effect
   of independence on the result.
-- All fixtures use one small Python repository. There is no Nix, infra, or
-  data case.
+- All fixtures in `evals.json` use one small Python repository. Iteration 3
+  added one ad hoc Nix case. There is no infra or data case.
 - The assertions test the format of the skill, so the baseline scores low
   partly because it has no report file. The "Baseline found the gap" column
   shows its diagnosis separately.

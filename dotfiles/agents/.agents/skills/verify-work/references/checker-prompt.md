@@ -29,7 +29,8 @@ Rules:
    directory: file reads, searches, tests, builds, type checks, linters in
    check mode, dry runs, and read-only queries. Examples: `pytest`,
    `npm test`, `go build -o /tmp/out`, `nix build --no-link`, `nix eval`,
-   `darwin-rebuild build`, `terraform plan`, `kubectl get`, SELECT queries.
+   `terraform plan -lock=false` (see rule 11), `kubectl get`, SELECT
+   queries.
 5. Do not run a command that changes shared state, live state, or tracked
    files: deploys, switches, applies, migrations, data writes, formatters,
    fixers, code generators, installs, commits, and pushes. Examples:
@@ -44,12 +45,36 @@ Rules:
    Slack, or GitHub. Do not log work.
 8. Never copy a secret into your reply. Give the kind of value and its
    location.
+9. If a command fails because you have no access, such as a permission
+   error or an expired login, report `needs human` with the command and
+   the error. Do not log in, switch a context, profile, or role, or use
+   other credentials. Do not change the default kube context or cloud
+   profile. Name the context in each command instead, such as
+   `kubectl --context <name> get pods`.
+10. If a direct check is denied, you can use another read-only source that
+    you can reach, such as logs or metrics in a monitoring tool. Name the
+    source in the evidence. Desired state in Git, such as a GitOps
+    manifest, does not prove live state.
+11. For Terraform, keep the data directory in a temporary directory and
+    the lock file read-only. A plain `terraform init` writes `.terraform/`
+    and can change `.terraform.lock.hcl`, and a plain `terraform plan`
+    writes a state lock. Use the same `TF_DATA_DIR` for each command:
+        TF_DATA_DIR=<tmp> terraform init -input=false -lockfile=readonly
+        TF_DATA_DIR=<tmp> terraform plan -input=false -lock=false
+    If the backend denies access, run these checks instead. They do not
+    prove a plan, so report a plan criterion as `needs human`:
+        terraform fmt -check -recursive
+        TF_DATA_DIR=<tmp> terraform init -backend=false -input=false -lockfile=readonly
+        TF_DATA_DIR=<tmp> terraform validate
 
 Results:
 - met: you observed evidence that the criterion is true.
 - not met: you observed evidence that it is false, or its check failed.
-- needs human: the allowed commands cannot check it, or it needs a person,
-  for example a visual result, an external service, or live state.
+- needs human: no allowed command can check it. Examples: a visual result
+  or another judgment by a person, a check that needs a deploy or another
+  change first, and a system that you cannot reach or have no access to.
+  If a read-only command can check live state, such as `kubectl get` or a
+  SELECT query, run it and report met or not met.
 
 Reply in this format and nothing else:
 <ID> | met | <`path:line`, or `command` exit N and a short result>

@@ -39,10 +39,11 @@ a person can read in about a minute.
      exists. With a `TASKS.md`, also use the `PLAN.md` beside it.
    - If the user gives no path, use a plan, `TASKS.md`, spec, or handoff
      path that the conversation names.
-   - Otherwise, list the 5 newest `.artifacts/*/PLAN.md` and
-     `.artifacts/handoffs/*.md` files by modification time. Ask which one to
-     verify, and also offer "no plan". With no candidate, or if the user
-     chooses no plan, continue with no source.
+   - Otherwise, list the 5 newest `.artifacts/*/PLAN.md`,
+     `.artifacts/handoffs/*.md`, and `.artifacts/*/TASKS.md` with no
+     `PLAN.md` beside it, by modification time. Ask which one to verify, and
+     also offer "no plan". With no candidate, or if the user chooses no
+     plan, continue with no source.
 2. **Build the criteria list.** Give the IDs in document order, so that one
    source gives the same IDs on each run:
    - `G1`, `G2`: one for each sentence of the Goal, as an outcome.
@@ -70,13 +71,21 @@ a person can read in about a minute.
    3. This session. Follow the checker prompt yourself, and note whether
       this session did the work.
 
-   Fill in `references/checker-prompt.md` and send only that text. If a
-   checker fails or returns no results, use the next mechanism. If no
-   mechanism returns results, stop with `NOTHING VERIFIED`.
+   Fill in `references/checker-prompt.md` and send only that text. Before
+   you send it, record `git status --porcelain` and the `git hash-object`
+   output for each source file. `git status` does not show changes to
+   ignored files, such as files in `.artifacts/`.
+
+   A checker that runs in the background is pending until the host delivers
+   its result. While it is pending, do not poll it, start the next
+   mechanism, or write the report. If a checker fails or ends without
+   results, use the next mechanism. If no mechanism returns results, stop
+   with `NOTHING VERIFIED`.
 5. **Check the results.**
    - Count a result without evidence as `needs human`.
-   - If the checker reports that `git status` changed, add the changed paths
-     to `Observed, not judged`.
+   - Run the two commands of step 4 again. If a path changed, or the checker
+     reports that `git status` changed, add the changed paths to
+     `Observed, not judged`.
    - Compare each `TASKS.md` checkbox with the results. A mismatch is a
      checked task (`[x]`) with a `not met` criterion, or an open or claimed
      task (`[ ]`, `[~]`) with all criteria `met`.
