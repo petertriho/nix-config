@@ -183,6 +183,34 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual(untouched["plans"], [])
         self.assertFalse(untouched["response"]["exists"])
 
+    def test_facts_reports_success_checks(self):
+        repo = self.root / "repo"
+        (repo / ".artifacts/p").mkdir(parents=True)
+        (repo / ".artifacts/p/PLAN.md").write_text(
+            "# P\n\nStatus: Ready\n\n## Goal\nx\n\n## Settled Decisions\n"
+            "1. Format. Answer: CSV.\n   Keeps: `notes export` prints CSV.\n"
+            "2. Output. Answer: stdout.\n\n"
+            "## Implementation Plan\n1. Rows serialize.\n   Done when: `npm test` passes.\n"
+            "2. CLI wiring.\n   - **Done when:** `notes export` exits 0.\n3. Docs. Not done when blocked.\n"
+            "4. Filter. Blocked by Q1.\n   - Done when (checks that do not depend on Q1): tests pass.\n\n"
+            "## Validation\n- Header row. Check: `head -1 out.csv`.\n"
+            "- (human) The sheet opens.\n- Review the code.\n\n## Task Tracking\nSteps.\n")
+        result = facts.plan_facts(repo, ".artifacts/p/PLAN.md")
+        self.assertEqual(result["step_count"], 4)
+        self.assertEqual(result["steps_without_done_when"], ["3. Docs. Not done when blocked."])
+        self.assertEqual(result["decision_count"], 2)
+        self.assertEqual(result["decisions_without_keeps"], ["2. Output. Answer: stdout."])
+        self.assertEqual(result["validation_count"], 3)
+        self.assertEqual(result["validation_without_check"], ["- Review the code."])
+        (repo / ".artifacts/p/PLAN.md").write_text(
+            "# P\n\n## Implementation Plan\n### Step 1: Rows\n- Scope: x\n- Done when: tests pass.\n"
+            "### Step 2: CLI\n- Scope: y\n\n## Validation\nNone yet.\n")
+        result = facts.plan_facts(repo, ".artifacts/p/PLAN.md")
+        self.assertEqual(result["step_count"], 2)
+        self.assertEqual(result["steps_without_done_when"], ["### Step 2: CLI"])
+        self.assertEqual(result["validation_count"], 0)
+        self.assertEqual(result["decision_count"], 0)
+
     def test_facts_reports_appended_tasks(self):
         prepare.prepare(self.workspace, [5])
         run_dir = self.workspace / "eval-5-explicit-revision-tasks" / "with_skill"

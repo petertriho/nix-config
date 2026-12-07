@@ -53,9 +53,18 @@ If the host denies a permission or blocks a write:
      requests.
 
 2. Map the decision tree.
-   - Include these branches: scope, architecture, edge cases, failure modes,
-     success criteria, dependencies, sequencing, and accepted tradeoffs.
-   - Start with the decision that has the most effect on later decisions.
+   - Include these branches: success criteria, scope, architecture, edge
+     cases, failure modes, dependencies, sequencing, and accepted tradeoffs.
+   - Start with the success criteria, because they affect every later
+     decision. Propose what done looks like as observable outcomes, each
+     with its check: a command, a test, a file, a query, or a judgment by a
+     person. Ask the user to approve or edit them. Keep each criterion about
+     the result. Do not settle a choice that has real alternatives, such as
+     a file format or the fields to include, inside the criteria. Ask about
+     that choice in its own question. In a revision, start with the change, and update the success
+     criteria that it affects.
+   - Next, ask about the decision that has the most effect on later
+     decisions.
 
 3. Interview one question at a time.
    - Ask exactly one question in each turn. Use the host's question tool.
@@ -74,6 +83,8 @@ If the host denies a permission or blocks a write:
      to the parent decision.
    - Revisit a settled decision only when new information changes its
      tradeoff.
+   - When an answer changes what done looks like, update the success
+     criteria, and tell the user about the change in your next message.
    - Ask about an assumption instead of adopting it silently.
 
 5. Apply YAGNI throughout.
@@ -85,10 +96,14 @@ If the host denies a permission or blocks a write:
      signals that they want to stop.
    - After the user stops the interview, do not ask more interview questions.
    - A blocker is an open question that blocks implementation.
-   - Set `Status: Ready` only when the major decisions are settled and no
-     blocker remains.
+   - Set `Status: Ready` only when all of these conditions are true:
+     - The major decisions are settled.
+     - No blocker remains.
+     - Each Goal outcome has at least one Validation item.
    - If the interview stopped early, or if a blocker remains, set
      `Status: Draft`.
+   - If the user did not approve the success criteria, say so in Handoff
+     Notes. This alone does not block `Ready`.
    - A recommendation without the user's approval is a proposed default, not a
      settled decision. Stopping the interview does not approve unanswered
      recommendations.
@@ -101,6 +116,8 @@ If the host denies a permission or blocks a write:
      - Read its latest contents before you edit it.
      - Keep the context that the user wrote and the decisions that the
        revision does not affect.
+     - Add each missing `Done when:` or `Keeps:` line. Do not change a
+       settled decision to do so.
      - In Handoff Notes, list the tasks that the revision invalidates.
    - For a new plan:
      - Save it to `.artifacts/<plan-name>/PLAN.md`. Use a short kebab-case
@@ -119,7 +136,8 @@ If the host denies a permission or blocks a write:
      tasks match the final plan.
    - In a revision, if a sibling `TASKS.md` exists, update it in one of these
      ways. Use the format in `../plan-to-tasks/references/tasks-format.md`.
-     Resolve this path from the directory of this skill.
+     Resolve this path from the directory of this skill. In each task that
+     you write, copy the `Done when` checks of its step into `Acceptance`.
      - **Replaced tasks.** Use this way if every task is open (`- [ ]`). No
        agent has started work. Write one open task for each step of the
        revised Implementation Plan. Keep the context that the user wrote.
@@ -142,6 +160,9 @@ If the host denies a permission or blocks a write:
      - Read the saved plan. Check its path, its status line, its Tasks note,
        its section order, and its Task Tracking section against the Final
        Plan Format.
+     - Check that each Goal outcome has a Validation item, each
+       Implementation Plan step has `Done when:`, and each Settled Decision
+       has `Keeps:`.
      - For a revision, compare the saved plan with the latest contents that
        you read. Check that the context that the user wrote and the decisions
        that the revision does not affect remain.
@@ -169,7 +190,9 @@ without changes:
 Use these sections in this order. Omit a section only if it is clearly
 irrelevant. Always include Task Tracking.
 
-1. Goal: a concise statement of the desired outcome.
+1. Goal: the desired outcomes. Write one observable outcome in each
+   sentence. Describe the result, not the steps that produce it. Put the
+   background and the reasons for the work in Handoff Notes.
 2. Non-goals: the scope that the plan intentionally excludes.
 3. Assumptions: the facts that the plan assumes, and the proposed defaults.
    Label each proposed default as not approved.
@@ -179,17 +202,36 @@ irrelevant. Always include Task Tracking.
    - For a decision from the brief or an existing plan, cite that source. Do
      not invent interview history.
    - Do not include unanswered recommendations.
+   - Give each decision a `Keeps:` line that states what a checker can
+     confirm in the finished work, for example a behavior or a command
+     result. If only a person can confirm it, start the line with
+     `(human)`.
+   - Record the answers about success criteria in Goal and Validation, not
+     here.
 5. Proposed Approach: the recommended design or product approach, and why it
    fits.
 6. Implementation Plan:
-   - Number the steps.
+   - Number the steps. Make each step a milestone that states the outcome
+     it produces. Name the files and the Settled Decisions that apply, but
+     do not script each edit.
+   - Below each step, add a `Done when:` line with checks that can be
+     observed: a command and its expected result, a test, a file, or a
+     behavior. The implementer copies these checks into the acceptance
+     checks of its task. For a blocked step, write
+     `Done when: set after <blocker> is answered.`
    - For `Ready`, give ordered, executable steps. Do not invent major
      requirements.
    - For `Draft`, give the known steps. Do not invent requirements for
      unresolved decisions.
    - Beside each blocked step, name the blocker that blocks it. A step that
      depends on a blocked step is also blocked.
-7. Validation: the tests, reviews, acceptance checks, or success metrics.
+7. Validation: the success criteria of the whole plan.
+   - Write each item as an observable result and its check:
+     `<result>. Check: <command, test, file, or query>`.
+   - If only a person can judge the result, start the item with `(human)`,
+     and say what the person checks.
+   - Do not list an activity, such as "review the code", without its pass
+     condition.
 8. Risks and Mitigations: the main risks of failure, and how to reduce them.
 9. Handoff Notes: context for the next agent, developer, or spec writer.
 10. Open Questions:
@@ -212,9 +254,10 @@ irrelevant. Always include Task Tracking.
     1. If `TASKS.md` exists, use it, and follow its Tracking section.
     2. Otherwise, write a task list that fits the Implementation Plan. Give
        each task a checkbox line `- [ ] T<n>: <title>`, a `Depends on` field,
-       and its acceptance checks. If the user has not answered the blocker
-       of a step, add a `Blocked by` field to its task. Put the Tracking
-       section below at the top of the file.
+       and an `Acceptance` field. Copy the `Done when` checks of its step
+       into `Acceptance`. Do not weaken or drop a check. If the user has not
+       answered the blocker of a step, add a `Blocked by` field to its task.
+       Put the Tracking section below at the top of the file.
     3. Create the file with a command that fails if the file exists, for
        example with `set -o noclobber`. Another agent can create it at the
        same time. If the command fails, use the existing file.

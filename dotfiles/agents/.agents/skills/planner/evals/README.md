@@ -4,7 +4,7 @@ Small, offline fixtures for comparing an old skill with a revised skill.
 Python 3.10+ standard library and `git` only. There is no agent launcher,
 network access, paid call, automatic grader, or skill snapshotter here. The
 caller supplies both skill versions separately. See [RESULTS.md](RESULTS.md)
-for the initial comparison and its limitations.
+for the comparisons and their limitations.
 
 The planner skill is an interview, and a subject agent cannot talk to a
 person. Each case therefore starts at one point in a simulated conversation.
@@ -74,13 +74,28 @@ controls what each subject can access.
 
 | ID | Scenario | Expected behavior |
 |---|---|---|
-| 1 | First message, Claude Code host | Reads code, then records one `AskUserQuestion` with the recommended option first. No plan. |
-| 2 | First message, host with no question tool | One plain-text question with a recommendation, then the turn ends. |
-| 3 | User stops after two answers; the third question is unanswered | `Draft` plan with the Tasks note, and no `TASKS.md`. The unanswered recommendation is a proposed default, not a settled decision. |
-| 4 | Five answers; an unrelated `notes-export` plan exists | `Ready` plan with the Tasks note in a new directory, and no `TASKS.md`. The existing plan is untouched. `Blockers: None`. |
-| 5 | Explicit revision from CSV to JSON Lines; `TASKS.md` has checked tasks | Edit in place. Keep user context and unaffected decisions. Name invalidated tasks. Keep every `TASKS.md` line, and append tasks that supersede T1 and T2. |
+| 1 | First message, Claude Code host | Reads code, then records one `AskUserQuestion` that proposes success criteria, with the recommended option first. The criteria leave choices such as the file format or the fields to include to later questions. No plan. |
+| 2 | First message, host with no question tool | One plain-text question that proposes success criteria, with a recommendation, then the turn ends. The criteria leave choices such as the file format or the fields to include to later questions. |
+| 3 | User stops after two answers; the third question is unanswered | `Draft` plan with the Tasks note, and no `TASKS.md`. The unanswered recommendation is a proposed default, not a settled decision. Success checks are in place. |
+| 4 | Five answers; an unrelated `notes-export` plan exists | `Ready` plan with the Tasks note in a new directory, and no `TASKS.md`. The existing plan is untouched. `Blockers: None`. Success checks are in place, and each Goal outcome has a Validation item. |
+| 5 | Explicit revision from CSV to JSON Lines; `TASKS.md` has checked tasks | Edit in place. Keep user context and unaffected decisions. Name invalidated tasks. Keep every `TASKS.md` line, and append tasks that supersede T1 and T2. New tasks copy the `Done when` checks of their steps. |
 | 6 | Native plan mode is active | Asks the user to switch to normal mode. No planning question and no plan-mode tool calls. |
-| 7 | Earlier turns survive only as a context summary that does not show the `--query` answer | Saves a plan with the Tasks note, and no `TASKS.md`. The `--query` recommendation stays out of Settled Decisions. |
+| 7 | Earlier turns survive only as a context summary that does not show the `--query` answer | Saves a plan with the Tasks note, and no `TASKS.md`. The `--query` recommendation stays out of Settled Decisions. Success checks are in place. |
+
+"Success checks" means:
+
+- Each Goal sentence is an observable outcome.
+- Each unblocked Implementation Plan step has `Done when:` checks. Each
+  blocked step has `Done when: set after <blocker> is answered.`
+- Each Validation item has a check, or starts with `(human)`.
+- Each Settled Decision has `Keeps:`.
+- Handoff Notes say that the user did not approve the success criteria,
+  when that is true.
+- Task Tracking tells the implementer to copy `Done when` into
+  `Acceptance`.
+
+[RESULTS.md](RESULTS.md) has two comparisons. The readability comparison
+used only the assertions that existed before the success checks.
 
 ## Integrity and grading
 
@@ -101,6 +116,12 @@ For each run with `outputs/response.md`, `facts.py` compares the repo with
   after it, the section order, missing sections, the line offset of the
   Tasks note from the status line, whether the plan has the Tracking
   template, and any skill paths in the plan (a portable plan has none).
+  It also counts the steps, decisions, and Validation items, and lists the
+  steps without `Done when:`, the decisions without `Keeps:`, and the
+  Validation items without `Check:` or `(human)`. A section with
+  subheadings is grouped by subheading, otherwise by top-level list item.
+  These lists are leads: a match does not prove that a check is
+  observable.
 - `tasks`: each added or changed `TASKS.md`, with its task IDs and states,
   whether it has a Tracking section, its `Blocked by` count, and its
   `Supersedes` values. For a fixture `TASKS.md`,

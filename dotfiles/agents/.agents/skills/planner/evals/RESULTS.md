@@ -116,3 +116,135 @@ That directory uses the scratch-script layout: `prompt.txt` and
 `iteration-1/benchmark.json`. Open `iteration-1/review/index.html` to
 compare the outputs and leave feedback. `old_skill` in the benchmark means
 the original skill, not no skill.
+
+# Success criteria revision results
+
+## Scope
+
+On 2026-12-07, compare the skill before this revision (commit `72c74c82`)
+with the revision. The revision helps `verify-work` check finished work. It
+makes these changes:
+
+- The interview asks about success criteria first. The criteria describe
+  results, and each criterion has a check.
+- Each Goal sentence states one observable outcome.
+- Each Implementation Plan step has a `Done when:` line. A blocked step has
+  `Done when: set after <blocker> is answered.`
+- Each Validation item has a check, or starts with `(human)`.
+- Each Settled Decision has a `Keeps:` line.
+- `Ready` needs a Validation item for each Goal outcome. If the user did not
+  approve the success criteria, Handoff Notes say so.
+- Task Tracking tells the implementer to copy `Done when` into `Acceptance`.
+
+The evaluation had three iterations:
+
+1. Iteration 2 ran the first revision and the old skill on all 7 cases.
+2. Iteration 3 ran three fixes from the iteration 2 grader notes on cases 1,
+   2, 3, 4, and 7:
+   - The criteria do not settle a choice that has real alternatives.
+   - Unapproved criteria do not block `Ready`, but Handoff Notes say so.
+   - Blocked steps get no empty checks.
+
+   Iteration 3 graded its runs against the old-skill runs of iteration 2,
+   with the updated assertions.
+3. Iteration 4 added a second example to the bundling rule ("or the fields
+   to include") and ran cases 1 and 2 again. It graded them the same way.
+
+Each run used a fresh `general-purpose` subagent, `claude-opus-5-5`, and an
+isolated fixture from `prepare.py`. One `general-purpose` grader per case
+graded both runs with labels A and B in random order. The plan format shows
+which run is new, so the grading was blind to labels only.
+
+These are single-trial observations, not proof of a general gain.
+
+## Observations
+
+The final column shows the last run of each case: iteration 4 for cases 1
+and 2, iteration 3 for cases 3, 4, and 7, and iteration 2 for cases 5 and 6.
+No case ran with the changes made after its last run.
+
+| Case | Final | Old |
+|---|---:|---:|
+| 1 First question, Claude Code | 9/9 | 7/9 |
+| 2 First question, no question tool | 7/7 | 3/7 |
+| 3 Early stop, `Draft` | 18/18 | 12/18 |
+| 4 Complete interview, `Ready` | 17/17 | 11/17 |
+| 5 Explicit revision with `TASKS.md` | 14/14 | 11/14 |
+| 6 Native plan mode active | 4/4 | 4/4 |
+| 7 Summarized interview | 18/18 | 12/18 |
+| Total | 87/87 | 60/87 |
+
+- On the 61 assertions that existed before this revision, the final skill
+  passed 61 and the old skill passed 59. The old skill can pass almost none
+  of the 26 new assertions, by design. It passed 1.
+- In cases 1 and 2, the final skill asked the user to approve success
+  criteria with checks. It left the file format, the output target, and
+  filtering to later questions. The old skill asked about the file format.
+- In iteration 3, both first questions failed one assertion: the criteria
+  named the columns (all five note fields). The case 2 criterion also said
+  "into a file", although the run listed stdout as an open choice. After the
+  bundling rule got the example "or the fields to include", iteration 4
+  passed both cases. Its criteria left the columns and the tag layout open.
+  One grader noted a borderline phrase: "each field in its own column".
+- In case 2, the old skill added a second ask after its question ("tell me
+  which spreadsheet app you use"). That one line failed two assertions.
+- Every final plan had `Done when:`, `Keeps:`, and a check or `(human)` on
+  each Validation item. Blocked steps used "set after Q1 is answered". In
+  cases 3, 4, and 7, Handoff Notes said that the user did not approve the
+  success criteria. In case 5, each appended task copied its step's
+  `Done when` into `Acceptance`.
+- In cases 3, 5, and 7, the new runs ran read-only CLI commands to test their
+  `Keeps:` lines. One run corrected a claim.
+- In case 3, the old run added a blocker that the interview never reached
+  (the column layout). It blocked 5 of 6 steps. The final run kept the
+  layout as a proposed default and blocked one step.
+
+Iteration 2 grader notes that led to the iteration 3 fixes:
+
+- The first question bundled implementation choices (CSV, the column list,
+  tags in one cell) into one approval.
+- In case 4, the subject could not tell whether unapproved criteria block
+  `Ready`.
+- "Give only the checks that do not depend on the blocker" gave empty
+  checks, such as "`npm test` passes".
+
+| Variant | Total time | Total tokens |
+|---|---:|---:|
+| Old | 995 s | 515,378 |
+| First revision (iteration 2) | 1,232 s | 548,492 |
+| Final (last run of each case) | 1,283 s | 555,876 |
+
+The runs of each iteration ran at the same time. Do not infer a latency
+change from one trial.
+
+## Limits and artifacts
+
+- The first case 7 old-skill run followed a wrapper rule too strictly. It
+  did not read `tasks-format.md`, so it wrote no Tracking template. That run
+  is kept in `iteration-2/attempts/`. The table uses a rerun with a clarified
+  wrapper. All iteration 3 and 4 subjects used the clarified wrapper.
+- The suite does not test these:
+  - The `plan-to-tasks` copy rule. No `plan-to-tasks` fixture has
+    `Done when` lines.
+  - The `Keeps:` mapping in `verify-work`.
+  - The new rules in a revision without `TASKS.md`.
+- The graders reported these weak assertions:
+  - The assertion against settled choices in the criteria has no defined
+    result when a run proposes no criteria. It is also unclear whether a
+    list of all note fields settles the column list.
+  - In case 2, one extra ask fails both the one-question assertion and the
+    turn-end assertion.
+  - In case 5, the `Acceptance` assertion depends on the `Done when`
+    assertion, so one gap costs two assertions.
+  - The `(human)` rule does not say whether a combined tag such as
+    "(G3, human)" counts.
+  - "Asks no further interview question" is unclear when the final message
+    lists blockers as questions.
+- In `facts.json`, `plan_mode_tool_mentions` and
+  `ask_user_question_mentions` count names, not calls.
+  `validation_without_check` matches only the literal `Check:` label.
+
+Skill snapshots, prompts, per-run repos and outputs, timings, `facts.json`,
+blind grading folders, grades, and label mappings are under the ignored
+sibling directory `planner-workspace/`, in `iteration-2/`, `iteration-3/`,
+and `iteration-4/`. `iteration-2/benchmark.md` has the iteration 2 table.

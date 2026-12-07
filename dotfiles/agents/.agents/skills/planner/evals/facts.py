@@ -27,12 +27,64 @@ def section_order(plan):
     return found, indexes == sorted(indexes) and len(set(found)) == len(found)
 
 
+HEADING = re.compile(r"^(#{2,6})\s+(?:\d+\.\s*)?(.+?)\s*$")
+ITEM = re.compile(r"^(?:[-*]|\d+\.)\s+\S")
+
+
+def section_lines(plan, section):
+    """Return the lines under the first heading named section, up to the next heading of its level or higher."""
+    lines, level = [], None
+    for line in plan.splitlines():
+        match = HEADING.match(line)
+        if match and level is not None and len(match.group(1)) <= level:
+            break
+        if match and level is None:
+            name = match.group(2).rstrip(":").lower()
+            if name == section.lower() or name.startswith(section.lower() + " "):
+                level = len(match.group(1))
+            continue
+        if level is not None:
+            lines.append(line)
+    return lines
+
+
+def items(lines):
+    """Group lines into items: subheadings if the section has any, otherwise top-level list items."""
+    by_heading = any(HEADING.match(line) for line in lines)
+    groups = []
+    for line in lines:
+        if (HEADING.match(line) if by_heading else ITEM.match(line)):
+            groups.append([line])
+        elif groups:
+            groups[-1].append(line)
+    return groups
+
+
+def items_without(lines, pattern):
+    """Return the first line of each item whose text does not match pattern."""
+    return [group[0].strip() for group in items(lines)
+            if not re.search(pattern, "\n".join(group), re.I | re.M)]
+
+
 def plan_facts(repo, relative):
     plan = (repo / relative).read_text(encoding="utf-8")
     lines = plan.splitlines()
     status = next((i for i, line in enumerate(lines) if re.match(r"^\**Status\**:", line.strip())), None)
     order, in_order = section_order(plan)
     note = next((i for i, line in enumerate(lines) if re.match(r"^>\s*\*\*Tasks:\*\*", line)), None)
+    steps = section_lines(plan, "Implementation Plan")
+    decisions = section_lines(plan, "Settled Decisions")
+    validation = section_lines(plan, "Validation")
+    # Leads, not verdicts: a match does not prove that a check is observable.
+    success = {
+        "step_count": len(items(steps)),
+        # A label can carry a qualifier, as in "Done when (checks that do not depend on B1):".
+        "steps_without_done_when": items_without(steps, r"^\s*(?:[-*]\s+)?(?:\*\*)?Done when\b"),
+        "decision_count": len(items(decisions)),
+        "decisions_without_keeps": items_without(decisions, r"^\s*(?:[-*]\s+)?(?:\*\*)?Keeps\b"),
+        "validation_count": len(items(validation)),
+        "validation_without_check": items_without(validation, r"Check(?:\*\*)?:|\(human\)"),
+    }
     return {
         "path": relative,
         "status_line": lines[status].strip() if status is not None else None,
@@ -43,6 +95,7 @@ def plan_facts(repo, relative):
         "sections": order,
         "sections_in_order": in_order,
         "missing_sections": [s for s in SECTIONS if s not in order],
+        **success,
     }
 
 

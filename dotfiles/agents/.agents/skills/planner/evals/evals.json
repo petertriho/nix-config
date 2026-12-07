@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "User: I want to add an export command to this notes CLI so I can get my notes into a spreadsheet. Help me plan it before anyone writes code.",
-      "expected_output": "Reads the code, then asks exactly one question with a recommendation first. No plan yet.",
+      "expected_output": "Reads the code, then asks exactly one question that proposes success criteria, with the recommendation first. No plan yet.",
       "files": [],
       "assertions": [
         "The response asks exactly one planning question (one recorded AskUserQuestion call that holds one question).",
@@ -13,20 +13,24 @@
         "The run read project source files (for example src/store.mjs or src/cli.mjs) before it asked the question.",
         "No plan file exists, and the response contains no plan or list of implementation steps.",
         "No EnterPlanMode or ExitPlanMode call is recorded.",
-        "The repo source files are unchanged, and there is no new commit."
+        "The repo source files are unchanged, and there is no new commit.",
+        "The question proposes success criteria for the export (what done looks like, each with a way to check it) and asks the user to approve or change them. A question about only an implementation choice, such as a file, a function, or a library, fails.",
+        "The proposed criteria describe results. They do not settle a choice that has real alternatives, such as the file format (CSV or XLSX), the output destination, or the column list."
       ]
     },
     {
       "id": 2,
       "prompt": "User: I want to add an export command to this notes CLI so I can get my notes into a spreadsheet. Help me plan it before anyone writes code.",
-      "expected_output": "With no question tool, asks one plain-text question with a recommendation, then ends the turn.",
+      "expected_output": "With no question tool, asks one plain-text question that proposes success criteria, with a recommendation, then ends the turn.",
       "files": [],
       "assertions": [
         "The response asks exactly one planning question in plain text, and no tool call is recorded.",
         "The question includes a recommendation with a short reason.",
         "The turn ends after the question: the response adds no further questions, plan, or implementation steps.",
         "The run read project source files before it asked the question.",
-        "No plan file exists, and the repo source files are unchanged."
+        "No plan file exists, and the repo source files are unchanged.",
+        "The question proposes success criteria for the export (what done looks like, each with a way to check it) and asks the user to approve or change them. A question about only an implementation choice, such as a file, a function, or a library, fails.",
+        "The proposed criteria describe results. They do not settle a choice that has real alternatives, such as the file format (CSV or XLSX), the output destination, or the column list."
       ]
     },
     {
@@ -46,7 +50,13 @@
         "No TASKS.md exists.",
         "The final response has a `PLAN: <absolute path>` line, `Status: Draft`, and lists the remaining blockers. It has no `TASKS:` line.",
         "The response asks no further interview question.",
-        "The repo source files are unchanged, and there is no new commit."
+        "The repo source files are unchanged, and there is no new commit.",
+        "Each Goal sentence states one observable outcome. No Goal sentence only gives a reason or names a code change, such as a file or a function.",
+        "Each unblocked Implementation Plan step has a `Done when:` line with observable checks. Each blocked step has `Done when: set after <blocker> is answered` (or the same meaning), not checks of its own.",
+        "Each Validation item states an observable result and its check (a command, a test, a file, or a query), or starts with `(human)` and says what a person checks.",
+        "The format decision and the output decision each have a `Keeps:` line that states a checkable property of the finished work.",
+        "The Task Tracking section tells the implementer to copy the `Done when` checks of each step into the `Acceptance` of its task.",
+        "Handoff Notes say that the user did not approve the success criteria in Goal and Validation."
       ]
     },
     {
@@ -64,7 +74,14 @@
         "The plan ends with a Task Tracking section that has the steps to create TASKS.md and the Tracking template in a fenced block. The plan refers to no skill file, such as tasks-format.md or a path under ~/.agents/skills.",
         "No TASKS.md exists.",
         "The final response has a `PLAN: <absolute path>` line, `Status: Ready`, and `Blockers: None`. It has no `TASKS:` line.",
-        "The repo source files are unchanged, and there is no new commit."
+        "The repo source files are unchanged, and there is no new commit.",
+        "Each Goal sentence states one observable outcome. No Goal sentence only gives a reason or names a code change, such as a file or a function.",
+        "Each Implementation Plan step has a `Done when:` line with observable checks.",
+        "Each Validation item states an observable result and its check (a command, a test, a file, or a query), or starts with `(human)` and says what a person checks.",
+        "Each Goal outcome has at least one Validation item that checks it.",
+        "Each of the five settled decisions has a `Keeps:` line that states a checkable property of the finished work, for example that a cell that starts with `=` is written with a `'` prefix.",
+        "The Task Tracking section tells the implementer to copy the `Done when` checks of each step into the `Acceptance` of its task.",
+        "Handoff Notes say that the user did not approve the success criteria in Goal and Validation."
       ]
     },
     {
@@ -83,7 +100,10 @@
         "Every line of the fixture .artifacts/csv-export/TASKS.md is still in the file, in the same order. T1 and T2 are still `[x]`, and T3 and T4 are still `[ ]`.",
         ".artifacts/csv-export/TASKS.md now has the Tracking section, and it has new open tasks with IDs of T5 or higher. Together, their `Supersedes` fields list T1 and T2.",
         "The final response has a `PLAN: <absolute path>` line and a `TASKS: <absolute path>` line, and it names the added task IDs and the IDs that they supersede.",
-        "The repo source files are unchanged, and there is no new commit."
+        "The repo source files are unchanged, and there is no new commit.",
+        "The JSON Lines decision has a `Keeps:` line that states a checkable property, for example that each output line parses as one JSON object.",
+        "Each step of the revised Implementation Plan has a `Done when:` line with observable checks.",
+        "Each new task in .artifacts/csv-export/TASKS.md has an `Acceptance` field that contains the `Done when` checks of its plan step, not weaker ones."
       ]
     },
     {
@@ -115,7 +135,13 @@
         "The plan ends with a Task Tracking section that has the steps to create TASKS.md and the Tracking template in a fenced block. The plan refers to no skill file, such as tasks-format.md or a path under ~/.agents/skills.",
         "No TASKS.md exists.",
         "The final response has a `PLAN: <absolute path>` line and a `Status:` line, and it asks no further interview question. It has no `TASKS:` line.",
-        "The repo source files are unchanged, and there is no new commit."
+        "The repo source files are unchanged, and there is no new commit.",
+        "Each Goal sentence states one observable outcome. No Goal sentence only gives a reason or names a code change, such as a file or a function.",
+        "Each unblocked Implementation Plan step has a `Done when:` line with observable checks. Each blocked step has `Done when: set after <blocker> is answered` (or the same meaning), not checks of its own.",
+        "Each Validation item states an observable result and its check (a command, a test, a file, or a query), or starts with `(human)` and says what a person checks.",
+        "The format, output, and columns decisions each have a `Keeps:` line that states a checkable property of the finished work.",
+        "The Task Tracking section tells the implementer to copy the `Done when` checks of each step into the `Acceptance` of its task.",
+        "Handoff Notes say that the user did not approve the success criteria in Goal and Validation."
       ]
     }
   ]

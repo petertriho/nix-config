@@ -50,8 +50,8 @@ a person can read in about a minute.
    - `V1`, `V2`: one for each Validation item, or handoff `Done when` item.
    - `T3.1`, `T3.2`: one for each acceptance check of task `T3`.
    - `N1`: one for each Non-goal, phrased "The work does not ...".
-   - `D1`: one for each Settled Decision or handoff decision, phrased "The
-     work keeps ...".
+   - `D1`: one for each Settled Decision or handoff decision. Use its
+     `Keeps:` line if it has one. Otherwise, phrase it "The work keeps ...".
    - For another format, map its goal, success criteria, out-of-scope items,
      and decisions to the same IDs.
    - Skip the acceptance of a task that a later task lists in `Supersedes`.

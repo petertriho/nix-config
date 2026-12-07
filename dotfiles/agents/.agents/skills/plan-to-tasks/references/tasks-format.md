@@ -30,7 +30,9 @@ Use these sections in this order:
       - `Depends on`: task IDs, or `None`.
       - `Scope`: the exact work that the task includes.
       - `Out of scope`: nearby work that the task intentionally excludes.
-      - `Acceptance`: concrete checks that prove the task is complete.
+      - `Acceptance`: concrete checks that prove the task is complete. If
+        the plan step has a `Done when` line, copy its checks here. Do not
+        weaken or drop a check.
    - Add these fields only when they apply:
       - `Blocked by`: the open question that the user must answer before an
         agent can claim the task.

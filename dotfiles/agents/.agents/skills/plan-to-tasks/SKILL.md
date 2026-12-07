@@ -60,6 +60,10 @@ execute. They must not need to reopen planning or reread the conversation.
 5. Define validation.
    - Give every implementation task observable acceptance checks. Use tests,
      review, changed files, behavior, logs, metrics, or rollout state.
+   - When a plan step has a `Done when` line, copy its checks into the
+     `Acceptance` of the task that completes the step. Do not weaken or drop
+     a check. If you split a step, give each check to the task that
+     completes it.
    - For behavior checks, prefer public interfaces or user-visible outcomes
      to private implementation details.
    - When the plan requires test, review, migration, rollout, monitoring, or
