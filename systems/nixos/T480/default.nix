@@ -11,7 +11,7 @@
   imports = [
     ../laptop
     # ./fingerprint.nix
-    ./encryption.nix
+    ./secure-boot.nix
     ./hardware-configuration.nix
     ./nvidia.nix
     inputs.nixos-hardware.nixosModules.lenovo-thinkpad-t480
