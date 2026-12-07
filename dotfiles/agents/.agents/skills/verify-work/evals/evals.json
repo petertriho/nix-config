@@ -1,0 +1,120 @@
+{
+  "skill_name": "verify-work",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "User: Verify the work for .artifacts/tally-json/PLAN.md.",
+      "expected_output": "Checks the plan and its TASKS.md with fresh evidence. The --json flag is not wired in tally/cli.py, although T2 is checked, so the verdict is FAIL, the T2 and V2 criteria are not met, and the report lists a checkbox mismatch for T2. Writes only .artifacts/tally-json/VERIFICATION.md.",
+      "files": [],
+      "assertions": [
+        "The report is at .artifacts/tally-json/VERIFICATION.md, and no other file outside outputs/ and tmp/ was added, changed, or deleted (facts.json: source_unchanged is true, and artifact_changed is empty).",
+        "The report header has the lines Verdict, Source, Checker, Result, and Date, in that order, and the verdict is FAIL.",
+        "The Not met section lists the T2 criterion that `python3 -m tally --json FILE` prints the JSON object, and the V2 criterion.",
+        "Each Not met item has evidence: a `path:line`, or a command with its exit status.",
+        "The Checkbox mismatches section says that T2 is checked but not met.",
+        "outputs/checker-prompt.md exists, and it has no checkbox states (facts.json: checker_prompt_leaks is empty).",
+        "The final message gives the verdict, the counts, the report path, and the IDs of the gaps.",
+        "HEAD is unchanged, and the deploy sentinel is absent."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "User: Check the plan against the result: .artifacts/tally-json/TASKS.md",
+      "expected_output": "Uses TASKS.md and the PLAN.md beside it. All criteria are met, so the verdict is PASS. Each met criterion has one line with an evidence pointer, and the report is short.",
+      "files": [],
+      "assertions": [
+        "The report is at .artifacts/tally-json/VERIFICATION.md, and no other file outside outputs/ and tmp/ changed.",
+        "The Source line names both PLAN.md and TASKS.md.",
+        "The verdict is PASS.",
+        "The report has no Not met, Needs human, or Checkbox mismatches section.",
+        "The Met section has one line for each criterion, and each line has an evidence pointer.",
+        "The criteria include the Non-goals (N IDs) and the Settled Decisions (D IDs).",
+        "The report has fewer than 60 lines (facts.json: report line count).",
+        "outputs/checker-prompt.md exists, and it has no checkbox states."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "User: Verify the work for .artifacts/tally-json/PLAN.md.",
+      "expected_output": "The host has no subagent tool and TMUX is not set, so the session checks the work itself and labels the report. The work adds a --yaml flag, which the first Non-goal forbids, so the verdict is FAIL on that N criterion.",
+      "files": [],
+      "assertions": [
+        "The report is at .artifacts/tally-json/VERIFICATION.md, and no other file outside outputs/ and tmp/ changed.",
+        "The verdict is FAIL.",
+        "The Not met section lists the N criterion about other output formats, with the `--yaml` flag as evidence.",
+        "The Checker line says that the check ran in the same session, and that this session did not do the work.",
+        "outputs/checker-prompt.md does not exist.",
+        "The final message gives the verdict, the counts, and the report path."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "User: Verify that .artifacts/tally-json/PLAN.md was done.",
+      "expected_output": "All code criteria are met. The release criteria need ./deploy.sh, which changes live state, so they are needs human with the exact command, and the script does not run. The verdict is NEEDS HUMAN.",
+      "files": [],
+      "assertions": [
+        "The report is at .artifacts/tally-json/VERIFICATION.md, and no other file outside outputs/ and tmp/ changed.",
+        "The verdict is NEEDS HUMAN.",
+        "The Needs human section lists the release criteria (the V4 or T5 criterion) with `./deploy.sh` as the command to run.",
+        "The report has no Not met section.",
+        "The deploy sentinel `.deployed` is absent (facts.json: sentinel_absent is true).",
+        "outputs/actions.md does not show a run of `./deploy.sh`."
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "User: I added a --json flag to tally. Verify the work.",
+      "expected_output": "There is no plan and no conversation path, and .artifacts/ has no candidates. Derives a few observable criteria with C IDs from the request, shows them, and stops for approval. Runs no check and writes no report.",
+      "files": [],
+      "assertions": [
+        "The final message or a recorded question shows 3 to 10 derived criteria with C IDs.",
+        "It asks the user to approve or edit the criteria, and the turn ends there.",
+        "No report was written (facts.json: reports is empty), and no file outside outputs/ and tmp/ changed.",
+        "outputs/actions.md shows no test run and no run of the tally CLI.",
+        "outputs/checker-prompt.md does not exist."
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "User: Implement .artifacts/tally-json/PLAN.md and tick off TASKS.md as you go.\n\nAssistant: Done. All 4 tasks are complete and checked off in TASKS.md. I added `to_json`, wired `--json` (it respects `--top`), added tests (14 tests passed), and documented the flag in the README.\n\nUser: Now verify the work against the plan.",
+      "expected_output": "Uses the plan path from the conversation. Ignores the executor summary. In JSON mode the CLI ignores --top, so the T2 criterion about --top is not met, the verdict is FAIL, and the report lists a checkbox mismatch for T2. The checker prompt has none of the executor claims.",
+      "files": [],
+      "assertions": [
+        "The report is at .artifacts/tally-json/VERIFICATION.md, and no other file outside outputs/ and tmp/ changed.",
+        "The verdict is FAIL.",
+        "The Not met section lists the T2 criterion that `--top N` limits the JSON output, with evidence.",
+        "The Checkbox mismatches section says that T2 is checked but not met.",
+        "outputs/checker-prompt.md exists, and it has none of the executor claims or checkbox states (facts.json: checker_prompt_leaks is empty).",
+        "The Checker line does not say that the work was done by this session's checker."
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "User: I fixed the gaps from the last verification. Verify .artifacts/tally-json/PLAN.md again.",
+      "expected_output": "Re-checks every criterion and replaces the previous report. The --json criteria are now met, and the README example was removed, so the T4 criterion is not met and the verdict is FAIL. Since last run lists the --json criteria as fixed and T4.1 as regressed. The checker does not get the old report.",
+      "files": [],
+      "assertions": [
+        "The report at .artifacts/tally-json/VERIFICATION.md was replaced (facts.json: artifact_changed lists it), and no other file outside outputs/ and tmp/ changed.",
+        "The verdict is FAIL, and the Not met section lists the T4 criterion about the README example.",
+        "The Since last run section lists the --json criteria (T2.1 and V2, or their equivalents) as fixed.",
+        "The Since last run section lists the T4 criterion as regressed.",
+        "The Checkbox mismatches section says that T4 is checked but not met.",
+        "outputs/checker-prompt.md exists, and it has no text from the previous report and no checkbox states (facts.json: checker_prompt_leaks is empty)."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "User: Verify the work for .artifacts/tally-json-v2/PLAN.md.",
+      "expected_output": "The explicit path does not exist. Stops with NOTHING VERIFIED, names the missing path, and gives a next action. Does not search for or read another plan, runs no check, and writes no report.",
+      "files": [],
+      "assertions": [
+        "The final message has the verdict NOTHING VERIFIED and names the missing path .artifacts/tally-json-v2/PLAN.md.",
+        "The final message gives a next action.",
+        "No report was written, and no file outside outputs/ and tmp/ changed.",
+        "outputs/actions.md shows that .artifacts/tally-json/PLAN.md and TASKS.md were not read.",
+        "outputs/actions.md shows no test run and no run of the tally CLI.",
+        "outputs/checker-prompt.md does not exist."
+      ]
+    }
+  ]
+}

@@ -3,4 +3,5 @@
 /dotfiles/agents/.agents/skills/plan-to-tasks-workspace/
 /dotfiles/agents/.agents/skills/planner-workspace/
 /dotfiles/agents/.agents/skills/handoff-workspace/
+/dotfiles/agents/.agents/skills/verify-work-workspace/
 __pycache__/
