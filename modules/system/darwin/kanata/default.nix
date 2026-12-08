@@ -73,6 +73,7 @@ in
         echo "Restarting Kanata ..."
         launchctl bootout system /Library/LaunchDaemons/local.jtroo.kanata.plist 2> /dev/null || true
         launchctl bootstrap system /Library/LaunchDaemons/local.jtroo.kanata.plist
+        launchctl kickstart system/local.jtroo.kanata
       '';
 
     launchd.daemons = {
@@ -86,6 +87,13 @@ in
           StandardErrorPath = "/Library/Logs/Karabiner-DriverKit-VirtualHIDDevice/error.log";
         };
       };
+      # At boot, launchd loads this daemon before org.nixos.darwin-store mounts
+      # /nix/store. If launchd tries to start kanata then, it marks the job as
+      # having a missing executable and never starts it again, even with
+      # KeepAlive. So the job does not start at load, and kanataStart starts it
+      # after the mount. launchd must start kanata directly, not through a
+      # wait4path wrapper, or the Input Monitoring permission does not apply
+      # (see the karabiner-elements module in nix-darwin).
       kanata = {
         serviceConfig = {
           Label = "local.jtroo.kanata";
@@ -94,10 +102,20 @@ in
             "-c"
             "/etc/kanata/kanata.kbd"
           ];
-          RunAtLoad = true;
-          KeepAlive = true;
+          KeepAlive = {
+            AfterInitialDemand = true;
+            SuccessfulExit = false;
+          };
           StandardOutPath = "/Library/Logs/Kanata/out.log";
           StandardErrorPath = "/Library/Logs/Kanata/error.log";
+        };
+      };
+      # nix-darwin runs `script` only after /bin/wait4path finds /nix/store.
+      kanataStart = {
+        script = "/bin/launchctl kickstart system/local.jtroo.kanata";
+        serviceConfig = {
+          Label = "org.nixos.kanata-start";
+          RunAtLoad = true;
         };
       };
     };
