@@ -51,7 +51,7 @@ let
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "modern-web-guidance";
-  version = "1.0.3";
+  version = "1.0.4";
 
   # Upstream builds the npm package from this repository. Every release tag
   # carries the vector cache for all guide chunks. Commits between releases
@@ -60,7 +60,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     owner = "GoogleChrome";
     repo = "modern-web-guidance-src";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-NUf6u3wIeWFCgFMqSHCZ2xf2EQ3l88ahQwcXz6jW7ps=";
+    hash = "sha256-au4yll4sxVPOwYTmF3MOtnNlN5zs/Xs6YaZ/vA45Gfs=";
   };
 
   pnpmDeps = fetchPnpmDeps {
@@ -68,7 +68,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     postPatch = pruneDependencies;
     pnpm = pnpm_10;
     fetcherVersion = 5;
-    hash = "sha256-HW+Yk6yLaIl6x12HyObXd20iCkI0vCRr7ZeO0v2Hpsw=";
+    hash = "sha256-G3TWf8OH558WGYbRPeXpqR5e2kgrcaWX301Z9vIYHzY=";
   };
 
   nativeBuildInputs = [

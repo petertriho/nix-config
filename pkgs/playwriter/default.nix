@@ -12,14 +12,14 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "playwriter";
-  version = "@xmorse/playwright-core@1.64.0";
+  version = "playwriter@0.15.1";
 
   src = fetchFromGitHub {
     owner = "remorses";
     repo = "playwriter";
     rev = finalAttrs.version;
     fetchSubmodules = true;
-    hash = "sha256-qCMXEUHUxOaotcfGQE5NOT5++WfUTWoOzG3CWULZZ5Y=";
+    hash = "sha256-fYgtG8BLkqvy/cd9K36jWF3GRRfxUodh3yLPazAGLxo=";
   };
 
   nativeBuildInputs = [
@@ -35,7 +35,7 @@ stdenv.mkDerivation (finalAttrs: {
     inherit (finalAttrs) pname version src;
     pnpm = pnpm_10;
     fetcherVersion = 3;
-    hash = "sha256-fDXyfNXe4yiy8rYL6xxiurFBWv/q99QlWleDfoBqmSU=";
+    hash = "sha256-8jqVZIv+s5PiH9X1FDyD4dyKo2Naoza0+Vrx/JZ2PSc=";
   };
 
   postPatch = ''
