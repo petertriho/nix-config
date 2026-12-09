@@ -68,10 +68,12 @@ still use Pi notifications.
 ## Searching prompt history
 
 Run `/history` to open the shared full-width picker above the editor. `Ctrl+R`
-opens the same picker in a non-Vim editor and in `pi-vim` insert or replace
-mode. In Vim normal, visual, visual-line, and command-line modes, `Ctrl+R` is
-delegated unchanged so normal-mode redo and other modal behavior remain
-available.
+opens the same picker.
+
+The vimify extension receives each key before pi-history, and decides which
+keys pass through. In vimify INSERT and REPLACE modes, `Ctrl+R` opens the
+picker. In vimify NORMAL and VISUAL modes, `Ctrl+R` is redo, and the picker does
+not open. `Ctrl+S` stashes in NORMAL and INSERT modes.
 
 The picker starts in text-filter mode and supports:
 

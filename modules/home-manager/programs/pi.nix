@@ -24,7 +24,7 @@ let
       pi-codex-tools
       pi-context-view
       pi-fzfp
-      pi-vim
+      pi-vimify
     ]
     ++ lib.optional cfg.enablePiLens pi-lens
     ++ [

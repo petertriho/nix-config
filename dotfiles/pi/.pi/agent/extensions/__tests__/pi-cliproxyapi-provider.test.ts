@@ -1290,7 +1290,7 @@ function assistantMessage(overrides: Partial<AssistantMessage>): AssistantMessag
 		model: "gpt-5.6-sol",
 		usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0 },
 		stopReason: "error",
-		errorMessage: "stream disconnected before completion: stream closed before response.completed",
+		errorMessage: "use of closed network connection",
 		timestamp: 0,
 		...overrides,
 	} as AssistantMessage;
@@ -1298,7 +1298,6 @@ function assistantMessage(overrides: Partial<AssistantMessage>): AssistantMessag
 
 test("normalizeTransientNetworkError prefixes a matching cliproxyapi stream error", () => {
 	for (const errorMessage of [
-		"stream disconnected before completion: stream closed before response.completed",
 		"use of closed network connection",
 		"Invalid SSE data JSON: unexpected end of input",
 	]) {
@@ -1313,6 +1312,12 @@ test("normalizeTransientNetworkError prefixes a matching cliproxyapi stream erro
 test("normalizeTransientNetworkError leaves already retryable, foreign, and non-error messages alone", () => {
 	const retryable = assistantMessage({ errorMessage: "503 Service Unavailable: closed network connection" });
 	assert.equal(normalizeTransientNetworkError(retryable), retryable);
+
+	// pi-ai retries this stream failure itself, so it needs no prefix.
+	const natively = assistantMessage({
+		errorMessage: "stream disconnected before completion: stream closed before response.completed",
+	});
+	assert.equal(normalizeTransientNetworkError(natively), natively);
 
 	const foreign = assistantMessage({ provider: "openai" });
 	assert.equal(normalizeTransientNetworkError(foreign), foreign);
@@ -1598,7 +1603,8 @@ test("active quota recovery preserves the full transcript, completed tool result
 		assert.equal(bodies[1], bodies[0]);
 		assert.match(bodies[0], /completed tool result/);
 		assert.match(bodies[0], /sticky-fixture/);
-		assert.deepEqual(observed, ["payload", "payload", "response", "event"]);
+		// pi-ai reports every HTTP response, including the quota error.
+		assert.deepEqual(observed, ["payload", "response", "payload", "response", "event"]);
 		assert.ok(managementRequests.filter((request) => request.url.startsWith("/v8/")).every((request) => request.auth === "Bearer scoped-management"));
 	});
 });

@@ -23,7 +23,7 @@ import piHistory, {
 	type PiHistoryDependencies,
 	type PiHistoryStoreLike,
 } from "../index.ts";
-import type { PickerResult, PromptItem, VimMode } from "../model.ts";
+import type { PickerResult, PromptItem } from "../model.ts";
 import { createHistoryPicker, type HistoryPicker } from "../picker.ts";
 import {
 	type IndexState,
@@ -130,7 +130,6 @@ class FakeEditor implements EditorComponent {
 	readonly inputs: string[] = [];
 	readonly history: string[] = [];
 	inner?: EditorComponent;
-	vimState?: { mode: VimMode };
 
 	render(): string[] {
 		return ["editor"];
@@ -402,7 +401,7 @@ function createHarness<Store extends PiHistoryStoreLike = FakeStore>(
 		renderWidget(width: number, theme: Theme = ui.theme) {
 			return instantiateWidget(configuredWidget, theme)?.render(width);
 		},
-		createEditor(mode?: VimMode) {
+		createEditor() {
 			const factory = configuredFactory;
 			assert.ok(factory);
 			const editor = factory(
@@ -410,7 +409,6 @@ function createHarness<Store extends PiHistoryStoreLike = FakeStore>(
 				{ borderColor: (text: string) => text, selectList: {} } as EditorTheme,
 				new KeybindingsManager(),
 			) as FakeEditor;
-			if (mode) editor.vimState = { mode };
 			editors.push(editor);
 			return editor;
 		},
@@ -440,12 +438,7 @@ test("registers only /history and installs lifecycle-owned editor behavior", asy
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
 	assert.deepEqual(harness.store.refreshes, ["/repo"]);
 	assert.ok(harness.widgets.length > 0);
-
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
-	const ownedFactory = harness.getFactory();
-	assert.notStrictEqual(ownedFactory, baseFactory);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
-	assert.strictEqual(harness.getFactory(), ownedFactory);
+	assert.notStrictEqual(harness.getFactory(), baseFactory);
 
 	const editor = harness.createEditor();
 	assert.strictEqual(editor, baseEditor);
@@ -537,7 +530,6 @@ test("ctrl+s stashes exact drafts, handles empty and direct-pop branches, and up
 		baseFactory: () => new FakeEditor(),
 	});
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
 	const editor = harness.createEditor();
 
 	editor.text = " multiline\n draft ";
@@ -609,7 +601,6 @@ test("ctrl+s stashes exact drafts, handles empty and direct-pop branches, and up
 test("ctrl+s stashes and restores collapsed bracketed pastes exactly", async () => {
 	const harness = createHarness();
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
 	const editor: EditorComponent = harness.createEditor();
 	assert.ok(editor instanceof CustomEditor);
 
@@ -649,7 +640,6 @@ test("newer routine feedback replaces the prior widget state and timer", async (
 		historyResults: [{ item: replacement, action: "apply" }],
 	});
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
 	const editor = harness.createEditor();
 
 	editor.text = "saved draft";
@@ -694,7 +684,6 @@ test("stash picker hides the compact widget and restores it after cancel", async
 		stashDeferred,
 	});
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
 	assert.match(
 		(harness.renderWidget(60) ?? []).map(stripTerminalSequences).join("\n"),
 		/Prompt stash.*2 saved[\s\S]*newest/,
@@ -880,7 +869,6 @@ test("stash picker rejection restores the widget before reporting the error", as
 		},
 	});
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
 
 	harness.createEditor().handleInput("\x13");
 	await settle();
@@ -909,7 +897,6 @@ test("shutdown cannot restore a widget from a pending stash picker", async () =>
 		},
 	});
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
 	harness.createEditor().handleInput("\x13");
 	await settle();
 	assert.equal(harness.getWidget(), undefined);
@@ -977,7 +964,6 @@ test("shutdown clears feedback timers and rejects late history callbacks", async
 		},
 	});
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
 	harness.createEditor().handleInput("\x13");
 	await settle();
 	assert.match(
@@ -1103,7 +1089,6 @@ test("stash picker supports drop then apply and auto-stashes displaced drafts", 
 		],
 	});
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
 	const editor = harness.createEditor();
 	editor.handleInput("\x13");
 	await settle();
@@ -1136,7 +1121,6 @@ test("stash picker supports drop then apply and auto-stashes displaced drafts", 
 		historyResults: [{ item: autoStore.history[0]!, action: "apply" }],
 	});
 	await emit(historyAuto.handlers, "session_start", {}, historyAuto.ctx);
-	await emit(historyAuto.handlers, "resources_discover", {}, historyAuto.ctx);
 	historyAuto.createEditor();
 	autoEditor.text = "current draft";
 	await historyAuto.commands.get("history")?.handler("", historyAuto.ctx);
@@ -1183,7 +1167,6 @@ test("drop feedback starts its full timer after the picker closes", async () => 
 		},
 	});
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
 
 	harness.createEditor().handleInput("\x13");
 	await settle();
@@ -1232,7 +1215,6 @@ test("dropping the final picker stash refreshes once per mutation and removes th
 		],
 	});
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
 	const widgetUpdatesBefore = harness.widgets.length;
 
 	harness.createEditor().handleInput("\x13");
@@ -1270,7 +1252,6 @@ test("/history auto-stashes collapsed bracketed pastes and preserves them on mut
 		],
 	});
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
 	const editor: EditorComponent = harness.createEditor();
 	assert.ok(editor instanceof CustomEditor);
 
@@ -1311,7 +1292,6 @@ test("storage failures preserve editor contents", async () => {
 		baseFactory: () => new FakeEditor(),
 	});
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
 	const editor = harness.createEditor();
 	editor.text = "must remain";
 	editor.handleInput("\x13");
@@ -1328,7 +1308,6 @@ test("storage failures preserve editor contents", async () => {
 		historyResults: [{ item: store.history[0]!, action: "apply" }],
 	});
 	await emit(apply.handlers, "session_start", {}, apply.ctx);
-	await emit(apply.handlers, "resources_discover", {}, apply.ctx);
 	editor.text = "still here";
 	await apply.commands.get("history")?.handler("", apply.ctx);
 	assert.equal(editor.text, "still here");
@@ -1343,7 +1322,6 @@ test("widget feedback and notifications sanitize persisted prompt data and index
 		baseFactory: () => new FakeEditor(),
 	});
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
 	const editor = harness.createEditor();
 
 	editor.handleInput("\x13");
@@ -1370,51 +1348,55 @@ test("widget feedback and notifications sanitize persisted prompt data and index
 	);
 });
 
-test("/history and eligible ctrl+r share behavior while Vim non-insert modes delegate", async () => {
-	const modes: Array<VimMode | undefined> = [
-		undefined,
-		"insert",
-		"replace",
-		"normal",
-		"visual",
-		"visual-line",
-		"command-line",
-	];
-	for (const mode of modes) {
-		const store = new FakeStore();
-		store.history = [history(`h-${mode ?? "none"}`, `text-${mode ?? "none"}`)];
-		const harness = createHarness({
-			store,
-			baseFactory: () => new FakeEditor(),
-			historyResults: [
-				{ item: store.history[0]!, action: "apply" },
-				{ item: store.history[0]!, action: "apply" },
-			],
-		});
-		await emit(harness.handlers, "session_start", {}, harness.ctx);
-		await emit(harness.handlers, "resources_discover", {}, harness.ctx);
-		const editor = harness.createEditor(mode);
+test("/history and ctrl+r share behavior", async () => {
+	const store = new FakeStore();
+	store.history = [history("h", "from history")];
+	const harness = createHarness({
+		store,
+		baseFactory: () => new FakeEditor(),
+		historyResults: [
+			{ item: store.history[0]!, action: "apply" },
+			{ item: store.history[0]!, action: "apply" },
+		],
+	});
+	await emit(harness.handlers, "session_start", {}, harness.ctx);
+	const editor = harness.createEditor();
 
-		await harness.commands.get("history")?.handler("", harness.ctx);
-		assert.equal(editor.text, `text-${mode ?? "none"}`);
-		assert.equal(store.refreshes.length, 2);
-		editor.text = "";
-		editor.handleInput("\x12");
-		await settle();
+	await harness.commands.get("history")?.handler("", harness.ctx);
+	assert.equal(editor.text, "from history");
+	assert.equal(store.refreshes.length, 2);
+	editor.text = "";
+	editor.handleInput("\x12");
+	await settle();
 
-		const eligible =
-			mode === undefined || mode === "insert" || mode === "replace";
-		assert.equal(store.refreshes.length, eligible ? 3 : 2);
-		if (eligible) {
-			assert.equal(editor.text, `text-${mode ?? "none"}`);
-			assert.equal(editor.inputs.includes("\x12"), false);
-		} else {
-			assert.equal(editor.text, "");
-			assert.equal(editor.inputs.includes("\x12"), true);
-		}
-	}
+	assert.equal(store.refreshes.length, 3);
+	assert.equal(editor.text, "from history");
+	assert.equal(editor.inputs.includes("\x12"), false);
 });
 
+test("shutdown leaves an outer layer that wrapped the editor input", async () => {
+	const harness = createHarness({ baseFactory: () => new FakeEditor() });
+	await emit(harness.handlers, "session_start", {}, harness.ctx);
+	const wrapped = harness.createEditor();
+	const inner = wrapped.handleInput;
+	const outer: string[] = [];
+	wrapped.handleInput = (data: string) => {
+		outer.push(data);
+		inner(data);
+	};
+	const plain = harness.createEditor();
+	const patched = plain.handleInput;
+
+	await emit(harness.handlers, "session_shutdown", {}, harness.ctx);
+	// The outer wrapper stays, and the history layer under it passes keys on.
+	wrapped.handleInput("\x12");
+	assert.deepEqual(outer, ["\x12"]);
+	assert.deepEqual(wrapped.inputs, ["\x12"]);
+	// With no outer wrapper, the original handler is back.
+	assert.notEqual(plain.handleInput, patched);
+	plain.handleInput("\x12");
+	assert.deepEqual(plain.inputs, ["\x12"]);
+});
 test("/history discovers new sibling prompts after the throttle interval without delaying an empty picker", async (t) => {
 	const root = mkdtempSync(join(tmpdir(), "pi-history-index-"));
 	const sessionPath = join(root, "sibling.jsonl");
@@ -1554,7 +1536,6 @@ test("non-TUI mode skips editor and picker installation but keeps /history harml
 	const baseFactory: EditorFactory = () => new FakeEditor();
 	const harness = createHarness({ mode: "print", baseFactory });
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
 	assert.strictEqual(harness.getFactory(), baseFactory);
 	await harness.commands.get("history")?.handler("", harness.ctx);
 	assert.deepEqual(harness.store.refreshes, ["/repo"]);
@@ -1577,7 +1558,6 @@ test("concurrent picker actions are guarded", async () => {
 		historyDeferred: pending,
 	});
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
 	const editor = harness.createEditor();
 	editor.handleInput("\x12");
 	editor.handleInput("\x12");
@@ -1597,109 +1577,106 @@ test("shutdown restores only an editor layer it still owns", async () => {
 	const replacement: EditorFactory = () => new FakeEditor();
 	const harness = createHarness({ baseFactory });
 	await emit(harness.handlers, "session_start", {}, harness.ctx);
-	await emit(harness.handlers, "resources_discover", {}, harness.ctx);
 	harness.ui.setEditorComponent(replacement);
 	await emit(harness.handlers, "session_shutdown", {}, harness.ctx);
 	assert.strictEqual(harness.getFactory(), replacement);
 });
 
-test("real pi-tui-shell composition preserves pi-history shortcuts and Vim redo", async () => {
-	const shellHandlers = new Map<string, EventHandler[]>();
-	const historyHandlers = new Map<string, EventHandler[]>();
-	const commands = new Map<string, unknown>();
-	let configuredFactory: EditorFactory | undefined;
-	const leaf = new FakeEditor();
-	leaf.vimState = { mode: "normal" };
-	const ui = {
-		setEditorComponent(factory: EditorFactory | undefined) {
-			configuredFactory = factory;
-		},
-		getEditorComponent: () => configuredFactory,
-		setWorkingVisible() {},
-		setFooter() {},
-		setWidget() {},
-		notify() {},
-		getEditorText: () => leaf.text,
-		setEditorText: (text: string) => {
-			leaf.text = text;
-		},
-		theme: {
-			fg: (_color: string, text: string) => text,
-			bg: (_color: string, text: string) => text,
-			bold: (text: string) => text,
-			getBgAnsi: () => "",
-			getThinkingBorderColor: () => (text: string) => text,
-		},
-	};
-	const ctx = {
-		mode: "tui",
-		cwd: "/repo",
-		ui,
-		model: undefined,
-		getContextUsage: () => undefined,
-		sessionManager: {
-			getCwd: () => "/repo",
-			getEntries: () => [],
-			getBranch: () => [],
-			getSessionFile: () => "/sessions/current.jsonl",
-			getSessionName: () => undefined,
-			getSessionId: () => "id",
-		},
-	} as unknown as ExtensionContext;
-	const shellPi = {
-		on(event: string, handler: EventHandler) {
-			const list = shellHandlers.get(event) ?? [];
-			list.push(handler);
-			shellHandlers.set(event, list);
-		},
-		getThinkingLevel: () => "off",
-	} as unknown as ExtensionAPI;
-	const store = new FakeStore();
-	store.history = [history("h", "from history")];
-	const timers = new FakeTimers();
-	const historyPi = {
-		on(event: string, handler: EventHandler) {
-			const list = historyHandlers.get(event) ?? [];
-			list.push(handler);
-			historyHandlers.set(event, list);
-		},
-		registerCommand(name: string, command: unknown) {
-			commands.set(name, command);
-		},
-	} as unknown as ExtensionAPI;
+for (const shellFirst of [true, false]) {
+	test(`real pi-tui-shell composition keeps pi-history shortcuts (${shellFirst ? "shell" : "history"} first)`, async () => {
+		const shellHandlers = new Map<string, EventHandler[]>();
+		const historyHandlers = new Map<string, EventHandler[]>();
+		let configuredFactory: EditorFactory | undefined;
+		const leaf = new FakeEditor();
+		const ui = {
+			setEditorComponent(factory: EditorFactory | undefined) {
+				configuredFactory = factory;
+			},
+			getEditorComponent: () => configuredFactory,
+			setWorkingVisible() {},
+			setFooter() {},
+			setWidget() {},
+			notify() {},
+			getEditorText: () => leaf.text,
+			setEditorText: (text: string) => {
+				leaf.text = text;
+			},
+			theme: {
+				fg: (_color: string, text: string) => text,
+				bg: (_color: string, text: string) => text,
+				bold: (text: string) => text,
+				getBgAnsi: () => "",
+				getThinkingBorderColor: () => (text: string) => text,
+			},
+		};
+		const ctx = {
+			mode: "tui",
+			cwd: "/repo",
+			ui,
+			model: undefined,
+			getContextUsage: () => undefined,
+			sessionManager: {
+				getCwd: () => "/repo",
+				getEntries: () => [],
+				getBranch: () => [],
+				getSessionFile: () => "/sessions/current.jsonl",
+				getSessionName: () => undefined,
+				getSessionId: () => "id",
+			},
+		} as unknown as ExtensionContext;
+		const on =
+			(handlers: Map<string, EventHandler[]>) =>
+			(event: string, handler: EventHandler) => {
+				handlers.set(event, [...(handlers.get(event) ?? []), handler]);
+			};
+		const store = new FakeStore();
+		store.history = [history("h", "from history")];
+		const stashed: PromptItem[][] = [];
 
-	// pi-vim installs the replacing factory first.
-	configuredFactory = () => leaf;
-	piTuiShell(shellPi);
-	piHistory(historyPi, {
-		createStore: () => store,
-		openStashPicker: async () => null,
-		openHistoryPicker: async (_ctx, query) => ({
-			item: query()[0]!,
-			action: "apply",
-		}),
-		timers: timers.dependencies,
+		configuredFactory = () => leaf;
+		piTuiShell({
+			on: on(shellHandlers),
+			getThinkingLevel: () => "off",
+		} as unknown as ExtensionAPI);
+		piHistory(
+			{
+				on: on(historyHandlers),
+				registerCommand() {},
+			} as unknown as ExtensionAPI,
+			{
+				createStore: () => store,
+				openStashPicker: async (_ctx, items) => {
+					stashed.push([...items]);
+					return null;
+				},
+				openHistoryPicker: async (_ctx, query) => ({
+					item: query()[0]!,
+					action: "apply",
+				}),
+				timers: new FakeTimers().dependencies,
+			},
+		);
+		const order = shellFirst
+			? [shellHandlers, historyHandlers]
+			: [historyHandlers, shellHandlers];
+		for (const handlers of order) await emit(handlers, "session_start", {}, ctx);
+		await emit(shellHandlers, "resources_discover", {}, ctx);
+
+		const factory = configuredFactory;
+		assert.ok(factory);
+		const composed = factory(
+			{ requestRender() {}, terminal: { rows: 24 } } as unknown as TUI,
+			{ borderColor: (text: string) => text, selectList: {} } as EditorTheme,
+			{} as KeybindingsManager,
+		);
+		assert.strictEqual(composed, leaf);
+
+		composed.handleInput("\x12");
+		await settle();
+		assert.equal(leaf.text, "from history");
+		composed.handleInput("\x13");
+		await settle();
+		assert.equal(store.inserted.length, 1);
+		assert.deepEqual(leaf.inputs, []);
 	});
-	await emit(shellHandlers, "session_start", {}, ctx);
-	await emit(historyHandlers, "session_start", {}, ctx);
-	await emit(historyHandlers, "resources_discover", {}, ctx);
-	await emit(shellHandlers, "resources_discover", {}, ctx);
-
-	const factory = configuredFactory;
-	assert.ok(factory);
-	const composed = factory(
-		{ requestRender() {}, terminal: { rows: 24 } } as unknown as TUI,
-		{ borderColor: (text: string) => text, selectList: {} } as EditorTheme,
-		{} as KeybindingsManager,
-	);
-
-	composed.handleInput("\x12");
-	await settle();
-	assert.equal(leaf.inputs.includes("\x12"), true);
-	assert.equal(leaf.text, "");
-
-	leaf.vimState.mode = "insert";
-	composed.handleInput("\x12");
-	await settle();
-	assert.equal(leaf.text, "from history");
-});
+}

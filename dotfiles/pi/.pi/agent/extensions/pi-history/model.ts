@@ -10,13 +10,6 @@ export const REFRESH_THROTTLE_MS = 30_000;
 
 export type PromptKind = "stash" | "history";
 export type PromptAction = "apply" | "pop" | "drop";
-export type VimMode =
-	| "normal"
-	| "insert"
-	| "visual"
-	| "visual-line"
-	| "replace"
-	| "command-line";
 
 export interface PromptItem {
 	kind: PromptKind;
@@ -269,36 +262,4 @@ export function promptMatchIndexes(
 		}
 	}
 	return new Set([...indexes].sort((left, right) => left - right));
-}
-
-export function editorChain(editor: unknown): unknown[] {
-	const chain: unknown[] = [];
-	const seen = new Set<unknown>();
-	let current = editor;
-	while (
-		current !== null &&
-		typeof current === "object" &&
-		!seen.has(current)
-	) {
-		seen.add(current);
-		chain.push(current);
-		current = (current as { inner?: unknown }).inner;
-	}
-	return chain;
-}
-
-export function findVimMode(editor: unknown): VimMode | undefined {
-	const modes: ReadonlySet<string> = new Set([
-		"normal",
-		"insert",
-		"visual",
-		"visual-line",
-		"replace",
-		"command-line",
-	]);
-	for (const node of editorChain(editor)) {
-		const mode = (node as { vimState?: { mode?: unknown } }).vimState?.mode;
-		if (typeof mode === "string" && modes.has(mode)) return mode as VimMode;
-	}
-	return undefined;
 }

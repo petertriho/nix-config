@@ -4,7 +4,6 @@ import {
 	DEFAULT_STASH_ENTER_ACTION,
 	extractPromptText,
 	extractUserPrompt,
-	findVimMode,
 	HISTORY_RESULT_LIMIT,
 	HISTORY_SHORTCUT,
 	INCLUDE_SLASH_COMMANDS,
@@ -199,15 +198,4 @@ test("timestamp extraction falls back safely and malformed entries are ignored",
 			undefined,
 		);
 	}
-});
-
-test("Vim mode detection walks wrapped editors and stops on cycles", () => {
-	const leaf = { vimState: { mode: "replace" } };
-	const wrapped = { inner: { inner: leaf } };
-	assert.equal(findVimMode(wrapped), "replace");
-	assert.equal(findVimMode({}), undefined);
-
-	const cyclic: { inner?: unknown } = {};
-	cyclic.inner = cyclic;
-	assert.equal(findVimMode(cyclic), undefined);
 });

@@ -9,7 +9,6 @@ import {
 	truncateToWidth,
 } from "@earendil-works/pi-tui";
 import {
-	findVimMode,
 	HISTORY_SHORTCUT,
 	type PickerResult,
 	type PromptItem,
@@ -70,6 +69,7 @@ type TaggedEditor = EditorComponent & {
 	[HISTORY_INSTANCE]?: {
 		owner: symbol;
 		originalHandleInput: (data: string) => void;
+		handleInput: (data: string) => void;
 	};
 	[HISTORY_PRELOAD]?: Set<string>;
 };
@@ -587,7 +587,6 @@ export default function piHistory(
 		const existing = tagged[HISTORY_INSTANCE];
 		const originalHandleInput =
 			existing?.originalHandleInput ?? editor.handleInput.bind(editor);
-		tagged[HISTORY_INSTANCE] = { owner, originalHandleInput };
 
 		const preloaded = tagged[HISTORY_PRELOAD] ?? new Set<string>();
 		tagged[HISTORY_PRELOAD] = preloaded;
@@ -599,20 +598,25 @@ export default function piHistory(
 			preloaded.add(identity);
 		}
 
-		editor.handleInput = (data: string): void => {
+		// Outer layers, such as vimify, receive keys first and decide which keys
+		// reach this layer: in its NORMAL mode, ctrl+r is redo and stops there.
+		const handleInput = (data: string): void => {
+			if (tagged[HISTORY_INSTANCE]?.owner !== owner) {
+				originalHandleInput(data);
+				return;
+			}
 			if (matchesKey(data, STASH_SHORTCUT)) {
 				void runGuarded(ctx, () => runStashAction(ctx, tagged));
 				return;
 			}
 			if (matchesKey(data, HISTORY_SHORTCUT)) {
-				const mode = findVimMode(tagged);
-				if (mode === undefined || mode === "insert" || mode === "replace") {
-					void runGuarded(ctx, () => runHistoryAction(ctx, tagged));
-					return;
-				}
+				void runGuarded(ctx, () => runHistoryAction(ctx, tagged));
+				return;
 			}
 			originalHandleInput(data);
 		};
+		tagged[HISTORY_INSTANCE] = { owner, originalHandleInput, handleInput };
+		editor.handleInput = handleInput;
 		activeEditor = tagged;
 		patchedEditors.add(tagged);
 		return tagged;
@@ -643,10 +647,14 @@ export default function piHistory(
 		}
 		for (const editor of patchedEditors) {
 			const tag = editor[HISTORY_INSTANCE];
-			if (tag?.owner === owner) {
+			if (tag?.owner !== owner) continue;
+			// When an outer layer wrapped this handler, putting the original
+			// back would remove that layer too. Without the tag, the handler
+			// passes every key through.
+			if (editor.handleInput === tag.handleInput) {
 				editor.handleInput = tag.originalHandleInput;
-				delete editor[HISTORY_INSTANCE];
 			}
+			delete editor[HISTORY_INSTANCE];
 		}
 		patchedEditors.clear();
 		activeEditor = undefined;
@@ -662,6 +670,10 @@ export default function piHistory(
 	});
 
 	pi.on("session_start", async (_event, ctx) => {
+		// Install before any await. vimify wraps the current factory from a
+		// timer that its own `session_start` starts. Pi currently runs that
+		// timer after the `session_start` handlers of all extensions.
+		installEditorLayer(ctx);
 		actionRunning = false;
 		clearFeedbackTimer();
 		pickerAbortController.abort();
@@ -697,10 +709,6 @@ export default function piHistory(
 				ctx.ui.setWidget(PI_HISTORY_WIDGET_KEY, undefined);
 			}
 		}
-	});
-
-	pi.on("resources_discover", (_event, ctx) => {
-		installEditorLayer(ctx);
 	});
 
 	pi.on("session_shutdown", async (_event, ctx) => {

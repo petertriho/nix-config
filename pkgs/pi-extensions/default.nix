@@ -24,7 +24,9 @@ in
   };
   pine-of-glass = callPackage ./pine-of-glass { };
   pi-vcc = callPackage ./pi-vcc { };
-  pi-vim = callPackage ./pi-vim { };
+  pi-vimify = callPackage ./pi-vimify {
+    inherit stripNpmManifest updateNpmLock;
+  };
   rpiv-args = callPackage ./rpiv-args { inherit (rpiv-mono) src version; };
   rpiv-ask-user-question = callPackage ./rpiv-ask-user-question {
     inherit (rpiv-mono) src version;

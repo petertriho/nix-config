@@ -22,7 +22,9 @@ import piTuiShell, {
 	editorBottomRightText,
 	editorTopLeftText,
 	editorTopRightText,
+	layoutEditorShellRows,
 	renderStatusFooter,
+	translateFramedMouseEvent,
 	type ContextDisplay,
 	type ModelInfo,
 	type SessionUsage,
@@ -97,6 +99,7 @@ function createExtensionHarness(theme = plainTheme) {
 		ctx,
 		handlers,
 		originalSetter: setEditorComponent,
+		originalGetter: ui.getEditorComponent,
 		ui,
 		getConfiguredFactory: () => configuredFactory,
 		getFooterFactory: () => footerFactory,
@@ -1001,99 +1004,6 @@ test("cockpit rows fit representative terminal widths", () => {
 	}
 });
 
-test("vim mode label keeps the bottom rail while cwd and usage compact", () => {
-	const model: ModelInfo = {
-		provider: "anthropic",
-		id: "claude-opus-4-1-20250805",
-		contextWindow: 200_000,
-	};
-	const context: ContextDisplay = { text: "50k/200k", percent: 25 };
-	const usage: SessionUsage = {
-		input: 1200,
-		output: 340,
-		cacheRead: 98_000,
-		cacheWrite: 4200,
-		cost: 0.412,
-	};
-	const turn = {
-		state: "working",
-		spinnerFrame: "⠹",
-		elapsedMs: 23_000,
-		activity: {
-			phase: "responding",
-			turn: 3,
-			currentTool: { toolCallId: "tool", toolName: "edit", order: 1 },
-			activeToolCount: 3,
-		},
-	} as const;
-	const cwd = "~/projects/monorepo";
-
-	// Bottom-left has priority: the mode label survives every width, the cwd
-	// compacts beside it, and bottom-right statistics drop before either.
-	const cases: Record<number, { bottom: RegExp[]; bottomWithout?: RegExp[] }> =
-		{
-			80: {
-				bottom: [
-					/NORMAL · ~\/projects\/monorepo/,
-					/↑1\.2k ↓340/,
-					/⠹ edit \+2 · t3 · 23s/,
-				],
-				bottomWithout: [/R98k/],
-			},
-			40: {
-				bottom: [/NORMAL · ~\/projects\/monorepo/, /⠹/],
-				bottomWithout: [/↑/],
-			},
-			26: {
-				bottom: [/^╰─ NORMAL · ~\/…\//],
-				bottomWithout: [/↑/],
-			},
-		};
-
-	for (const width of [80, 40, 26]) {
-		const topRightBudget = Math.max(
-			0,
-			width - 3 - visibleWidth(" think high "),
-		);
-		const rows = composeEditorShellRows({
-			theme: plainTheme,
-			width,
-			nativeLines: ["prompt"],
-			showingAutocomplete: false,
-			topLeft: editorTopLeftText(plainTheme, model, "high"),
-			topRight: editorTopRightText(
-				plainTheme,
-				context,
-				usage.cost,
-				topRightBudget,
-			),
-			bottomLeft: editorBottomLeftText(plainTheme, cwd, undefined, "NORMAL"),
-			bottomRight: editorBottomRightText(plainTheme, { usage, turn }),
-			fitBottomLeft: (maximumWidth) =>
-				editorBottomLeftText(plainTheme, cwd, maximumWidth, "NORMAL"),
-			fitTopLeft: (maximumWidth) =>
-				editorTopLeftText(plainTheme, model, "high", maximumWidth),
-			fitTopRight: (maximumWidth) =>
-				editorTopRightText(plainTheme, context, usage.cost, maximumWidth),
-			fitBottomRight: (maximumWidth) =>
-				editorBottomRightText(plainTheme, {
-					usage,
-					turn,
-					width: maximumWidth,
-				}),
-		});
-		assertLinesFit(rows, width);
-		const bottom = rows.at(-1) ?? "";
-		assert.match(bottom, /^╰─ /);
-		assert.match(bottom, / ─╯$/);
-		const expectations = cases[width];
-		for (const pattern of expectations.bottom) assert.match(bottom, pattern);
-		for (const pattern of expectations.bottomWithout ?? []) {
-			assert.doesNotMatch(bottom, pattern);
-		}
-	}
-});
-
 test("autocomplete split keeps the blank row and rail borders composing", () => {
 	const width = 40;
 	// Inner editor lines render at the width inside the shell's side edges.
@@ -1399,6 +1309,8 @@ test("editor interceptor frames default restores and cleans up on shutdown", () 
 	);
 	assert.notEqual(harness.ui.setEditorComponent, harness.originalSetter);
 
+	assert.notEqual(harness.ui.getEditorComponent, harness.originalGetter);
+
 	harness.ui.setEditorComponent(undefined);
 	const defaultFactory = harness.getConfiguredFactory();
 	assert.equal(typeof defaultFactory, "function");
@@ -1416,9 +1328,10 @@ test("editor interceptor frames default restores and cleans up on shutdown", () 
 		harness.ctx,
 	);
 	assert.equal(harness.ui.setEditorComponent, harness.originalSetter);
+	assert.equal(harness.ui.getEditorComponent, harness.originalGetter);
 });
 
-test("frame wrapper forwards key-release capability", () => {
+test("the editor getter reports the logical unframed factory", () => {
 	const harness = createExtensionHarness();
 	emit(
 		harness.handlers,
@@ -1426,26 +1339,29 @@ test("frame wrapper forwards key-release capability", () => {
 		{ type: "session_start" },
 		harness.ctx,
 	);
+	const frameTag = Symbol.for("pi-tui-shell-frame");
 
-	const inner: EditorComponent = {
-		wantsKeyRelease: true,
-		render: () => ["content"],
-		invalidate() {},
-		getText: () => "",
-		setText() {},
-		handleInput() {},
-	};
-	harness.ui.setEditorComponent(() => inner);
-	const factory = harness.getConfiguredFactory();
-	assert.ok(factory);
-	const wrapper = factory(
-		{ requestRender() {}, terminal: { rows: 24 } } as unknown as TUI,
-		{ borderColor: (text: string) => text, selectList: {} } as EditorTheme,
-		{} as KeybindingsManager,
-	) as Component & { wantsKeyRelease?: boolean };
-	assert.equal(wrapper.wantsKeyRelease, true);
-	wrapper.wantsKeyRelease = false;
-	assert.equal(inner.wantsKeyRelease, false);
+	// With no custom editor, the getter still reports a plain factory, so a
+	// wrapper that only wraps an existing factory has one to wrap.
+	const plain = harness.ui.getEditorComponent();
+	assert.equal(typeof plain, "function");
+	assert.equal(frameTag in (plain as object), false);
+
+	const custom = () =>
+		({
+			render: () => ["content"],
+			invalidate() {},
+			getText: () => "",
+			setText() {},
+			handleInput() {},
+		}) as EditorComponent;
+	harness.ui.setEditorComponent(custom);
+	assert.equal(frameTag in (harness.getConfiguredFactory() as object), true);
+	assert.equal(harness.ui.getEditorComponent(), custom);
+
+	// Installing the reported factory again keeps a single frame.
+	harness.ui.setEditorComponent(harness.ui.getEditorComponent());
+	assert.equal(harness.ui.getEditorComponent(), custom);
 
 	emit(
 		harness.handlers,
@@ -1584,7 +1500,7 @@ test("editor frame invalidates accounting on session mutations", () => {
 	);
 });
 
-test("native and wrapped editors share the shell rail silhouette", () => {
+test("native and custom editors share the shell rail silhouette", () => {
 	const harness = createExtensionHarness();
 	emit(
 		harness.handlers,
@@ -1602,7 +1518,7 @@ test("native and wrapped editors share the shell rail silhouette", () => {
 		selectList: {},
 	} as EditorTheme;
 
-	// Custom editor wrapped by FrameWrapper.
+	// Custom editor, framed in place.
 	const inner: EditorComponent = {
 		render: () => ["content", "second line"],
 		invalidate() {},
@@ -1645,57 +1561,84 @@ test("native and wrapped editors share the shell rail silhouette", () => {
 	);
 });
 
-test("pi-vim command-line mode keeps its live native bottom border", () => {
-	const harness = createExtensionHarness();
-	emit(
-		harness.handlers,
-		"session_start",
-		{ type: "session_start" },
-		harness.ctx,
+test("the frame takes each border color from the native border line", () => {
+	const red = (text: string) => `\x1b[38;2;255;0;0m${text}\x1b[39m`;
+	const green = (text: string) => `\x1b[38;2;0;255;0m${text}\x1b[39m`;
+	const width = 30;
+	const nativeWidth = width - 2;
+	const layout = (nativeLines: string[]) =>
+		layoutEditorShellRows({
+			theme: plainTheme,
+			width,
+			nativeLines,
+			showingAutocomplete: false,
+			topLeft: "",
+			topRight: "",
+			bottomLeft: "",
+			bottomRight: "",
+			fitBottomLeft: () => "",
+		});
+
+	const colored = layout([
+		red("─".repeat(nativeWidth)),
+		"text",
+		green("─".repeat(nativeWidth)),
+	]).rows;
+	assert.equal(colored[0]?.startsWith("\x1b[38;2;255;0;0m╭"), true);
+	assert.equal(colored[1]?.startsWith("\x1b[38;2;255;0;0m│"), true);
+	assert.equal(colored.at(-1)?.startsWith("\x1b[38;2;0;255;0m╰"), true);
+
+	// Per-cell colors and a scroll indicator keep the line's own color.
+	const perCell = "─".repeat(nativeWidth).split("").map(red).join("");
+	const scrolled = green(`─── ↓ 3 more ${"─".repeat(nativeWidth - 13)}`);
+	const mixed = layout([perCell, "text", scrolled]).rows;
+	assert.equal(mixed[0]?.startsWith("\x1b[38;2;255;0;0m╭"), true);
+	assert.equal(mixed.at(-1)?.startsWith("\x1b[38;2;0;255;0m╰"), true);
+
+	// An uncolored border falls back to the theme's `border` color.
+	const plain = layout(["─".repeat(nativeWidth), "text", "─".repeat(nativeWidth)])
+		.rows;
+	assert.equal(plain[0]?.startsWith("╭"), true);
+	assert.equal(plain.at(-1)?.startsWith("╰"), true);
+});
+
+test("framed mouse events map back to the editor's own rows and columns", () => {
+	const event = {
+		type: "click",
+		button: "left",
+		x: 9,
+		y: 1,
+		screenX: 9,
+		screenY: 30,
+		width: 80,
+		height: 3,
+	};
+	const plainLayout = {
+		framed: true,
+		autocompleteRows: 0,
+		framedNativeBorders: true,
+		editorRows: 1,
+	};
+
+	// The outer margin and the left edge come off the column.
+	assert.deepEqual(translateFramedMouseEvent(event, plainLayout), {
+		...event,
+		x: 7,
+		width: 76,
+	});
+	// An unframed editor receives the event unchanged.
+	assert.equal(
+		translateFramedMouseEvent(event, { ...plainLayout, framed: false }),
+		event,
 	);
 
-	const width = 80;
-	// The wrapped editor renders inside the outer margin and side edges.
-	const nativeWidth = width - 4;
-	const prompt = "/query";
-	const searchBorder = `${"─".repeat(6)}${prompt}${"─".repeat(
-		nativeWidth - 6 - prompt.length,
-	)}`;
-	const inner = {
-		vimState: { mode: "command-line" },
-		render: () => ["─".repeat(nativeWidth), "content", searchBorder],
-		invalidate() {},
-		getText: () => "",
-		setText() {},
-		handleInput() {},
-	} as unknown as EditorComponent;
-	harness.ui.setEditorComponent(() => inner);
-	const factory = harness.getConfiguredFactory();
-	assert.ok(factory);
-	const wrapper = factory(
-		{ requestRender() {}, terminal: { rows: 24 } } as unknown as TUI,
-		{ borderColor: (text: string) => text, selectList: {} } as EditorTheme,
-		{} as KeybindingsManager,
-	);
-	const rows = wrapper.render(width);
-	const top = rows[0] ?? "";
-	const bottom = rows.at(-1) ?? "";
-	// The top border still gets the shell rails.
-	assert.match(top, /^ ╭─ /);
-	assert.match(top, / ─╮ $/);
-	// The live search border keeps its side-edge framing instead of being
-	// redrawn as the shell's rounded `╰─ … ─╯` bottom row.
-	assert.match(bottom, /^\s│/);
-	assert.match(bottom, /│\s*$/);
-	assert.equal(bottom.includes(prompt), true);
-	assert.doesNotMatch(bottom, /╰/);
-	assert.doesNotMatch(bottom, /─╯/);
-	assert.equal(visibleWidth(bottom), width);
-
-	emit(
-		harness.handlers,
-		"session_shutdown",
-		{ type: "session_shutdown" },
-		harness.ctx,
-	);
+	// Two autocomplete rows and a blank row sit above the frame.
+	const withList = { ...plainLayout, autocompleteRows: 2 };
+	const at = (y: number) =>
+		translateFramedMouseEvent({ ...event, y, height: 6 }, withList).y;
+	assert.equal(at(0), 1 + 2 + 0);
+	assert.equal(at(1), 1 + 2 + 1);
+	assert.equal(at(2), 0);
+	assert.equal(at(3), 0);
+	assert.equal(at(4), 1);
 });

@@ -7,12 +7,12 @@ import {
   type ReadonlyFooterDataProvider,
 } from "@earendil-works/pi-coding-agent";
 import type {
-  AutocompleteProvider,
   Component,
   EditorComponent,
   EditorTheme,
-  Focusable,
   TUI,
+  TuiMouseEvent,
+  TuiMouseEventResult,
 } from "@earendil-works/pi-tui";
 import {
   stripTerminalSequences,
@@ -331,89 +331,18 @@ export function compactCwd(cwd: string, width: number): string {
   return `${marker}${tailToWidth(tail, width - markerWidth)}`;
 }
 
-/**
- * Map a pi-vim `vimState.mode` value to a short display label.
- *
- * Duck-typed (no pi-vim import): the caller reads `(inner as any).vimState?.mode`
- * and passes the raw string here. Unknown/missing modes yield no label.
- */
-const VIM_MODE_LABELS: Record<string, string> = {
-  normal: "NORMAL",
-  insert: "INSERT",
-  visual: "VISUAL",
-  "visual-line": "VISUAL-LN",
-  replace: "REPLACE",
-  "command-line": "SEARCH",
-};
-
-/**
- * Per-mode semantic theme color for the vim mode label, mirroring heirline's
- * vimode.lua mode→hue convention (blue/green/purple/yellow/red) via pi theme
- * tokens. Pi has no general-purpose purple, so visual mode borrows
- * `customMessageLabel` — the only token reliably purple in both themes.
- */
-const VIM_MODE_COLORS: Record<string, FrameColor> = {
-  normal: "accent",
-  insert: "success",
-  visual: "customMessageLabel",
-  "visual-line": "customMessageLabel",
-  replace: "error",
-  "command-line": "warning",
-};
-
-function vimModeLabel(mode: string | undefined): string | undefined {
-  return mode ? VIM_MODE_LABELS[mode] : undefined;
-}
-
-function vimModeColor(mode: string | undefined): FrameColor {
-  return (mode && VIM_MODE_COLORS[mode]) || "accent";
-}
-
 export function editorBottomLeftText(
   theme: FrameTheme,
   cwd: string,
   width?: number,
-  modeLabel?: string,
-  modeColor: FrameColor = "accent",
 ): string {
-  // Unconstrained: render the full bottom-left, with an optional leftmost
-  // mode label ahead of the cwd (e.g. ` NORMAL · ~/proj `).
-  if (width === undefined) {
-    const body = modeLabel
-      ? `${span(theme, modeColor, modeLabel)}${separator(theme)}${span(theme, "accent", cwd)}`
-      : span(theme, "accent", cwd);
-    return ` ${body} `;
-  }
+  if (width === undefined) return ` ${span(theme, "accent", cwd)} `;
   if (width <= 0) return "";
 
   const horizontalPadding = width >= 2 ? 2 : 0;
   const contentWidth = width - horizontalPadding;
-  const leftPadding = horizontalPadding > 0 ? " " : "";
-  const rightPadding = leftPadding;
-
-  if (!modeLabel) {
-    return `${leftPadding}${span(theme, "accent", compactCwd(cwd, contentWidth))}${rightPadding}`;
-  }
-
-  // Preserve the mode label; truncate the cwd first when space is tight.
-  const sep = separator(theme);
-  const modeWidth = visibleWidth(modeLabel);
-  const sepWidth = visibleWidth(sep);
-
-  if (contentWidth <= modeWidth) {
-    // Not enough room for the label plus cwd; show the label truncated to fit.
-    const truncated = truncateToWidth(modeLabel, contentWidth, "");
-    return `${leftPadding}${span(theme, modeColor, truncated)}${rightPadding}`;
-  }
-
-  const cwdBudget = contentWidth - modeWidth - sepWidth;
-  if (cwdBudget <= 0) {
-    // Room for the label itself but not label + separator + cwd; show only the
-    // (already-fitting) label rather than overflowing into the separator.
-    return `${leftPadding}${span(theme, modeColor, modeLabel)}${rightPadding}`;
-  }
-  const cwdText = compactCwd(cwd, cwdBudget);
-  return `${leftPadding}${span(theme, modeColor, modeLabel)}${sep}${span(theme, "accent", cwdText)}${rightPadding}`;
+  const padding = horizontalPadding > 0 ? " " : "";
+  return `${padding}${span(theme, "accent", compactCwd(cwd, contentWidth))}${padding}`;
 }
 
 export function editorTopLeftText(
@@ -1124,15 +1053,45 @@ export type EditorShellRows = {
   fitTopRight?(width: number): string;
   /** Constrained bottom-right fit: preserve activity, then I/O, then cache. */
   fitBottomRight?(width: number): string;
-  /**
-   * When true, keep the wrapped editor's own bottom-border line (framed with
-   * side edges) instead of redrawing the shell's `╰─…─╯` bottom border. Used
-   * to preserve a pi-vim live search prompt drawn on that border.
-   */
-  preserveBottomBorder?: boolean;
 };
 
+/** Where the composed shell put the editor's own rows, for mouse translation. */
+export type EditorShellLayout = {
+  rows: string[];
+  /** Autocomplete rows drawn above the frame, without the blank row after them. */
+  autocompleteRows: number;
+  /** Whether the editor drew its own border lines, which the frame replaced. */
+  framedNativeBorders: boolean;
+};
+
+const LEADING_SGR = /^(?:\x1b\[[0-9;:]*m)+/;
+const TRAILING_SGR = /(?:\x1b\[[0-9;:]*m)+$/;
+
+/**
+ * Paint with the color that an editor border line was drawn in.
+ *
+ * Inner editor layers recolor the native border lines, for example
+ * vimify's INSERT border. The shell replaces those lines with its own
+ * frame, so the frame reuses their color. Returns undefined for an uncolored
+ * line.
+ */
+function borderPaintFromLine(
+  line: string | undefined,
+): ((text: string) => string) | undefined {
+  if (line === undefined) return undefined;
+  const open = LEADING_SGR.exec(line)?.[0];
+  if (open === undefined) return undefined;
+  const close = TRAILING_SGR.exec(line)?.[0] ?? "\x1b[0m";
+  return (text) => `${open}${text}${close}`;
+}
+
 export function composeEditorShellRows(input: EditorShellRows): string[] {
+  return layoutEditorShellRows(input).rows;
+}
+
+export function layoutEditorShellRows(
+  input: EditorShellRows,
+): EditorShellLayout {
   const {
     theme,
     width,
@@ -1146,7 +1105,6 @@ export function composeEditorShellRows(input: EditorShellRows): string[] {
     fitTopLeft,
     fitTopRight,
     fitBottomRight,
-    preserveBottomBorder = false,
   } = input;
   const border = (text: string) => theme.fg("border", text);
   const nativeWidth = Math.max(1, width - 2);
@@ -1158,8 +1116,8 @@ export function composeEditorShellRows(input: EditorShellRows): string[] {
     isEditorBorderLine(renderedLines[0], horizontalBorder, "↑", nativeWidth);
   const nativeLines = hasNativeBorders ? renderedLines.slice(1) : renderedLines;
   let editorLines = hasNativeBorders ? nativeLines.slice(0, -1) : nativeLines;
+  let nativeBottomBorder = hasNativeBorders ? nativeLines.at(-1) : undefined;
   let autocompleteLines: string[] = [];
-  let preservedBottomBorder: string | undefined;
 
   if (showingAutocomplete && hasNativeBorders) {
     const editorBottomIndex = nativeLines.findIndex((line) =>
@@ -1168,63 +1126,111 @@ export function composeEditorShellRows(input: EditorShellRows): string[] {
 
     if (editorBottomIndex >= 0 && editorBottomIndex < nativeLines.length - 1) {
       editorLines = nativeLines.slice(0, editorBottomIndex);
+      nativeBottomBorder = nativeLines[editorBottomIndex];
       autocompleteLines = nativeLines.slice(editorBottomIndex + 1);
     }
   }
 
-  // Preserve the wrapped editor's own bottom-border line (e.g. a live vim
-  // search prompt) instead of redrawing the shell's bottom border. Only when
-  // no autocomplete split consumed that border line.
-  if (
-    hasNativeBorders &&
-    preserveBottomBorder &&
-    autocompleteLines.length === 0
-  ) {
-    preservedBottomBorder = nativeLines.at(-1);
-  }
-  return [
+  const topBorder =
+    (hasNativeBorders ? borderPaintFromLine(renderedLines[0]) : undefined) ??
+    border;
+  const bottomBorder = borderPaintFromLine(nativeBottomBorder) ?? border;
+  const rows = [
     ...autocompleteLines.map((line) => panelLine(line, width, theme)),
     ...(autocompleteLines.length > 0 ? [""] : []),
     fitBorder({
       left: topLeft,
       right: topRight,
       width,
-      border,
+      border: topBorder,
       leftCorner: "╭",
       rightCorner: "╮",
       priority: "right",
       truncateLeft: fitTopLeft,
       truncateRight: fitTopRight,
     }),
-    ...editorLines.map((line) => frameLine(line, width, border)),
-    preservedBottomBorder === undefined
-      ? fitBorder({
-          left: bottomLeft,
-          right: bottomRight,
-          width,
-          border,
-          leftCorner: "╰",
-          rightCorner: "╯",
-          priority: "left",
-          truncateLeft: fitBottomLeft,
-          truncateRight: fitBottomRight,
-        })
-      : frameLine(preservedBottomBorder, width, border),
+    ...editorLines.map((line) => frameLine(line, width, topBorder)),
+    fitBorder({
+      left: bottomLeft,
+      right: bottomRight,
+      width,
+      border: bottomBorder,
+      leftCorner: "╰",
+      rightCorner: "╯",
+      priority: "left",
+      truncateLeft: fitBottomLeft,
+      truncateRight: fitBottomRight,
+    }),
   ];
+  return {
+    rows,
+    autocompleteRows: autocompleteLines.length,
+    framedNativeBorders: hasNativeBorders,
+  };
+}
+
+/** Columns the framed row draws before the editor's own first column. */
+const FRAME_LEFT_COLUMNS = 2;
+
+/**
+ * Map a mouse event on the framed editor to the coordinates the editor drew.
+ *
+ * The frame adds the outer margin and the left edge, and moves autocomplete
+ * rows above the frame, so Pi's editor would otherwise place the caret two
+ * columns to the right of the click. Without a frame (fewer than two rows),
+ * the event passes through unchanged.
+ *
+ * @param editorRows - Rows the editor drew last, so autocomplete rows map
+ *   back below its bottom border.
+ */
+export function translateFramedMouseEvent<
+  Event extends { x: number; y: number; width: number; height: number },
+>(
+  event: Event,
+  layout: Pick<EditorShellLayout, "autocompleteRows" | "framedNativeBorders"> & {
+    framed: boolean;
+    editorRows: number;
+  },
+): Event {
+  if (!layout.framed) return event;
+  const width = Math.max(1, event.width - 2 * FRAME_LEFT_COLUMNS);
+  const x = event.x - FRAME_LEFT_COLUMNS;
+  const above = layout.autocompleteRows;
+  const offset = above > 0 ? above + 1 : 0;
+  let y: number;
+  if (event.y < above) {
+    // Pi draws its autocomplete list below its bottom border.
+    y = layout.editorRows + 2 + event.y;
+  } else if (event.y < offset) {
+    // The blank row between the list and the frame maps to the top border,
+    // where a click focuses the editor without moving the caret.
+    y = 0;
+  } else {
+    // Without native borders the frame adds a top row of its own.
+    y = event.y - offset - (layout.framedNativeBorders ? 0 : 1);
+  }
+  return { ...event, x, y, width, height: Math.max(1, event.height - offset) };
 }
 
 /**
  * Global symbols survive jiti hot reloads, unlike module-local Symbol() values.
- * The frame tag exposes the logical inner factory; the interceptor tag retains
- * the original UI setter so a new extension generation can recover safely.
+ * The frame tag exposes the logical inner factory, the instance tag marks an
+ * editor that already carries the frame, and the interceptor tags retain the
+ * original UI accessors so a new extension generation can recover safely.
  */
 const FRAME_TAG = Symbol.for("pi-tui-shell-frame");
+const FRAME_INSTANCE_TAG = Symbol.for("pi-tui-shell-frame-instance");
 const EDITOR_INTERCEPTOR_TAG = Symbol.for("pi-tui-shell-editor-interceptor");
+const EDITOR_GETTER_TAG = Symbol.for("pi-tui-shell-editor-getter");
 
 type SetEditor = (factory: EditorFactory | undefined) => void;
+type GetEditor = () => EditorFactory | undefined;
 type TaggedEditorFactory = EditorFactory & { [FRAME_TAG]?: FrameTagPayload };
 type InterceptedSetEditor = SetEditor & {
   [EDITOR_INTERCEPTOR_TAG]?: EditorInterceptorPayload;
+};
+type InterceptedGetEditor = GetEditor & {
+  [EDITOR_GETTER_TAG]?: EditorGetterPayload;
 };
 
 interface FrameTagPayload {
@@ -1235,22 +1241,62 @@ interface EditorInterceptorPayload {
   original: SetEditor;
 }
 
+interface EditorGetterPayload {
+  original: GetEditor;
+}
+
+/** State of the frame on one editor instance. */
+interface FrameInstancePayload {
+  ctx: ExtensionContext;
+  framed: boolean;
+  autocompleteRows: number;
+  framedNativeBorders: boolean;
+}
+
+type FramedEditor = EditorComponent & {
+  [FRAME_INSTANCE_TAG]?: FrameInstancePayload;
+  handleMouse?(event: TuiMouseEvent): TuiMouseEventResult | undefined;
+  isShowingAutocomplete?(): boolean;
+  /** Pi's editor keeps the count of text rows it drew last. */
+  renderedVisibleLineCount?: number;
+};
+
+/**
+ * The factory that `getEditorComponent()` reports when no extension set one.
+ * Wrappers such as vimify only wrap an existing factory, so the logical
+ * chain always starts from Pi's plain editor.
+ */
+const plainEditorFactory: EditorFactory = (tui, theme, keybindings) =>
+  new CustomEditor(tui, theme, keybindings);
+
+/** The unframed factory behind a factory that the shell installed. */
+function logicalEditorFactory(
+  factory: EditorFactory | undefined,
+): EditorFactory {
+  const tagged = factory as TaggedEditorFactory | undefined;
+  if (tagged !== undefined && FRAME_TAG in tagged) {
+    return tagged[FRAME_TAG]?.inner ?? plainEditorFactory;
+  }
+  return factory ?? plainEditorFactory;
+}
+
 export default function piTuiShell(pi: ExtensionAPI): void {
   const spinnerFrames = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
   let activeTui: TUI | undefined;
   let activeModel: ModelInfo | undefined;
   let footerData: ReadonlyFooterDataProvider | undefined;
   let tuiSessionActive = false;
-  let restoreEditorInstallInterceptor: (() => void) | undefined;
+  let restoreEditorAccessors: (() => void) | undefined;
   const lifecycle = createLifecycleController(() => activeTui?.requestRender());
   const activity = createActivityTracker(() => activeTui?.requestRender());
   const accounting = createSessionAccountingCache();
 
   // ── Editor frame ───────────────────────────────────────────────────────────
-  // pi-tui-shell frames whichever editor is active: the native editor or a
-  // custom one such as pi-vim's VimEditor. `renderEditorFrame` draws the shared
-  // model/context/cwd/usage shell around any inner render output; the two
-  // classes below are the factories' products (native vs. wrapped custom).
+  // pi-tui-shell frames whichever editor is active. The frame is the outermost
+  // layer: other extensions (pi-history, vimify) wrap the logical, unframed
+  // factory and patch the editor instance in place, and the shell then patches
+  // that same instance last. They therefore see the editor's own rows and
+  // coordinates, and Pi's layout holds the real editor, not a decorator.
 
   /** Render the shell frame around `innerLines` (already at the inner width). */
   function renderEditorFrame(opts: {
@@ -1258,19 +1304,8 @@ export default function piTuiShell(pi: ExtensionAPI): void {
     width: number;
     innerLines: string[];
     showingAutocomplete: boolean;
-    modeLabel?: string;
-    modeColor?: FrameColor;
-    preserveBottomBorder?: boolean;
-  }): string[] {
-    const {
-      ctx,
-      width,
-      innerLines,
-      showingAutocomplete,
-      modeLabel,
-      modeColor,
-      preserveBottomBorder,
-    } = opts;
+  }): EditorShellLayout {
+    const { ctx, width, innerLines, showingAutocomplete } = opts;
     const shellWidth = Math.max(1, width - 2);
     const theme = ctx.ui.theme;
     const thinking = pi.getThinkingLevel();
@@ -1299,13 +1334,7 @@ export default function piTuiShell(pi: ExtensionAPI): void {
     const cwd = sanitizePlainTerminalText(
       formatCwd(ctx.sessionManager.getCwd()),
     );
-    const bottomLeft = editorBottomLeftText(
-      theme,
-      cwd,
-      undefined,
-      modeLabel,
-      modeColor,
-    );
+    const bottomLeft = editorBottomLeftText(theme, cwd);
     const elapsedMs =
       lifecycle.state !== "ready" && lifecycle.turnStartedAt !== undefined
         ? Date.now() - lifecycle.turnStartedAt
@@ -1318,243 +1347,88 @@ export default function piTuiShell(pi: ExtensionAPI): void {
     };
     const bottomRight = editorBottomRightText(theme, { usage, turn });
 
-    return applyOuterMargin(
-      composeEditorShellRows({
-        theme,
-        width: shellWidth,
-        nativeLines: innerLines,
-        showingAutocomplete,
-        preserveBottomBorder,
-        topLeft,
-        topRight,
-        bottomLeft,
-        bottomRight,
-        fitBottomLeft: (maximumWidth) =>
-          editorBottomLeftText(theme, cwd, maximumWidth, modeLabel, modeColor),
-        fitTopLeft: (maximumWidth) =>
-          editorTopLeftText(theme, activeModel, thinking, maximumWidth, fast, quotaStatus),
-        fitTopRight: (maximumWidth) =>
-          editorTopRightText(theme, context, usage.cost, maximumWidth),
-        fitBottomRight: (maximumWidth) =>
-          editorBottomRightText(theme, { usage, turn, width: maximumWidth }),
-      }),
-      width,
-    );
-  }
-
-  /** Native editor: today's framed editor, behavior unchanged. */
-  class NativePiEditorFrame extends CustomEditor {
-    private readonly frameCtx: ExtensionContext;
-
-    constructor(
-      tui: TUI,
-      theme: EditorTheme,
-      keybindings: KeybindingsManager,
-      frameCtx: ExtensionContext,
-    ) {
-      super(tui, theme, keybindings, { paddingX: 0 });
-      this.frameCtx = frameCtx;
-      activeTui = tui;
-    }
-
-    override render(width: number): string[] {
-      const shellWidth = Math.max(1, width - 2);
-      const nativeWidth = Math.max(1, shellWidth - 2);
-      this.borderColor = (text: string) =>
-        this.frameCtx.ui.theme.fg("border", text);
-      const lines = super.render(nativeWidth);
-      if (lines.length < 2) return applyOuterMargin(lines, width);
-      return renderEditorFrame({
-        ctx: this.frameCtx,
-        width,
-        innerLines: lines,
-        showingAutocomplete: this.isShowingAutocomplete(),
-      });
-    }
+    const layout = layoutEditorShellRows({
+      theme,
+      width: shellWidth,
+      nativeLines: innerLines,
+      showingAutocomplete,
+      topLeft,
+      topRight,
+      bottomLeft,
+      bottomRight,
+      fitBottomLeft: (maximumWidth) =>
+        editorBottomLeftText(theme, cwd, maximumWidth),
+      fitTopLeft: (maximumWidth) =>
+        editorTopLeftText(theme, activeModel, thinking, maximumWidth, fast, quotaStatus),
+      fitTopRight: (maximumWidth) =>
+        editorTopRightText(theme, context, usage.cost, maximumWidth),
+      fitBottomRight: (maximumWidth) =>
+        editorBottomRightText(theme, { usage, turn, width: maximumWidth }),
+    });
+    return { ...layout, rows: applyOuterMargin(layout.rows, width) };
   }
 
   /**
-   * Decorator around any inner editor (e.g. pi-vim's VimEditor). Forwards the
-   * full editor surface so the TUI drives the inner editor directly, and
-   * overrides only `render()` to frame it plus render the vim mode label
-   * bottom-left. App keybindings reach the inner CustomEditor via the forwarded
-   * `actionHandlers`/`on*` surface the TUI wires post-construction.
+   * Frame an editor instance in place: its `render` draws the shell around
+   * the rows that the inner layers produced, and its `handleMouse` maps
+   * clicks back to those rows. Idempotent through `FRAME_INSTANCE_TAG`, so a
+   * factory that returns a cached instance is not framed twice.
    */
-  class FrameWrapper implements EditorComponent, Focusable {
-    private readonly inner: EditorComponent;
-    private readonly frameCtx: ExtensionContext;
+  function frameEditor(
+    editor: FramedEditor,
+    ctx: ExtensionContext,
+    tui: TUI,
+  ): FramedEditor {
+    activeTui = tui;
+    const existing = editor[FRAME_INSTANCE_TAG];
+    if (existing !== undefined) {
+      existing.ctx = ctx;
+      return editor;
+    }
+    const state: FrameInstancePayload = {
+      ctx,
+      framed: false,
+      autocompleteRows: 0,
+      framedNativeBorders: false,
+    };
+    editor[FRAME_INSTANCE_TAG] = state;
 
-    constructor(inner: EditorComponent, frameCtx: ExtensionContext, tui: TUI) {
-      this.inner = inner;
-      this.frameCtx = frameCtx;
-      activeTui = tui;
-      // Force padding 0 so the shell frame's border math lines up; do NOT expose
-      // setPaddingX, so the TUI can't re-apply a settings padding afterward.
-      this.inner.setPaddingX?.(0);
-    }
-
-    /**
-     * Focusable surface, forwarded to the inner editor. The TUI focuses the
-     * component it holds (this wrapper) and gates CURSOR_MARKER emission — and
-     * thus hardware-cursor positioning, which pi-vim's insert-mode bar cursor
-     * depends on — on `inner.focused`. Forwarding keeps the marker emitting so
-     * pi-vim's cursor shape/position changes survive the wrap.
-     */
-    get focused(): boolean {
-      return (this.inner as unknown as { focused: boolean }).focused;
-    }
-    set focused(value: boolean) {
-      (this.inner as unknown as { focused: boolean }).focused = value;
-    }
-    get wantsKeyRelease(): boolean | undefined {
-      return this.inner.wantsKeyRelease;
-    }
-    set wantsKeyRelease(value: boolean | undefined) {
-      this.inner.wantsKeyRelease = value;
-    }
-    render(width: number): string[] {
+    const render = editor.render.bind(editor);
+    editor.render = (width: number): string[] => {
       const shellWidth = Math.max(1, width - 2);
       const nativeWidth = Math.max(1, shellWidth - 2);
-      const border = (text: string) =>
-        this.frameCtx.ui.theme.fg("border", text);
-      // Match the inner editor's borders to the shell frame (matters when we
-      // preserve its bottom border, e.g. a live vim search prompt).
-      this.borderColor = border;
-      // Render hints (vim mode, native autocomplete visibility) live on the
-      // *leaf* editor (e.g. VimEditor), not necessarily on the immediate
-      // `inner` — a transparent wrapper between us and the leaf can hide them.
-      // Resolve the leaf for capability reads, but keep rendering via `inner`
-      // so the wrapper's own behavior is preserved.
-      const leaf = leafEditor(this.inner);
-      const mode = (leaf as { vimState?: { mode?: string } }).vimState?.mode;
-      const innerLines = this.inner.render(nativeWidth);
-      if (innerLines.length < 2) return applyOuterMargin(innerLines, width);
-      return renderEditorFrame({
-        ctx: this.frameCtx,
+      // Inner layers (vimify INSERT) may swap this color while they draw;
+      // the frame then takes the color of the border lines they drew.
+      editor.borderColor = (text: string) =>
+        state.ctx.ui.theme.fg("border", text);
+      const lines = render(nativeWidth);
+      if (lines.length < 2) {
+        state.framed = false;
+        return applyOuterMargin(lines, width);
+      }
+      const layout = renderEditorFrame({
+        ctx: state.ctx,
         width,
-        innerLines,
-        showingAutocomplete:
-          (
-            leaf as { isShowingAutocomplete?: () => boolean }
-          ).isShowingAutocomplete?.() ?? false,
-        modeLabel: vimModeLabel(mode),
-        modeColor: vimModeColor(mode),
-        preserveBottomBorder: mode === "command-line",
+        innerLines: lines,
+        showingAutocomplete: editor.isShowingAutocomplete?.() ?? false,
       });
-    }
+      state.framed = true;
+      state.autocompleteRows = layout.autocompleteRows;
+      state.framedNativeBorders = layout.framedNativeBorders;
+      return layout.rows;
+    };
 
-    // ── EditorComponent surface, forwarded to the inner editor ───────────────
-    invalidate(): void {
-      this.inner.invalidate();
+    const handleMouse = editor.handleMouse?.bind(editor);
+    if (handleMouse !== undefined) {
+      editor.handleMouse = (event: TuiMouseEvent) =>
+        handleMouse(
+          translateFramedMouseEvent(event, {
+            ...state,
+            editorRows: editor.renderedVisibleLineCount ?? 0,
+          }),
+        );
     }
-    getText(): string {
-      return this.inner.getText();
-    }
-    setText(text: string): void {
-      this.inner.setText(text);
-    }
-    handleInput(data: string): void {
-      this.inner.handleInput(data);
-    }
-    addToHistory(text: string): void {
-      this.inner.addToHistory?.(text);
-    }
-    insertTextAtCursor(text: string): void {
-      this.inner.insertTextAtCursor?.(text);
-    }
-    // Optional editor capability surface. Transparent wrappers may inspect
-    // lines/cursor position or insert at the cursor even though EditorComponent
-    // does not declare those methods, so forward them without coupling the
-    // shell to a particular wrapper implementation.
-    getLines(): string[] {
-      const fn = (this.inner as { getLines?(): string[] }).getLines;
-      return fn ? fn.call(this.inner) : this.getText().split("\n");
-    }
-    getCursor(): { line: number; col: number } {
-      const fn = (
-        this.inner as {
-          getCursor?(): { line: number; col: number };
-        }
-      ).getCursor;
-      if (fn) return fn.call(this.inner);
-      const lines = this.getLines();
-      const last = Math.max(0, lines.length - 1);
-      return { line: last, col: lines[last]?.length ?? 0 };
-    }
-    getExpandedText(): string {
-      return this.inner.getExpandedText?.() ?? this.inner.getText();
-    }
-    setAutocompleteProvider(provider: AutocompleteProvider): void {
-      this.inner.setAutocompleteProvider?.(provider);
-    }
-    setAutocompleteMaxVisible(maxVisible: number): void {
-      this.inner.setAutocompleteMaxVisible?.(maxVisible);
-    }
-
-    get borderColor() {
-      return this.inner.borderColor;
-    }
-    set borderColor(value: ((str: string) => string) | undefined) {
-      this.inner.borderColor = value;
-    }
-
-    get onSubmit() {
-      return this.inner.onSubmit;
-    }
-    set onSubmit(value: ((text: string) => void) | undefined) {
-      this.inner.onSubmit = value;
-    }
-
-    get onChange() {
-      return this.inner.onChange;
-    }
-    set onChange(value: ((text: string) => void) | undefined) {
-      this.inner.onChange = value;
-    }
-
-    // ── CustomEditor surface the TUI wires post-construction ─────────────────
-    // actionHandlers + the on* handlers. Forwarded so app keybindings (Escape to
-    // abort, Ctrl+D to exit, model cycling, paste-image, extension shortcuts)
-    // reach the inner CustomEditor instead of dying on this wrapper.
-    get actionHandlers() {
-      return (
-        this.inner as unknown as {
-          actionHandlers: Map<string, () => void>;
-        }
-      ).actionHandlers;
-    }
-    get onEscape() {
-      return (this.inner as { onEscape?: () => void }).onEscape;
-    }
-    set onEscape(value: (() => void) | undefined) {
-      (this.inner as { onEscape?: () => void }).onEscape = value;
-    }
-    get onCtrlD() {
-      return (this.inner as { onCtrlD?: () => void }).onCtrlD;
-    }
-    set onCtrlD(value: (() => void) | undefined) {
-      (this.inner as { onCtrlD?: () => void }).onCtrlD = value;
-    }
-    get onPasteImage() {
-      return (this.inner as { onPasteImage?: () => void }).onPasteImage;
-    }
-    set onPasteImage(value: (() => void) | undefined) {
-      (this.inner as { onPasteImage?: () => void }).onPasteImage = value;
-    }
-    get onExtensionShortcut() {
-      return (
-        this.inner as {
-          onExtensionShortcut?: (data: string) => boolean;
-        }
-      ).onExtensionShortcut;
-    }
-    set onExtensionShortcut(value: ((data: string) => boolean) | undefined) {
-      (
-        this.inner as {
-          onExtensionShortcut?: (data: string) => boolean;
-        }
-      ).onExtensionShortcut = value;
-    }
+    return editor;
   }
 
   pi.on("model_select", (event) => {
@@ -1631,7 +1505,7 @@ export default function piTuiShell(pi: ExtensionAPI): void {
   });
 
   pi.on("session_shutdown", () => {
-    restoreEditorInstallInterceptor?.();
+    restoreEditorAccessors?.();
     tuiSessionActive = false;
     footerData = undefined;
     activeTui = undefined;
@@ -1646,7 +1520,7 @@ export default function piTuiShell(pi: ExtensionAPI): void {
     accounting.invalidate();
     tuiSessionActive = ctx.mode === "tui";
     if (!tuiSessionActive) {
-      restoreEditorInstallInterceptor?.();
+      restoreEditorAccessors?.();
       activeTui = undefined;
       lifecycle.reset();
       activity.reset();
@@ -1654,11 +1528,12 @@ export default function piTuiShell(pi: ExtensionAPI): void {
       return;
     }
 
-    // Frame every editor install at install time (closes the un-framed paint
-    // window when a *replacing* editor like pi-vim registers AFTER our pre-frame
-    // — see installEditorInstallInterceptor), then pre-frame the default editor
-    // ahead of the first paint. resources_discover re-affirms both afterward.
-    installEditorInstallInterceptor(ctx);
+    // Frame every editor install at install time, then pre-frame the current
+    // editor ahead of the first paint. Both run before any await: vimify
+    // wraps the logical factory from a timer that it starts in its own
+    // `session_start`, and it needs this getter in place by then.
+    // resources_discover re-affirms the frame afterward.
+    installEditorAccessors(ctx);
     installFramedEditor(ctx);
     activeTui = undefined;
     lifecycle.reset();
@@ -1685,83 +1560,10 @@ export default function piTuiShell(pi: ExtensionAPI): void {
   });
 
   /**
-   * Idempotently install the framed editor factory — wrapping whatever custom
-   * editor is currently registered (e.g. pi-vim), else the native framed
-   * editor. Called from BOTH `session_start` and `resources_discover`.
+   * Wrap a factory so that every editor it builds is framed last.
    *
-   * Why both: pi paints the editor on a DEFERRED render (`process.nextTick` →
-   * coalesced `setTimeout`), while `session_start` runs synchronously inside
-   * `bindExtensions`'s microtask chain — ahead of that paint. Installing the
-   * frame in `session_start` (not only in `resources_discover`) puts it in
-   * place before the first paint on startup AND before the `renderBeforeBind`
-   * paint on new sessions, so the un-framed default editor never flashes.
-   *
-   * `resources_discover` still re-runs it as the authoritative wrap: it fires
-   * strictly after every extension's `session_start`, so even when a competing
-   * editor (pi-vim) registers AFTER ours and overwrites our frame, it gets
-   * wrapped here. The `FRAME_TAG` keeps both calls idempotent (no double-frame).
-   */
-  /**
-   * Walk the `.inner` chain of an editor instance, returning true if any node
-   * is one of our framing editors (`NativePiEditorFrame` / `FrameWrapper`).
-   *
-   * Another extension can install a *transparent* editor wrapper in its own
-   * `session_start` that encloses the editor we framed in ours. Such a wrapper
-   * hides our `FRAME_TAG` (the tag lives on our factory, not its), so the
-   * idempotent unwrap in `installFramedEditor` can't see it — and naively
-   * re-wrapping would stack a second frame. This inspection lets us detect that
-   * case and pass the editor through unchanged instead.
-   */
-  function chainHasOurFrame(editor: unknown): boolean {
-    let node: unknown = editor;
-    const seen = new Set<unknown>();
-    while (node && typeof node === "object" && !seen.has(node)) {
-      seen.add(node);
-      if (node instanceof NativePiEditorFrame || node instanceof FrameWrapper) {
-        return true;
-      }
-      node = (node as { inner?: unknown } | null)?.inner;
-    }
-    return false;
-  }
-
-  /**
-   * Resolve the *leaf* editor at the bottom of a `.inner` wrapper chain.
-   *
-   * `FrameWrapper` renders the editor it holds and reads two render-time hints
-   * — the vim mode label and native autocomplete visibility — that live on the
-   * leaf editor (e.g. `VimEditor`). When a transparent wrapper sits between us
-   * and the leaf, those hints may be invisible on the immediate `inner`. Walk
-   * to the leaf for those reads.
-   */
-  function leafEditor(editor: unknown): unknown {
-    let node: unknown = editor;
-    const seen = new Set<unknown>();
-    while (node && typeof node === "object" && !seen.has(node)) {
-      seen.add(node);
-      const next = (node as { inner?: unknown } | null)?.inner;
-      if (next === undefined) return node;
-      node = next;
-    }
-    return node;
-  }
-
-  /**
-   * Monkeypatch `ctx.ui.setEditorComponent` so every editor an extension
-   * installs is framed at install time (via `FrameWrapper`, idempotent through
-   * `chainHasOurFrame`).
-   *
-   * Why: an extension that *replaces* the editor in its own `session_start`
-   * (pi-vim) registers an un-framed editor. That editor paints before
-   * `resources_discover` re-frames it (resources_discover fires ~40ms after
-   * that first un-framed paint) — a flash of the old editor. Framing at install
-   * closes the window. It also makes the pi-vim layout match the native one:
-   * later transparent wrappers receive an already-framed editor just as they
-   * do when the native editor is active.
-   *
-   * `getEditorComponent` is left untouched so later extensions can capture and
-   * compose the current factory. Guarded so repeated `session_start`s (new
-   * sessions) don't stack wrappers on the same `ctx.ui`.
+   * The logical factory is unwrapped first, so a factory that the shell
+   * framed before is never framed twice.
    */
   function createFramedEditorFactory(
     candidate: EditorFactory | undefined,
@@ -1771,47 +1573,74 @@ export default function piTuiShell(pi: ExtensionAPI): void {
       (candidate as TaggedEditorFactory | undefined)?.[FRAME_TAG]?.inner ??
       candidate;
     const factory: TaggedEditorFactory = (tui, theme, keybindings) => {
-      if (!base) return new NativePiEditorFrame(tui, theme, keybindings, ctx);
-      const inner = base(tui, theme, keybindings);
-      if (chainHasOurFrame(inner)) return inner;
-      return new FrameWrapper(inner, ctx, tui);
+      const editor = (base ?? plainEditorFactory)(tui, theme, keybindings);
+      return frameEditor(editor, ctx, tui);
     };
     factory[FRAME_TAG] = { inner: base };
     return factory;
   }
 
-  function installEditorInstallInterceptor(ctx: ExtensionContext): void {
-    restoreEditorInstallInterceptor?.();
+  /**
+   * Patch `ctx.ui.setEditorComponent` and `ctx.ui.getEditorComponent`.
+   *
+   * The setter frames every factory that an extension installs, so no
+   * unframed editor is ever painted. The getter reports the logical, unframed
+   * factory, or Pi's plain editor factory when none is set. Wrappers that
+   * compose the current factory (pi-history, vimify) therefore build on an
+   * unframed editor, and the frame stays the outermost layer. Guarded so that
+   * repeated `session_start`s do not stack wrappers on the same `ctx.ui`.
+   */
+  function installEditorAccessors(ctx: ExtensionContext): void {
+    restoreEditorAccessors?.();
 
-    const ui = ctx.ui as { setEditorComponent: InterceptedSetEditor };
+    const ui = ctx.ui as {
+      setEditorComponent: InterceptedSetEditor;
+      getEditorComponent: InterceptedGetEditor;
+    };
     const currentSetter = ui.setEditorComponent;
-    const previousInterceptor = currentSetter[EDITOR_INTERCEPTOR_TAG];
-    const original = previousInterceptor?.original ?? currentSetter;
-    const wrapped = ((factory: EditorFactory | undefined) => {
-      original(createFramedEditorFactory(factory, ctx));
+    const originalSet =
+      currentSetter[EDITOR_INTERCEPTOR_TAG]?.original ?? currentSetter;
+    const wrappedSet = ((factory: EditorFactory | undefined) => {
+      originalSet(createFramedEditorFactory(factory, ctx));
     }) as InterceptedSetEditor;
-    wrapped[EDITOR_INTERCEPTOR_TAG] = { original };
-    ui.setEditorComponent = wrapped;
+    wrappedSet[EDITOR_INTERCEPTOR_TAG] = { original: originalSet };
 
-    restoreEditorInstallInterceptor = () => {
-      if (ui.setEditorComponent === wrapped) {
-        ui.setEditorComponent = original as InterceptedSetEditor;
+    const currentGetter = ui.getEditorComponent;
+    const originalGet =
+      currentGetter[EDITOR_GETTER_TAG]?.original ?? currentGetter;
+    const wrappedGet = (() =>
+      logicalEditorFactory(originalGet())) as InterceptedGetEditor;
+    wrappedGet[EDITOR_GETTER_TAG] = { original: originalGet };
+
+    ui.setEditorComponent = wrappedSet;
+    ui.getEditorComponent = wrappedGet;
+
+    restoreEditorAccessors = () => {
+      if (ui.setEditorComponent === wrappedSet) {
+        ui.setEditorComponent = originalSet as InterceptedSetEditor;
       }
-      restoreEditorInstallInterceptor = undefined;
+      if (ui.getEditorComponent === wrappedGet) {
+        ui.getEditorComponent = originalGet as InterceptedGetEditor;
+      }
+      restoreEditorAccessors = undefined;
     };
   }
 
+  /**
+   * Install the framed factory for the current logical factory. Called from
+   * both `session_start` and `resources_discover`.
+   *
+   * Pi paints the editor on a deferred render (`process.nextTick`, then a
+   * coalesced `setTimeout`), while `session_start` runs inside the microtask
+   * chain of `bindExtensions`, ahead of that paint. Installing the frame in
+   * `session_start` puts it in place before the first paint, so the unframed
+   * default editor never flashes. `resources_discover` runs it again after
+   * every `session_start`; the `FRAME_TAG` keeps both calls idempotent.
+   */
   function installFramedEditor(ctx: ExtensionContext): void {
-    const current = ctx.ui.getEditorComponent() as
-      | TaggedEditorFactory
-      | undefined;
-    ctx.ui.setEditorComponent(current?.[FRAME_TAG]?.inner ?? current);
+    ctx.ui.setEditorComponent(ctx.ui.getEditorComponent());
   }
 
-  // Install the framed editor EARLY in `session_start` (ahead of the first
-  // paint) so the un-framed default editor never flashes on startup / new
-  // sessions, and re-affirm it in `resources_discover` (after every
-  // `session_start`, so any editor that registered after ours is still wrapped).
   pi.on("resources_discover", (_event, ctx) => {
     if (!tuiSessionActive) return;
     installFramedEditor(ctx);

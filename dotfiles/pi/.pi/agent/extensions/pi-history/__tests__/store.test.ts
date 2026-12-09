@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import {
+	mkdirSync,
+	mkdtempSync,
+	rmSync,
+	statSync,
+	utimesSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import test from "node:test";
 import { SessionManager } from "@earendil-works/pi-coding-agent";
@@ -290,6 +297,8 @@ test("refresh indexes SDK session renames with unchanged activity, including aft
 	const created = SessionManager.create(cwd);
 	const sessionPath = created.getSessionFile();
 	assert.ok(sessionPath);
+	// SessionManager creates the session directory on its first write.
+	mkdirSync(dirname(sessionPath), { recursive: true });
 	writeFileSync(
 		sessionPath,
 		[created.getHeader(), userEntry("prompt", "Review this code", 100)]
