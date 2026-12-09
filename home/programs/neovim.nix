@@ -103,17 +103,11 @@ in
 
   programs.neovim = {
     enable = true;
-    package =
-      let
-        nightly = inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      in
-      if pkgs.stdenv.hostPlatform.isDarwin then
-        nightly.overrideAttrs (_: {
-          # The nightly Tree-sitter test runner passes an invalid --listen value on Darwin.
-          doCheck = false;
-        })
-      else
-        nightly;
+    # Upstream CI builds and caches only `checks`, which use a different nixpkgs than
+    # `packages.default` (nix-community/neovim-nightly-overlay#1405). Use `packages.default`
+    # again after nix-community/neovim-nightly-overlay#1450 merges. Do not override this
+    # package: any change to the derivation misses the binary cache.
+    package = inputs.neovim-nightly-overlay.checks.${pkgs.stdenv.hostPlatform.system}.neovim;
     sideloadInitLua = true;
     defaultEditor = true;
     withRuby = false;
