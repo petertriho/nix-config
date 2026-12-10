@@ -491,7 +491,7 @@ function tool:nix {
     tool:nix:flake
     tool:pkgs:update "$@"
     tool:nix:rebuild
-    tool:nix:scan
+    # tool:nix:scan
     echo_success "Nix update complete"
 }
 
@@ -1169,7 +1169,7 @@ function tool:restore {
 
     tool:nvim:restore
     tool:nix:rebuild
-    tool:nix:scan
+    # tool:nix:scan
     tool:clean
     echo_success "System restore complete"
 }
