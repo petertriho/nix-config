@@ -7,7 +7,7 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "vicinae-bitwarden";
-  version = "0-unstable-2026-11-20";
+  version = "0-unstable-2026-12-09";
 
   # Keep the store provider ID stable so preferences and shortcuts survive updates.
   name = "store.vicinae.bitwarden";
@@ -15,8 +15,8 @@ buildNpmPackage (finalAttrs: {
   src = fetchFromGitHub {
     owner = "vicinaehq";
     repo = "extensions";
-    rev = "85282aa0fee6a3b8563db89f1874833c9e33e231";
-    hash = "sha256-XMuPu1ycx4aXiBuxwabMSAMYGhimZaEvfkPSf0GgneY=";
+    rev = "c27cc657ec6a16f24c8b202bfbd3d9c600fdf632";
+    hash = "sha256-//dogaU02IhMXFgFOcyUfucN7O1zWzxvYGZbwUK7HjI=";
   };
 
   sourceRoot = "${finalAttrs.src.name}/extensions/bitwarden";
