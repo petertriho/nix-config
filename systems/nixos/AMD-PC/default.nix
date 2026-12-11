@@ -27,6 +27,9 @@ in
 
     # Allow browser WebHID configurators to open the Womier SK75 TMR.
     KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3151", ATTRS{idProduct}=="5030", MODE="0660", GROUP="users"
+
+    # Allow browser WebHID configurators to open the Womier SK75 TMR 2.4G dongle.
+    KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3151", ATTRS{idProduct}=="5038", MODE="0660", GROUP="users"
   '';
 
   services.kanata.keyboards = {
@@ -41,6 +44,7 @@ in
     sk75tmr = {
       devices = [
         "/dev/input/by-id/usb-_SK75_TMR-event-kbd"
+        "/dev/input/by-id/usb-_2.4G_Wireless_Keyboard-event-kbd"
       ];
       extraDefCfg = "process-unmapped-keys yes";
       config = keymaps.sk75tmr;
