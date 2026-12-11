@@ -25,8 +25,11 @@ a person can read in about a minute.
 - The command policy in `references/checker-prompt.md` applies to you and to
   the checker. Never run a command that changes shared state, live state, or
   tracked files.
-- Judge only the criteria. Do not grade code quality. Put a serious problem
-  outside the criteria in `Observed, not judged`, and suggest `code-review`.
+- Judge only the criteria. The baseline security criteria of the Security
+  Lens are criteria. Do not grade code quality. Put a serious problem
+  outside the criteria in `Security, not judged` if it is a security
+  problem, or in `Observed, not judged` if it is not. Suggest
+  `code-review`.
 - A checkbox, a commit message, a summary, or the report of an agent is a
   claim, not evidence.
 
@@ -52,12 +55,17 @@ a person can read in about a minute.
    - `N1`: one for each Non-goal, phrased "The work does not ...".
    - `D1`: one for each Settled Decision or handoff decision. Use its
      `Keeps:` line if it has one. Otherwise, phrase it "The work keeps ...".
+   - `S1`, `S2`: one for each threat in the Security section of a plan. Use
+     its `Mitigation:` and `Check:`.
+   - `B1`, `B2`, `B3`: the baseline security criteria of the Security Lens.
+     Add all three only when the work is security-relevant.
    - For another format, map its goal, success criteria, out-of-scope items,
-     and decisions to the same IDs.
+     decisions, and security requirements to the same IDs.
    - Skip the acceptance of a task that a later task lists in `Supersedes`.
      Count the skipped tasks for the report.
    - With no source, derive 3 to 10 observable criteria `C1`, `C2` from the
-     request. Show them and stop. Run no check until the user approves or
+     request. If the work is security-relevant, also show the `B` criteria.
+     Show them and stop. Run no check until the user approves or
      edits them.
    - If the list is empty, stop with `NOTHING VERIFIED`.
 3. **Read the previous report.** If a report exists at the step 6 path, read
@@ -103,3 +111,45 @@ a person can read in about a minute.
      Otherwise give it only in the reply.
 7. **Reply** with the verdict, the counts, and the report path. For `FAIL`
    or `NEEDS HUMAN`, add the IDs of the gaps.
+
+## Security Lens
+
+The work is security-relevant when the source, or the files that the work
+changed, touch one of these:
+
+- Authentication, authorization, sessions, roles, or tenant isolation.
+- Secrets, such as keys, tokens, passwords, and certificates, or the place
+  where they are stored.
+- Input from a person or system that the work does not trust, when the
+  input reaches a parser, a shell, SQL, a template, HTML, a file path, a
+  URL, or deserialization. Input only from the person who runs a local tool
+  is trusted. When the work shows that input to other people, for example on
+  a page that they open, it is untrusted for them.
+- Personal, customer, financial, or other sensitive data, also in logs,
+  exports, caches, and error messages.
+- Network exposure: endpoints, ports, listeners, firewall rules, CORS, and
+  public storage.
+- Privileges: IAM policies, RBAC, file modes, sudo, service users,
+  sandboxes, and CI tokens.
+- The supply chain: new dependencies, package sources, flake inputs, binary
+  caches, CI actions, and install scripts.
+- Cryptography, randomness, TLS, or signature checks.
+- Agent instructions or tools that read untrusted content or act with the
+  permissions of the user.
+
+A plan with a Security section is security-relevant. To find the changed
+files, read `git status --porcelain` and the file list of the commits that
+belong to the work, for example with `git log --stat`. If you are not sure,
+treat the work as security-relevant.
+
+Add these baseline criteria with this text:
+
+- `B1`: The work adds no secret value, such as a key, a token, a password,
+  or a private key, to tracked files or to its commits.
+- `B2`: The work does not disable or bypass a security control, such as an
+  authentication or authorization check, TLS or certificate verification,
+  input validation, a sandbox, or a signature check, unless the source
+  allows it.
+- `B3`: The work does not widen access beyond what the source states, for
+  example with a new listener, a public endpoint, a firewall or CORS
+  opening, a wildcard permission, or a broader file mode or role.

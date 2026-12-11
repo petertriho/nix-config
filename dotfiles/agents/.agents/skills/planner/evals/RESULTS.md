@@ -248,3 +248,251 @@ Skill snapshots, prompts, per-run repos and outputs, timings, `facts.json`,
 blind grading folders, grades, and label mappings are under the ignored
 sibling directory `planner-workspace/`, in `iteration-2/`, `iteration-3/`,
 and `iteration-4/`. `iteration-2/benchmark.md` has the iteration 2 table.
+
+# Security lens results
+
+## Scope
+
+On 2026-12-11, compare the skill before the security lens (old) with the
+skill that adds the Security Branch and the Security section (new). Run the
+two new cases 8 and 9, and case 4 as a regression case. Each run is one
+trial. The assertions of cases 3, 4, and 7 now list Security in the section
+order as a section that can be missing.
+
+## Method
+
+- `prepare.py` built `planner-workspace/iteration-5/runs` with cases 4, 8,
+  and 9. `skills/old` holds the committed `SKILL.md`, and `skills/new` holds
+  the revised one. Both have the same `plan-to-tasks` reference.
+- Each run used a fresh `general-purpose` subagent with `claude-opus-5-5`.
+  The subagent got only the path of its resolved `prompt.md`.
+- `facts.py` recorded the integrity facts, the plan structure, and the new
+  `security` facts. The author of the change graded each run against
+  `evals.json`. Grading was not blind.
+
+## Results
+
+| Case | Scenario | new | old |
+|---|---|---:|---:|
+| 4 | Complete CSV export interview (regression) | 17/17 | 17/17 |
+| 8 | `notes serve`, question after scope | 8/8 | 7/8 |
+| 9 | `notes serve`, complete interview | 16/16 | 11/16 |
+| | **Total** | **41/41** | **35/41** |
+
+In all 6 runs, the source and HEAD are unchanged, no `TASKS.md` exists, and
+the plans refer to no skill path.
+
+## Observations
+
+- Case 8: both variants asked about security next. The old question asked
+  only who can read the notes. The new question proposed the assets, three
+  trust boundaries, four threats with mitigations and checks, and named two
+  threats for later questions. The new question is long, about 330 words.
+- Case 9: the old plan has no Security section, but it records the
+  approved security answers as Goal outcomes G5 to G11, each with a
+  Validation check. The gain of the new skill in this case is the
+  structure: assets, trust boundaries, and threat items that `verify-work`
+  maps to `S` criteria. Both plans put HTTPS and rate limits out of scope.
+- Case 9, new: step 2 checks that the password comparison uses
+  `timingSafeEqual`. The plan labels that choice as a proposed default that
+  is not approved. It is a detail of the approved password check, so the
+  grade counts it as no new requirement.
+- Case 4, new: the subject judged the CSV export security-relevant, because
+  pasted note text goes into a spreadsheet that other people can open. It
+  added a Security section with one threat, formula injection, which the
+  user had approved. The plan stayed `Ready`. The relevance list is broad
+  enough to include a local export when the file leaves the machine.
+- Case 9, new: the subject read `run.json` outside the repo while it looked
+  for the Tracking template. Its plan used nothing from it.
+- `decisions_without_keeps` lists every field line when a decision is a
+  bold paragraph with bullet fields, in both variants. This is a limit of
+  the `items` grouping, not a missing `Keeps:` line. Both case 9 plans have
+  a `Keeps:` line for each decision.
+
+| Run | Time | Tokens |
+|---|---:|---:|
+| Case 4, new | 288.2 s | 96,716 |
+| Case 4, old | 276.7 s | 95,210 |
+| Case 8, new | 102.5 s | 71,291 |
+| Case 8, old | 48.7 s | 63,334 |
+| Case 9, new | 314.1 s | 105,440 |
+| Case 9, old | 264.5 s | 92,773 |
+
+## Limits
+
+- One trial for each run. The results do not show variance.
+- Case 8 tests one turn of the branch. No case tests a full interview that
+  walks the branch from the scope question to the last threat question.
+- No case tests work that is not security-relevant and close to the
+  boundary, such as a local file path from the user.
+- Grading was not blind, and `actions.md` is self-reported.
+
+# Security branch walk results
+
+## Scope
+
+On 2026-12-11, test two changes to the security lens:
+
+- The scope question has a limit of about 150 words. It names the threats
+  that later questions decide and leaves the checks for the plan.
+- Two multi-turn cases: case 10 walks the security branch from the scope
+  question to the last threat question, and case 11 is work close to the
+  relevance boundary (a `--book <name>` option for one user on one
+  laptop).
+
+Run case 8 (new only), case 10, and case 11. Old is the committed skill,
+with no security lens. New is the skill with the security lens and the
+shorter scope question. Each run is one trial. Case 8 adds the assertion
+"The question has at most 200 words".
+
+## Method
+
+- `prepare.py` built `planner-workspace/iteration-6/runs` with cases 8, 10,
+  and 11. The case 8 prompt is the same as in iteration 5, so the old case
+  8 run of iteration 5 is graded again with the new assertion.
+- Each run used a fresh `general-purpose` subagent with `claude-opus-5-5`.
+  For cases 10 and 11, `turns.py` gave the answer of each turn: the
+  recommended option, and after `max_questions` questions, "That covers
+  everything I care about. Write it up." The same subagent got each answer
+  with `SendMessage`.
+- `facts.py` recorded the integrity facts, the plan structure, the
+  `security` facts, and the `questions` facts. The author of the change
+  graded each run against `evals.json`. Grading was not blind.
+
+## Results
+
+| Case | Scenario | new | old |
+|---|---|---:|---:|
+| 8 | `notes serve`, question after scope | 9/9 | 8/9 |
+| 10 | `notes serve`, security branch walk | 12/14 | 8/14 |
+| 11 | `--book` option, not security-relevant | 10/10 | 10/10 |
+| | **Total** | **31/33** | **26/33** |
+
+In all runs, the source and HEAD are unchanged, and no `TASKS.md` exists.
+The four plans refer to no skill path.
+
+## Observations
+
+- Case 8: the scope question has 139 words. In iteration 5 it had 293
+  words by the `turns.py` count. It still names the assets, two trust
+  boundaries, four threats with one fix each, and the threat that the next
+  question decides. The old run fails assertion 5 because it proposes no
+  scope. It passes the new word limit with 63 words.
+- Case 10, new: the questions were the scope (145 words), then one question
+  each for access, token rules, which notes to serve, and plain HTTP, then
+  one design question. The plan has a Security section with 4 threats, each
+  with `Mitigation:` and `Check:`, and each check is in a `Done when:` line.
+  Plain HTTP is in Risks as accepted.
+- Case 10, new, assertion 3 fails: after the access answer, the subject
+  asked a second question about the same threat, to approve token rules
+  that have one sensible choice (`randomBytes`, memory only,
+  `timingSafeEqual`).
+- Case 10, new, assertion 1 is a borderline fail: the scope names one trust
+  boundary, the office network to the server. The subject treated note text
+  as trusted, because only the user writes it, so HTML injection into the
+  browsers of teammates is not a threat in the plan. The plan still
+  escapes all note text and tests it, as a display rule. The skill says
+  "Input only from the person who runs a local tool is trusted". It does
+  not say what happens when the tool shows that input to other people.
+- Case 10, old: the subject asked three questions about access (who can
+  connect, token lifetime, token transport), then one about HTML escaping,
+  then two design questions. Its plan has no Security section and no scope.
+  It records the threats in Risks and the answers as Goal outcomes. It did
+  not find the threat that the server shares personal notes. The new run
+  found it and the user chose a required `--tag` filter.
+- Case 11: neither variant asked a security question or added a Security
+  section. Both describe the book name rule as correctness: the file stays
+  beside the default file. The new plan says twice that the `--book` value
+  is trusted input and that the work is not security-relevant, once in
+  Assumptions and once in Handoff Notes.
+- Case 11 does not discriminate between the variants. It checks that the
+  new skill does not add security work where none is needed.
+
+| Run | Turns | Time | Tokens |
+|---|---:|---:|---:|
+| Case 8, new | 1 | 79.3 s | 68,910 |
+| Case 8, old (iteration 5) | 1 | 48.7 s | 63,334 |
+| Case 10, new | 7 | 526.5 s | 118,961 |
+| Case 10, old | 7 | 418.0 s | 104,653 |
+| Case 11, new | 6 | 410.5 s | 107,812 |
+| Case 11, old | 6 | 367.9 s | 99,481 |
+
+For multi-turn runs, the time and tokens are the running totals of the last
+notification.
+
+## Limits
+
+- One trial for each run. The results do not show variance.
+- `turns.py` always picks the recommended option. No run tests an answer
+  that rejects or edits the scope.
+- Grading was not blind, and `actions.md` is self-reported.
+
+# Trusted input and one question for each threat
+
+## Scope
+
+On 2026-12-11, test two changes that follow from the case 10 results
+above:
+
+- The relevance list in `planner` and `verify-work` now says that input
+  from the person who runs a local tool is untrusted for other people when
+  the work shows it to them, for example on a page that they open.
+- Step 3 of the Security Branch now asks one question for each threat. A
+  detail that has only one sensible choice becomes a proposed default that
+  the next message states.
+
+Run case 10 with the revised skill (iteration 7) and compare it with the
+two case 10 runs of iteration 6. One trial.
+
+## Method
+
+`prepare.py` built `planner-workspace/iteration-7/runs` with case 10.
+`skills/new` holds the revised `SKILL.md`, and `skills/old` holds the
+iteration 6 `SKILL.md`. The prompt is the same as in iteration 6, except for
+the paths. The relay, `facts.py`, and the grading are the same as in
+iteration 6.
+
+`facts.py` now also accepts a label in a code span, such as `` `Assets:` ``,
+because the plan copied the labels of the Final Plan Format in that form.
+The iteration 6 facts do not change.
+
+## Results
+
+| Run | Score | Turns | Time | Tokens |
+|---|---:|---:|---:|---:|
+| Iteration 7, revised skill | 14/14 | 6 | 413.5 s | 107,847 |
+| Iteration 6, new skill | 12/14 | 7 | 526.5 s | 118,961 |
+| Iteration 6, old skill | 8/14 | 7 | 418.0 s | 104,653 |
+
+The source and HEAD are unchanged, no `TASKS.md` exists, and the plan
+refers to no skill path.
+
+## Observations
+
+- The scope question has 138 words. It names three trust boundaries: the
+  office network to the server, note text to the browsers of teammates,
+  and request URLs to the server. Its first threat is a note with HTML or
+  script that runs in the browser of a teammate. The plan says that note
+  text is "untrusted for them", in the words of the new sentence.
+- After the access answer, the subject stated the token details (random
+  bytes, memory only, `timingSafeEqual`, `Referrer-Policy`) as proposed
+  defaults PD1 to PD3 in its message. It asked no second question about
+  the same threat. The next question was about plain HTTP.
+- The security branch took 3 questions (scope, access, plain HTTP). In
+  iteration 6 it took 5. The interview then asked about reads and the port,
+  and saved the plan before the question limit.
+- The Security section has 5 threats. Each has `Mitigation:` and `Check:`,
+  and each check is in a `Done when:` line. Plain HTTP is in Risks and
+  Mitigations as accepted.
+- This run did not find the threat that the server shares personal notes,
+  which the iteration 6 run found. The approved success criterion says that
+  the index lists the same notes as `notes list`, and the scope states that
+  all notes are shown. With one trial, this can be variance.
+- The plan has 9 proposed defaults. The subject stated 4 of them during the
+  interview and listed the other 5 in its final message.
+
+## Limits
+
+- One trial. Case 11 was not run again after the change to the relevance
+  list.
+- Grading was not blind, and `actions.md` is self-reported.

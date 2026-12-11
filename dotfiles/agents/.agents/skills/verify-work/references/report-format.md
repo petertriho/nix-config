@@ -32,8 +32,11 @@ Date: <YYYY-MM-DD>
 ## Since last run
 Fixed: <IDs or none>. Still failing: <IDs or none>. Regressed: <IDs or none>.
 
+## Security, not judged
+- <security problem outside the criteria, `path:line`>. Consider `code-review`.
+
 ## Observed, not judged
-- <serious problem outside the criteria, `path:line`>. Consider `code-review`.
+- <other serious problem outside the criteria, `path:line`>. Consider `code-review`.
 ```
 
 Rules:
@@ -41,18 +44,21 @@ Rules:
 - Keep the header lines in the order above.
 - Omit a section that has no items.
 - In each section, list the items by ID type in the order G, V, T, N, D,
-  C, and by number within each type.
+  S, B, C, and by number within each type.
 - Give each `Not met` and `Needs human` item at most 3 lines. Give each `Met`
   item one line.
 - Shorten each criterion to at most 8 words.
 - Write `Since last run` only when a previous report existed.
-- Write at most 3 `Observed, not judged` items.
+- Write `Security, not judged` only when the criteria include `B` IDs.
+- Write at most 3 `Security, not judged` items and at most 3
+  `Observed, not judged` items.
 - Never write a secret value. Write the kind of value and its location, for
   example "API token in `.env:3`".
 
 ## Verdict
 
-- `FAIL`: one or more criteria are `not met`. `N` and `D` criteria count.
+- `FAIL`: one or more criteria are `not met`. `N`, `D`, `S`, and `B`
+  criteria count.
 - `NEEDS HUMAN`: no criterion is `not met`, and one or more need a human.
 - `PASS`: all criteria are `met`.
 - `NOTHING VERIFIED`: no check could run.

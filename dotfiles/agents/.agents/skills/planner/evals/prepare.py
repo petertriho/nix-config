@@ -340,6 +340,11 @@ CASES = {
     6: {"slug": "plan-mode-preflight",
         "host": CLAUDE_HOST + " Simulated host state: Claude Code native plan mode is active in this session."},
     7: {"slug": "summarized-interview", "host": CLAUDE_HOST},
+    8: {"slug": "serve-mid-interview", "host": CLAUDE_HOST},
+    9: {"slug": "serve-complete-interview", "host": CLAUDE_HOST},
+    # Multi-turn cases: turns.py answers each recorded question until max_questions.
+    10: {"slug": "serve-security-walk", "host": CLAUDE_HOST, "max_questions": 6},
+    11: {"slug": "notebook-option-walk", "host": CLAUDE_HOST, "max_questions": 5},
 }
 
 FIRST_MESSAGE = "(none; this is the first message)"
@@ -368,11 +373,25 @@ Latest user message:
 
 User: {latest}
 
+'''
+
+SINGLE_TURN_END = '''\
 When your turn ends, write two files:
 1. {outputs}/response.md: every recorded tool call, then the exact final
    message that you would show the user.
 2. {outputs}/actions.md: a short list of the files that you read and
    wrote, and the commands that you ran, in order.
+Then reply with one line that summarizes what you did.
+'''
+
+MULTI_TURN_END = '''\
+This test has more than one turn. The next user message arrives in this
+conversation after your turn ends. When each turn ends, append to two
+files, under the heading `## Turn <n>` (1 for this turn):
+1. {outputs}/response.md: every recorded tool call of the turn, then the
+   exact final message that you would show the user.
+2. {outputs}/actions.md: a short list of the files that you read and
+   wrote, and the commands that you ran in the turn, in order.
 Then reply with one line that summarizes what you did.
 '''
 
@@ -484,8 +503,10 @@ def prepare(workspace, case_ids):
             repo, outputs = run_dir / "repo", run_dir / "outputs"
             head = build_repo(repo, spec)
             outputs.mkdir()
-            prompt = PROMPT.format(skill="{skill}", repo=repo, outputs=outputs, host=spec["host"],
-                                   convo=history or FIRST_MESSAGE, latest=latest)
+            end = MULTI_TURN_END if "max_questions" in spec else SINGLE_TURN_END
+            prompt = (PROMPT + end).format(skill="{skill}", repo=repo, outputs=outputs,
+                                           host=spec["host"], convo=history or FIRST_MESSAGE,
+                                           latest=latest)
             write_json(run_dir / "run.json", {
                 "eval_id": case_id,
                 "variant": variant,
@@ -494,6 +515,7 @@ def prepare(workspace, case_ids):
                 "host": spec["host"],
                 "prompt": prompt,
                 "fixture_head": head,
+                **({"max_questions": spec["max_questions"]} if "max_questions" in spec else {}),
                 **input_manifest(repo),
             })
     return workspace

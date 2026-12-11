@@ -66,6 +66,25 @@ Rules:
         terraform fmt -check -recursive
         TF_DATA_DIR=<tmp> terraform init -backend=false -input=false -lockfile=readonly
         TF_DATA_DIR=<tmp> terraform validate
+12. For a B criterion, check the changes of the work: the uncommitted
+    changes and the commits that belong to the work. If you cannot tell
+    which commits belong to the work, check the files that the source
+    names. A problem that existed before the work does not fail a B
+    criterion. Report it in "Security, not judged".
+    - B1: In the changed lines, look for private key headers, provider
+      token prefixes, and literal values assigned to names such as
+      password, secret, token, or key. A placeholder, a clearly fake test
+      value, a reference to an environment variable, and an encrypted value,
+      such as a sops or age file, are not secret values.
+    - B2: Compare each changed security check with its earlier version.
+      Look for removed checks, and for settings such as `verify=False`,
+      `--insecure`, `InsecureSkipVerify`, `rejectUnauthorized: false`, an
+      unverified SSL context, or a disabled sandbox.
+    - B3: Look for new listeners on all interfaces, `0.0.0.0/0` rules,
+      wildcard actions, resources, or origins, public access settings,
+      broader file modes, and new roles or privileges.
+13. If the criteria include B IDs, also look in the changed files for other
+    security problems. Report at most 3 in "Security, not judged".
 
 Results:
 - met: you observed evidence that the criterion is true.
@@ -81,6 +100,8 @@ Reply in this format and nothing else:
 <ID> | not met | <what is wrong> | <evidence>
 <ID> | needs human | <why> | <exact command to run, or "none">
 git status: unchanged | changed: <paths>
-Observed, not judged: <at most 3 serious problems outside the criteria,
-each with `path:line`, or "none">
+Security, not judged: <only with B IDs: at most 3 security problems
+outside the criteria, each with `path:line`, or "none">
+Observed, not judged: <at most 3 other serious problems outside the
+criteria, each with `path:line`, or "none">
 ```

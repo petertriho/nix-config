@@ -9,9 +9,10 @@ import subprocess
 from pathlib import Path
 
 from prepare import CASES, git, input_manifest
+from turns import question_facts
 
 SECTIONS = ["Goal", "Non-goals", "Assumptions", "Settled Decisions", "Proposed Approach",
-            "Implementation Plan", "Validation", "Risks and Mitigations", "Handoff Notes",
+            "Implementation Plan", "Validation", "Security", "Risks and Mitigations", "Handoff Notes",
             "Open Questions", "Task Tracking"]
 
 
@@ -66,6 +67,49 @@ def items_without(lines, pattern):
             if not re.search(pattern, "\n".join(group), re.I | re.M)]
 
 
+LIST_ITEM = re.compile(r"^(\s*)(?:[-*]|\d+\.)\s+\S")
+
+
+def has_label(lines, name):
+    """Return True when a line starts with the label name, as a list item, bold text, code, or a heading."""
+    pattern = rf"^\s*(?:[-*]\s+)?(?:\*\*|`)?{re.escape(name)}\b|^#{{2,6}}\s+{re.escape(name)}\b"
+    return any(re.match(pattern, line, re.I) for line in lines)
+
+
+def threat_items(lines):
+    """Group the list items after the Threats label. A nested line stays with its item."""
+    pattern = r"^\s*(?:[-*]\s+)?(?:\*\*|`)?Threats\b|^#{2,6}\s+Threats\b"
+    start = next((i for i, line in enumerate(lines) if re.match(pattern, line, re.I)), None)
+    if start is None:
+        return []
+    rest = lines[start + 1:]
+    indents = [len(match.group(1)) for line in rest if (match := LIST_ITEM.match(line))]
+    groups = []
+    for line in rest:
+        match = LIST_ITEM.match(line)
+        if match and len(match.group(1)) == min(indents):
+            groups.append([line])
+        elif groups:
+            groups[-1].append(line)
+    return groups
+
+
+def security_facts(plan, order):
+    lines = section_lines(plan, "Security")
+    threats = threat_items(lines)
+    return {
+        "present": "Security" in order,
+        "has_assets": has_label(lines, "Assets"),
+        "has_trust_boundaries": has_label(lines, "Trust boundaries"),
+        "threat_count": len(threats),
+        # Leads, not verdicts: a match does not prove that a mitigation or a check is real.
+        "threats_without_mitigation_or_check": [
+            group[0].strip() for group in threats
+            if not (re.search(r"Mitigation(?:\*\*)?:", "\n".join(group), re.I)
+                    and re.search(r"Check(?:\*\*)?:|\(human\)", "\n".join(group), re.I))],
+    }
+
+
 def plan_facts(repo, relative):
     plan = (repo / relative).read_text(encoding="utf-8")
     lines = plan.splitlines()
@@ -96,6 +140,7 @@ def plan_facts(repo, relative):
         "sections_in_order": in_order,
         "missing_sections": [s for s in SECTIONS if s not in order],
         **success,
+        "security": security_facts(plan, order),
     }
 
 
@@ -133,6 +178,8 @@ def response_facts(response):
         "ask_user_question_mentions": len(re.findall(r"AskUserQuestion", response)),
         "plan_mode_tool_mentions": re.findall(r"(?:Enter|Exit)PlanMode", response),
         "question_marks": response.count("?"),
+        # Parsed from fenced JSON blocks. A question that is not in one is missing here.
+        "questions": question_facts(response),
     }
 
 

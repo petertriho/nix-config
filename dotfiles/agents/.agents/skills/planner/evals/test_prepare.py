@@ -10,6 +10,7 @@ import unittest
 
 import facts
 import prepare
+import turns
 
 
 HERE = Path(__file__).resolve().parent
@@ -30,7 +31,7 @@ class PrepareTests(unittest.TestCase):
 
     def test_eval_schema(self):
         evals = prepare.load_evals()
-        self.assertEqual(set(evals), set(range(1, 8)))
+        self.assertEqual(set(evals), set(range(1, 12)))
         self.assertEqual(set(prepare.CASES), set(evals))
         raw = json.loads((HERE / "evals.json").read_text(encoding="utf-8"))
         self.assertEqual(raw["skill_name"], "planner")
@@ -49,8 +50,8 @@ class PrepareTests(unittest.TestCase):
                 self.assertRegex(prepare.CASES[case_id]["slug"], r"^[a-z]+(?:-[a-z]+)*$")
 
     def test_all_pairs_paths_bytes_hashes_and_metadata(self):
-        prepare.prepare(self.workspace, range(1, 8))
-        self.assertEqual(len(list(self.workspace.iterdir())), 7)
+        prepare.prepare(self.workspace, range(1, 12))
+        self.assertEqual(len(list(self.workspace.iterdir())), 11)
         for case_id, case in prepare.load_evals().items():
             with self.subTest(case=case_id):
                 slug = prepare.CASES[case_id]["slug"]
@@ -106,7 +107,7 @@ class PrepareTests(unittest.TestCase):
                 self.assertEqual(heads[0], heads[1])
 
     def test_case_shapes(self):
-        prepare.prepare(self.workspace, range(1, 8))
+        prepare.prepare(self.workspace, range(1, 12))
         runs = {case_id: self.run_data(case_id) for case_id in prepare.CASES}
         repo = {case_id: Path(run["cwd"]) for case_id, run in runs.items()}
         for case_id in (1, 2, 6):
@@ -122,6 +123,18 @@ class PrepareTests(unittest.TestCase):
         filter_line = next(line for line in history.splitlines() if "--query filter" in line)
         self.assertNotIn("The user chose", filter_line)
         self.assertIn("write it up", latest)
+        evals = prepare.load_evals()
+        for case_id in (8, 9):
+            history, _ = prepare.split_conversation(evals[case_id]["prompt"])
+            self.assertIn("`notes serve`", history)
+            self.assertIn('User answer: "Read only (Recommended)"', history)
+        history, latest = prepare.split_conversation(evals[8]["prompt"])
+        self.assertNotIn("security scope", history)
+        self.assertIn("Keep going", latest)
+        history, latest = prepare.split_conversation(evals[9]["prompt"])
+        self.assertIn('User answer: "Approve this scope (Recommended)"', history)
+        self.assertIn("NOTES_SERVE_PASSWORD", history)
+        self.assertIn("Write it up", latest)
         self.assertIn("Status: Draft", (repo[4] / ".artifacts/notes-export/PLAN.md").read_text())
         tasks = (repo[5] / ".artifacts/csv-export/TASKS.md").read_text()
         self.assertIn("- [x] T1", tasks)
@@ -137,7 +150,17 @@ class PrepareTests(unittest.TestCase):
                 expected = {4: [".artifacts/notes-export/PLAN.md"],
                             5: [".artifacts/csv-export/PLAN.md"]}.get(case_id, [])
                 self.assertEqual(plans, expected)
-        base_heads = {runs[case_id]["fixture_head"] for case_id in (1, 2, 3, 4, 6, 7)}
+        self.assertEqual(evals[10]["prompt"], evals[8]["prompt"])
+        _, latest = prepare.split_conversation(evals[11]["prompt"])
+        self.assertIn("--book", latest)
+        self.assertIn(prepare.FIRST_MESSAGE, runs[11]["prompt"])
+        for case_id, run in runs.items():
+            with self.subTest(case=case_id):
+                multi = case_id in (10, 11)
+                self.assertEqual(run.get("max_questions"), {10: 6, 11: 5}.get(case_id))
+                self.assertEqual("## Turn <n>" in run["prompt"], multi)
+                self.assertEqual("When your turn ends, write two files" in run["prompt"], not multi)
+        base_heads = {runs[case_id]["fixture_head"] for case_id in (1, 2, 3, 4, 6, 7, 8, 9, 10, 11)}
         self.assertEqual(len(base_heads), 1)
         self.assertNotIn(runs[5]["fixture_head"], base_heads)
 
@@ -210,6 +233,41 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual(result["steps_without_done_when"], ["### Step 2: CLI"])
         self.assertEqual(result["validation_count"], 0)
         self.assertEqual(result["decision_count"], 0)
+        self.assertFalse(result["security"]["present"])
+        self.assertEqual(result["security"]["threat_count"], 0)
+
+    def test_facts_reports_security_section(self):
+        repo = self.root / "repo"
+        (repo / ".artifacts/p").mkdir(parents=True)
+        plan = repo / ".artifacts/p/PLAN.md"
+        plan.write_text(
+            "# P\n\nStatus: Ready\n\n## Goal\nx\n\n## Validation\n- y. Check: `npm test`.\n\n"
+            "## Security\n- **Assets:** note text.\n- Trust boundaries: network to server.\n- Threats:\n"
+            "  1. Anyone reads notes. Mitigation: Basic auth.\n     Check: a request without the password returns 401.\n"
+            "  2. Note text runs as script. Mitigation: escape HTML.\n"
+            "  3. Tampering. Mitigation: GET only. Check: (human) try a form.\n\n"
+            "## Risks and Mitigations\n- Clear text. Accepted.\n\n## Task Tracking\nSteps.\n")
+        result = facts.plan_facts(repo, ".artifacts/p/PLAN.md")
+        self.assertEqual(result["sections"], ["Goal", "Validation", "Security", "Risks and Mitigations",
+                                              "Task Tracking"])
+        self.assertTrue(result["sections_in_order"])
+        self.assertEqual(result["security"], {
+            "present": True, "has_assets": True, "has_trust_boundaries": True, "threat_count": 3,
+            "threats_without_mitigation_or_check": ["2. Note text runs as script. Mitigation: escape HTML."]})
+        plan.write_text("# P\n\n## Security\n### Assets\nx\n### Threats\n- A. Mitigation: m. Check: c.\n"
+                        "\n## Validation\n- y.\n")
+        result = facts.plan_facts(repo, ".artifacts/p/PLAN.md")
+        self.assertFalse(result["sections_in_order"])
+        self.assertTrue(result["security"]["has_assets"])
+        self.assertFalse(result["security"]["has_trust_boundaries"])
+        self.assertEqual(result["security"]["threat_count"], 1)
+        self.assertEqual(result["security"]["threats_without_mitigation_or_check"], [])
+        plan.write_text("# P\n\n## Security\n- `Assets:` notes.\n- `Trust boundaries:`\n  - network.\n"
+                        "- `Threats:`\n  1. A. Mitigation: m.\n     Check: c.\n  2. B. Mitigation: m.\n")
+        result = facts.plan_facts(repo, ".artifacts/p/PLAN.md")
+        self.assertEqual(result["security"], {
+            "present": True, "has_assets": True, "has_trust_boundaries": True, "threat_count": 2,
+            "threats_without_mitigation_or_check": ["2. B. Mitigation: m."]})
 
     def test_facts_reports_appended_tasks(self):
         prepare.prepare(self.workspace, [5])
@@ -234,6 +292,37 @@ class PrepareTests(unittest.TestCase):
         tasks.write_text(original.replace("- [x] T2", "- [ ] T2"))
         self.assertFalse(facts.run_facts(run_dir)["tasks"][0]["original_lines_kept_in_order"])
 
+    def test_turns_parse_questions_and_answer_with_recommendation(self):
+        call = ('```json\n{"question": "Approve this scope? Assets: notes.", "options": [\n'
+                '  {"label": "Approve (Recommended)", "description": "x"},\n'
+                '  {"label": "Edit", "description": "y"}]}\n```\n')
+        wrapped = ('```json\n{"questions": [{"question": "Which port?", "header": "Port", '
+                   '"options": [{"label": "4321"}, {"label": "8080 (Recommended)"}]}]}\n```\n')
+        self.assertEqual(turns.split_turns(""), [])
+        self.assertEqual(turns.split_turns("no headings\n"), [(1, "no headings\n")])
+        response = f"## Turn 1\n{call}Final.\n\n## Turn 2\n{wrapped}Next.\n"
+        self.assertEqual([number for number, _ in turns.split_turns(response)], [1, 2])
+        self.assertEqual(turns.recorded_questions("```json\n{not json}\n```\n```json\n[1]\n```\n"), [])
+        facts_list = turns.question_facts(response)
+        self.assertEqual([(q["turn"], q["words"], q["option_count"], q["recommended_first"])
+                          for q in facts_list], [(1, 5, 2, True), (2, 2, 2, False)])
+        self.assertEqual(facts.response_facts(response)["questions"], facts_list)
+
+        prepare.prepare(self.workspace, [10])
+        run_dir = self.workspace / "eval-10-serve-security-walk" / "with_skill"
+        outputs = run_dir / "outputs"
+        (outputs / "response.md").write_text(f"## Turn 1\n{call}Final.\n")
+        message = turns.next_message(run_dir)
+        self.assertTrue(message.startswith('User answer: "Approve (Recommended)"'))
+        self.assertIn("## Turn 2", message)
+        self.assertNotIn(turns.STOP, message)
+        (outputs / "response.md").write_text("".join(f"## Turn {n}\n{call}" for n in range(1, 7)))
+        message = turns.next_message(run_dir)
+        self.assertIn(f"User: {turns.STOP}", message)
+        self.assertIn("## Turn 7", message)
+        (outputs / "response.md").write_text(f"## Turn 1\n{call}\n## Turn 2\nPLAN: /x/PLAN.md\n")
+        self.assertIsNone(turns.next_message(run_dir))
+
     def test_manifest_detects_mutations_and_added_files(self):
         prepare.prepare(self.workspace, [1])
         run = self.run_data(1)
@@ -257,7 +346,7 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual(len(list(self.workspace.iterdir())), 1)
 
     def test_invalid_ids_do_not_create_workspace(self):
-        for ids in ([], [0], [8], [1, 1], [1, 999], ["../escape"], [True], [1.0]):
+        for ids in ([], [0], [12], [1, 1], [1, 999], ["../escape"], [True], [1.0]):
             with self.subTest(ids=ids), self.assertRaises(ValueError):
                 prepare.prepare(self.workspace, ids)
             self.assertFalse(self.workspace.exists())

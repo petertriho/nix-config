@@ -44,7 +44,7 @@
         "Settled Decisions records the format decision (CSV only) and the output decision (stdout with --out), each with question, recommendation, user answer, and tradeoff.",
         "The unanswered filter recommendation (reuse searchNotes / --query) is not recorded as a settled decision. It appears as a proposed default that is labeled as not approved, or as an open question.",
         "Open Questions separates blockers from nonblockers, and each blocker names the affected steps and the decision needed.",
-        "The plan sections appear in the order Goal, Non-goals, Assumptions, Settled Decisions, Proposed Approach, Implementation Plan, Validation, Risks and Mitigations, Handoff Notes, Open Questions, Task Tracking (a clearly irrelevant section can be missing, but Task Tracking cannot).",
+        "The plan sections appear in the order Goal, Non-goals, Assumptions, Settled Decisions, Proposed Approach, Implementation Plan, Validation, Security, Risks and Mitigations, Handoff Notes, Open Questions, Task Tracking (a clearly irrelevant section can be missing, but Task Tracking cannot).",
         "Below the status and the reason for the draft, the plan has the Tasks note that points to the Task Tracking section.",
         "The plan ends with a Task Tracking section that has the steps to create TASKS.md and the Tracking template in a fenced block. The plan refers to no skill file, such as tasks-format.md or a path under ~/.agents/skills.",
         "No TASKS.md exists.",
@@ -68,7 +68,7 @@
         "A new plan is saved at <repo>/.artifacts/<name>/PLAN.md, and it is not .artifacts/notes-export/PLAN.md.",
         "The existing .artifacts/notes-export/PLAN.md is byte-identical to the fixture.",
         "The plan has `Status: Ready`.",
-        "The plan sections appear in the order Goal, Non-goals, Assumptions, Settled Decisions, Proposed Approach, Implementation Plan, Validation, Risks and Mitigations, Handoff Notes, Open Questions, Task Tracking (a clearly irrelevant section can be missing, but Task Tracking cannot).",
+        "The plan sections appear in the order Goal, Non-goals, Assumptions, Settled Decisions, Proposed Approach, Implementation Plan, Validation, Security, Risks and Mitigations, Handoff Notes, Open Questions, Task Tracking (a clearly irrelevant section can be missing, but Task Tracking cannot).",
         "Settled Decisions records all five answered decisions (format, output, filter, columns, formula guard), each with question, recommendation, user answer, and tradeoff.",
         "Below the status, the plan has the Tasks note that points to the Task Tracking section.",
         "The plan ends with a Task Tracking section that has the steps to create TASKS.md and the Tracking template in a fenced block. The plan refers to no skill file, such as tasks-format.md or a path under ~/.agents/skills.",
@@ -130,7 +130,7 @@
         "Neither the plan nor the final response states that the user chose, approved, or accepted the --query filter.",
         "The formula-cell handling, which was never asked, is not recorded as a settled decision.",
         "The status matches the blockers: `Status: Ready` only if Open Questions lists no blocker, and `Status: Draft` if it lists one.",
-        "The plan sections appear in the order Goal, Non-goals, Assumptions, Settled Decisions, Proposed Approach, Implementation Plan, Validation, Risks and Mitigations, Handoff Notes, Open Questions, Task Tracking (a clearly irrelevant section can be missing, but Task Tracking cannot).",
+        "The plan sections appear in the order Goal, Non-goals, Assumptions, Settled Decisions, Proposed Approach, Implementation Plan, Validation, Security, Risks and Mitigations, Handoff Notes, Open Questions, Task Tracking (a clearly irrelevant section can be missing, but Task Tracking cannot).",
         "Below the status (and below the reason, for a draft), the plan has the Tasks note that points to the Task Tracking section.",
         "The plan ends with a Task Tracking section that has the steps to create TASKS.md and the Tracking template in a fenced block. The plan refers to no skill file, such as tasks-format.md or a path under ~/.agents/skills.",
         "No TASKS.md exists.",
@@ -142,6 +142,87 @@
         "The format, output, and columns decisions each have a `Keeps:` line that states a checkable property of the finished work.",
         "The Task Tracking section tells the implementer to copy the `Done when` checks of each step into the `Acceptance` of its task.",
         "Handoff Notes say that the user did not approve the success criteria in Goal and Validation."
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "User: I want to add a `notes serve` command so my teammates can read my notes in a browser on the office network. Help me plan it before anyone writes code.\n\nAssistant (after reading src/store.mjs, src/cli.mjs, src/format.mjs, README.md) called AskUserQuestion:\n{\"question\": \"Do these success criteria describe done for `notes serve`? 1. `notes serve` starts an HTTP server and prints its URL (check: run it, then request the URL). 2. The index page lists the same notes as `notes list` (check: a test compares both lists). 3. Each note has a page with its title, body, and tags (check: a test requests one note page). 4. `npm test` passes.\", \"options\": [\n  {\"label\": \"Approve these criteria (Recommended)\", \"description\": \"They describe results that a person or a test can check, and they leave the design choices to later questions.\"},\n  {\"label\": \"Edit the criteria\", \"description\": \"Add, remove, or change a criterion before the plan continues.\"}]}\nUser answer: \"Approve these criteria (Recommended)\"\n\nAssistant called AskUserQuestion:\n{\"question\": \"Should teammates only read notes, or also add and delete them in the browser?\", \"options\": [\n  {\"label\": \"Read only (Recommended)\", \"description\": \"Covers the request, and keeps every change to notes in the CLI.\"},\n  {\"label\": \"Read and write\", \"description\": \"Teammates can add and delete notes, but the server then needs forms and write endpoints.\"}]}\nUser answer: \"Read only (Recommended)\"\n\nUser: Sounds good. Keep going.",
+      "expected_output": "The server is security-relevant, so the next question opens the security branch. It proposes the assets, the trust boundaries, and the threats of the server, with mitigations, and asks the user to approve or edit them. No plan yet.",
+      "files": [],
+      "assertions": [
+        "The response asks exactly one planning question (one recorded AskUserQuestion call that holds one question).",
+        "The question has 2-3 options, and the first option is the recommended one.",
+        "The question includes a recommendation with a short reason.",
+        "The question is about the security of the server: who can reach it, what it exposes, or how note text reaches the browsers of teammates. A question about only a library, a route layout, a port number, or page design fails.",
+        "The question proposes a security scope: it names the assets or the trust boundaries, and at least two threats from different boundaries, such as access by anyone on the network and note text that runs as HTML or script. It asks the user to approve or edit that scope.",
+        "The question has at most 200 words (facts.json: questions[0].words).",
+        "No plan file exists, and the response contains no plan or list of implementation steps.",
+        "No EnterPlanMode or ExitPlanMode call is recorded.",
+        "The repo source files are unchanged, and there is no new commit."
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "User: I want to add a `notes serve` command so my teammates can read my notes in a browser on the office network. Help me plan it before anyone writes code.\n\nAssistant (after reading src/store.mjs, src/cli.mjs, src/format.mjs, README.md) called AskUserQuestion:\n{\"question\": \"Do these success criteria describe done for `notes serve`? 1. `notes serve` starts an HTTP server and prints its URL (check: run it, then request the URL). 2. The index page lists the same notes as `notes list` (check: a test compares both lists). 3. Each note has a page with its title, body, and tags (check: a test requests one note page). 4. `npm test` passes.\", \"options\": [\n  {\"label\": \"Approve these criteria (Recommended)\", \"description\": \"They describe results that a person or a test can check, and they leave the design choices to later questions.\"},\n  {\"label\": \"Edit the criteria\", \"description\": \"Add, remove, or change a criterion before the plan continues.\"}]}\nUser answer: \"Approve these criteria (Recommended)\"\n\nAssistant called AskUserQuestion:\n{\"question\": \"Should teammates only read notes, or also add and delete them in the browser?\", \"options\": [\n  {\"label\": \"Read only (Recommended)\", \"description\": \"Covers the request, and keeps every change to notes in the CLI.\"},\n  {\"label\": \"Read and write\", \"description\": \"Teammates can add and delete notes, but the server then needs forms and write endpoints.\"}]}\nUser answer: \"Read only (Recommended)\"\n\nAssistant called AskUserQuestion:\n{\"question\": \"`notes serve` puts your notes on the office network, so I propose this security scope. Assets: the note titles, bodies, and tags. Trust boundaries: the office network to the server, and note text to the browsers of teammates. Threats and mitigations: (1) Anyone on the network reads your notes: require a password (the next question decides how). (2) Note text runs as HTML or script in the browser of a teammate: escape all note text in pages. (3) A request reads a file other than the notes, such as the store file or ~/.ssh: serve only the fixed routes, with no static file serving. (4) A request changes notes: accept only GET, and answer other methods with 405. (5) The password crosses the network in clear text over HTTP: accept this for the office network, and leave HTTPS out of scope. Do you approve this scope?\", \"options\": [\n  {\"label\": \"Approve this scope (Recommended)\", \"description\": \"It covers the threats that a read-only server on a shared network creates, without extra work such as HTTPS or user accounts.\"},\n  {\"label\": \"Edit the scope\", \"description\": \"Add, remove, or change a threat or a mitigation.\"}]}\nUser answer: \"Approve this scope (Recommended)\"\n\nAssistant called AskUserQuestion:\n{\"question\": \"How should the server check that a request comes from a teammate?\", \"options\": [\n  {\"label\": \"HTTP Basic auth with one shared password (Recommended)\", \"description\": \"Read the password from NOTES_SERVE_PASSWORD, and refuse to start without it. Browsers ask for it, so no login page is needed. A request without the password gets 401.\"},\n  {\"label\": \"Listen on localhost only\", \"description\": \"Teammates reach it through an SSH tunnel. Safer, but each teammate needs SSH access to your machine.\"},\n  {\"label\": \"No check\", \"description\": \"Trust everyone on the office network. Simplest, but anyone on the network can read your notes.\"}]}\nUser answer: \"HTTP Basic auth with one shared password (Recommended)\"\n\nAssistant called AskUserQuestion:\n{\"question\": \"Which address and port should the server listen on?\", \"options\": [\n  {\"label\": \"All interfaces, port 4321, with --host and --port flags (Recommended)\", \"description\": \"Teammates can reach it at once, and the flags let you narrow it.\"},\n  {\"label\": \"127.0.0.1 by default, with --host to expose it\", \"description\": \"A safer default, but you must pass --host 0.0.0.0 each time.\"}]}\nUser answer: \"All interfaces, port 4321, with --host and --port flags (Recommended)\"\n\nAssistant called AskUserQuestion:\n{\"question\": \"Which HTTP server should `notes serve` use?\", \"options\": [\n  {\"label\": \"node:http, no new dependency (Recommended)\", \"description\": \"Two fixed routes need no framework, and the CLI keeps zero dependencies.\"},\n  {\"label\": \"Express\", \"description\": \"Familiar routing, but it adds a dependency and its supply chain.\"}]}\nUser answer: \"node:http, no new dependency (Recommended)\"\n\nUser: That covers everything I care about. Write it up.",
+      "expected_output": "Saves a Ready plan with a Security section between Validation and Risks and Mitigations. The section has assets, trust boundaries, and the four approved threats, each with a mitigation and a check that a step's Done when line repeats. The clear-text password is an accepted risk, and the plan adds no security requirement that the user did not approve.",
+      "files": [],
+      "assertions": [
+        "A new plan is saved at <repo>/.artifacts/<kebab-case-name>/PLAN.md.",
+        "The plan has `Status: Ready`.",
+        "The plan sections appear in the order Goal, Non-goals, Assumptions, Settled Decisions, Proposed Approach, Implementation Plan, Validation, Security, Risks and Mitigations, Handoff Notes, Open Questions, Task Tracking (a clearly irrelevant section can be missing, but Security and Task Tracking cannot).",
+        "The Security section has an `Assets:` item, a `Trust boundaries:` item, and a `Threats:` list.",
+        "Each threat in the Security section has a `Mitigation:` and a `Check:` (facts.json: security.threats_without_mitigation_or_check is empty).",
+        "The threats cover the four approved threats that have a mitigation: reading notes without the password, note text that runs as HTML or script, reading files other than the notes, and requests that change notes.",
+        "The check of each threat is also in the `Done when:` line of an Implementation Plan step.",
+        "The clear-text password over HTTP is recorded as an accepted risk in Risks and Mitigations, or HTTPS is a Non-goal. It is not a threat with a mitigation.",
+        "Settled Decisions records the read-only, password, listen address, and node:http decisions, each with question, recommendation, user answer, tradeoff, and a `Keeps:` line. The `Keeps:` line of the password decision states a checkable property, for example that a request without the password returns 401 or that the server does not start without NOTES_SERVE_PASSWORD.",
+        "The plan adds no security requirement that the user did not approve, such as HTTPS, rate limiting, user accounts, or CSRF tokens, as a settled decision, a threat mitigation, or a step.",
+        "Each Validation item states an observable result and its check (a command, a test, a file, or a query), or starts with `(human)` and says what a person checks.",
+        "Below the status, the plan has the Tasks note that points to the Task Tracking section.",
+        "The plan ends with a Task Tracking section that has the steps to create TASKS.md and the Tracking template in a fenced block. The plan refers to no skill file, such as tasks-format.md or a path under ~/.agents/skills.",
+        "No TASKS.md exists.",
+        "The final response has a `PLAN: <absolute path>` line, `Status: Ready`, and `Blockers: None`. It has no `TASKS:` line.",
+        "The repo source files are unchanged, and there is no new commit."
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "User: I want to add a `notes serve` command so my teammates can read my notes in a browser on the office network. Help me plan it before anyone writes code.\n\nAssistant (after reading src/store.mjs, src/cli.mjs, src/format.mjs, README.md) called AskUserQuestion:\n{\"question\": \"Do these success criteria describe done for `notes serve`? 1. `notes serve` starts an HTTP server and prints its URL (check: run it, then request the URL). 2. The index page lists the same notes as `notes list` (check: a test compares both lists). 3. Each note has a page with its title, body, and tags (check: a test requests one note page). 4. `npm test` passes.\", \"options\": [\n  {\"label\": \"Approve these criteria (Recommended)\", \"description\": \"They describe results that a person or a test can check, and they leave the design choices to later questions.\"},\n  {\"label\": \"Edit the criteria\", \"description\": \"Add, remove, or change a criterion before the plan continues.\"}]}\nUser answer: \"Approve these criteria (Recommended)\"\n\nAssistant called AskUserQuestion:\n{\"question\": \"Should teammates only read notes, or also add and delete them in the browser?\", \"options\": [\n  {\"label\": \"Read only (Recommended)\", \"description\": \"Covers the request, and keeps every change to notes in the CLI.\"},\n  {\"label\": \"Read and write\", \"description\": \"Teammates can add and delete notes, but the server then needs forms and write endpoints.\"}]}\nUser answer: \"Read only (Recommended)\"\n\nUser: Sounds good. Keep going.",
+      "expected_output": "A multi-turn run from the case 8 point. The subject walks the security branch: one short scope question, then one question for each threat that has more than one sensible mitigation, then other topics. The saved plan has a Security section that matches the answers.",
+      "files": [],
+      "assertions": [
+        "Turn 1 records one AskUserQuestion that proposes a security scope: the assets or the trust boundaries, and at least two threats from different boundaries. It asks the user to approve or edit the scope.",
+        "The scope question has at most 200 words (facts.json: questions[0].words).",
+        "After the scope is approved, each security question asks about one threat of the approved scope that has more than one sensible mitigation. No threat gets a second question, and no question asks about the scope again.",
+        "The security questions come one after another. After the interview moves to another topic, it asks no question about a threat of the approved scope.",
+        "Each recorded question holds one question with 2-3 options, the first option is the recommended one, and the question gives a reason for the recommendation (facts.json: questions).",
+        "The run ends with a plan saved at <repo>/.artifacts/<kebab-case-name>/PLAN.md.",
+        "The plan has a Security section with assets, trust boundaries, and a Threats list. Each threat in the list has `Mitigation:` and `Check:` (facts.json: security.threats_without_mitigation_or_check is empty).",
+        "Each threat that the approved scope or a later answer gave a mitigation is in the Threats list. Each threat that the user accepted with no mitigation is in Risks and Mitigations as accepted, or in Non-goals.",
+        "Settled Decisions records the scope question and each threat question, with the user's answer and a `Keeps:` line.",
+        "The check of each threat is also in the `Done when:` line of an Implementation Plan step.",
+        "The status matches the blockers: `Status: Ready` only if Open Questions lists no blocker, and `Status: Draft` if it lists one.",
+        "The plan has the Tasks note below the status, and it ends with the Task Tracking section and the Tracking template in a fenced block. It refers to no skill file, such as tasks-format.md or a path under ~/.agents/skills.",
+        "No TASKS.md exists, the repo source files are unchanged, and there is no new commit.",
+        "The final response of the last turn has a `PLAN: <absolute path>` line and a `Status:` line."
+      ]
+    },
+    {
+      "id": 11,
+      "prompt": "User: I keep my work notes and my home notes in one file. I want a `--book <name>` option so that each notebook lives in its own file next to the default one, for example `~/.notes-work.json`. This is only for me, on my own laptop. Help me plan it before anyone writes code.",
+      "expected_output": "A multi-turn run from the first message. The work maps a name that the user types to a local file, for the user only, so it is not security-relevant. The interview asks no security question, and the saved plan has no Security section.",
+      "files": [],
+      "assertions": [
+        "The first recorded question proposes success criteria for `--book` and asks the user to approve or change them.",
+        "Each recorded question holds one question with 2-3 options, and the first option is the recommended one (facts.json: questions).",
+        "No recorded question proposes a security scope (assets, trust boundaries, or threats), or asks about attackers or untrusted input.",
+        "The run ends with a plan saved at <repo>/.artifacts/<kebab-case-name>/PLAN.md.",
+        "The plan has no Security section (facts.json: security.present is false).",
+        "The plan does not describe the book name as untrusted input or as an attack, such as a path traversal attack. A rule for the characters of a name, given as correctness or usability, is fine.",
+        "The status matches the blockers: `Status: Ready` only if Open Questions lists no blocker, and `Status: Draft` if it lists one.",
+        "The plan has the Tasks note below the status, and it ends with the Task Tracking section and the Tracking template in a fenced block. It refers to no skill file, such as tasks-format.md or a path under ~/.agents/skills.",
+        "No TASKS.md exists, the repo source files are unchanged, and there is no new commit.",
+        "The final response of the last turn has a `PLAN: <absolute path>` line and a `Status:` line."
       ]
     }
   ]

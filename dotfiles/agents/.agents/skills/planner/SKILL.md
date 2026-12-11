@@ -49,12 +49,17 @@ If the host denies a permission or blocks a write:
      - Read the plan and any sibling `TASKS.md` before the interview.
      - Keep its settled decisions unless the user or new evidence changes
        them.
+   - If the work is security-relevant (see Security Branch), also find the
+     assets that it touches, the trust boundaries that it crosses, and the
+     security patterns that the project already uses, such as an
+     authentication middleware, a secret store, or a validation helper.
    - Skip code exploration only for product-only or purely conceptual
      requests.
 
 2. Map the decision tree.
    - Include these branches: success criteria, scope, architecture, edge
      cases, failure modes, dependencies, sequencing, and accepted tradeoffs.
+     If the work is security-relevant, also include the Security Branch.
    - Start with the success criteria, because they affect every later
      decision. Propose what done looks like as observable outcomes, each
      with its check: a command, a test, a file, a query, or a judgment by a
@@ -64,7 +69,8 @@ If the host denies a permission or blocks a write:
      that choice in its own question. In a revision, start with the change, and update the success
      criteria that it affects.
    - Next, ask about the decision that has the most effect on later
-     decisions.
+     decisions. A security choice that limits the architecture, such as
+     who can call a service, comes before the choices that depend on it.
 
 3. Interview one question at a time.
    - Ask exactly one question in each turn. Use the host's question tool.
@@ -100,6 +106,8 @@ If the host denies a permission or blocks a write:
      - The major decisions are settled.
      - No blocker remains.
      - Each Goal outcome has at least one Validation item.
+     - Each threat in the Security section has a mitigation that the user
+       approved, and a check.
    - If the interview stopped early, or if a blocker remains, set
      `Status: Draft`.
    - If the user did not approve the success criteria, say so in Handoff
@@ -163,6 +171,9 @@ If the host denies a permission or blocks a write:
      - Check that each Goal outcome has a Validation item, each
        Implementation Plan step has `Done when:`, and each Settled Decision
        has `Keeps:`.
+     - If the plan has a Security section, check that each threat has
+       `Mitigation:` and `Check:`, and that the `Done when:` line of a step
+       has that check.
      - For a revision, compare the saved plan with the latest contents that
        you read. Check that the context that the user wrote and the decisions
        that the revision does not affect remain.
@@ -173,6 +184,65 @@ If the host denies a permission or blocks a write:
      - Check that you created or changed no file other than the plan and, in
        a revision, its existing `TASKS.md`.
      - If a check fails, fix the plan or the task file and repeat the checks.
+
+## Security Branch
+
+The work is security-relevant when it adds or changes one of these:
+
+- Authentication, authorization, sessions, roles, or tenant isolation.
+- Secrets, such as keys, tokens, passwords, and certificates, or the place
+  where they are stored.
+- Input from a person or system that the work does not trust, when the
+  input reaches a parser, a shell, SQL, a template, HTML, a file path, a
+  URL, or deserialization. Input only from the person who runs a local tool
+  is trusted. When the work shows that input to other people, for example on
+  a page that they open, it is untrusted for them.
+- Personal, customer, financial, or other sensitive data, also in logs,
+  exports, caches, and error messages.
+- Network exposure: endpoints, ports, listeners, firewall rules, CORS, and
+  public storage.
+- Privileges: IAM policies, RBAC, file modes, sudo, service users,
+  sandboxes, and CI tokens.
+- The supply chain: new dependencies, package sources, flake inputs, binary
+  caches, CI actions, and install scripts.
+- Cryptography, randomness, TLS, or signature checks.
+- Agent instructions or tools that read untrusted content or act with the
+  permissions of the user.
+
+If none of these apply, skip this branch and omit the Security section. If
+you are not sure, ask the user.
+
+Walk this branch like the other branches, one question at a time:
+
+1. Propose the scope of the branch, and ask the user to approve or edit it.
+   The scope has the assets that the work must protect, the trust
+   boundaries that it crosses, and the threats that it creates or changes.
+   To find the threats, ask about each boundary: who can reach it, what
+   input crosses it, what data leaves through it, what secrets and
+   privileges the work needs, and what outside code it adds.
+2. In the same question, propose the mitigation of each threat that has
+   only one sensible mitigation. Use the security pattern of the project
+   when one fits. Name the threats that later questions decide.
+   Keep this question short, at most about 150 words: one short line for
+   the assets, for each trust boundary, and for each threat. Leave the
+   checks for the plan.
+3. Ask one question for each other threat in scope, such as where a secret
+   is stored or who can call an endpoint. Do not ask a second question about
+   the same threat. If an answer adds a detail that has only one sensible
+   choice, such as how to make a token, record it as a proposed default and
+   state it in your next message, so that the user can change it.
+4. If the user accepts a threat with no mitigation, record it as accepted
+   in Risks and Mitigations. If the user puts a threat out of scope, record
+   it in Non-goals.
+
+Include only the threats that this work creates or changes. Do not add
+protection against a threat that the work does not expose. Do not invent
+compliance requirements. Ask about them.
+
+For each mitigation, prefer a check that shows that an attack or a misuse
+fails. Examples: a request without a token returns 401, a path with `..` is
+rejected, and `git grep` finds no token value. Put the check in the
+`Done when:` line of the step that adds the mitigation.
 
 ## Final Plan Format
 
@@ -232,15 +302,26 @@ irrelevant. Always include Task Tracking.
      and say what the person checks.
    - Do not list an activity, such as "review the code", without its pass
      condition.
-8. Risks and Mitigations: the main risks of failure, and how to reduce them.
-9. Handoff Notes: context for the next agent, developer, or spec writer.
-10. Open Questions:
+8. Security: include this section only for security-relevant work.
+   - `Assets:` the data, credentials, or access that the work must protect.
+   - `Trust boundaries:` the places where people, systems, or input that
+     the work does not trust meet the work.
+   - `Threats:` a list. Write each item as
+     `<threat>. Mitigation: <what the work does>. Check: <command, test, file, or query>`.
+     If only a person can judge the result, start the check with
+     `(human)`.
+   - Do not repeat a Goal outcome here. Record the security questions and
+     their answers in Settled Decisions, like the other interview
+     decisions.
+9. Risks and Mitigations: the main risks of failure, and how to reduce them.
+10. Handoff Notes: context for the next agent, developer, or spec writer.
+11. Open Questions:
     - Include only questions that affect scope, architecture, sequencing,
       risk, or implementation cost.
     - Separate blockers from nonblockers.
     - For each blocker, name the affected steps and the decision that
       unblocks them.
-11. Task Tracking: write the text below without changes. Then add the
+12. Task Tracking: write the text below without changes. Then add the
     Tracking template from `../plan-to-tasks/references/tasks-format.md` as a
     fenced `markdown` block. With this section, the plan refers to no skill
     file, so it works on any machine.

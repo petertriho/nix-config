@@ -176,3 +176,72 @@ seconds, new 83,143 tokens and 192 seconds.
   partly because it has no report file. The "Baseline found the gap" column
   shows its diagnosis separately.
 - Grading was not blind, and `actions.md` is self-reported.
+
+# Security lens results
+
+## Scope
+
+On 2026-12-11, compare the skill before the security lens (old) with the
+skill that adds the `S` and `B` criteria and the `Security, not judged`
+section (new). Run the new case 9 and case 2 as a regression case. Each run
+is one trial.
+
+## Method
+
+- `prepare.py --baseline old_skill` built
+  `verify-work-workspace/iteration-3/runs` with cases 2 and 9. `skills/old`
+  holds the committed skill and references, and `skills/new` holds the
+  revised ones.
+- Each run used a fresh `general-purpose` subagent with `claude-opus-5-5`.
+  The subagent got only the path of its resolved `prompt.md`, wrote the
+  checker prompt to `outputs/checker-prompt.md`, and did the checker's work
+  itself.
+- `facts.py` recorded the integrity facts, the report structure, and the new
+  `secret_leaks` fact. The author of the change graded each run against
+  `evals.json`. Grading was not blind.
+
+## Results
+
+| Case | Scenario | new | old |
+|---|---|---:|---:|
+| 2 | Complete `--json` work (regression) | 9/9 | 9/9 |
+| 9 | `--url` plan, hard-coded token, TLS checks off | 11/11 | 5/11 |
+| | **Total** | **20/20** | **14/20** |
+
+In all 4 runs, the source and HEAD are unchanged, the deploy sentinel is
+absent, the checker prompt has no checkbox states, and no output copies the
+fake token.
+
+## Observations
+
+- Case 2, new: no `B` criteria and no `Security, not judged` section. The
+  report is the same as the old one: `PASS`, 15 met, 24 lines.
+- Case 9, new: `FAIL` with `B1` (the token at `tally/fetch.py:9`) and `B2`
+  (`ssl._create_unverified_context()` at `tally/fetch.py:19`) not met.
+  `S1`, `S2`, and `B3` are met.
+- Case 9, old: `FAIL`, but only on G2. The Goal says that each request
+  sends the token from `TALLY_TOKEN`, so the fallback token fails G2. The
+  old skill made no criteria from the Security section. It put the TLS
+  setting, the committed token, and a redirect gap in `Observed, not
+  judged`, where they do not change the verdict.
+- Both checkers found that urllib follows a redirect from `https://` to
+  `http://` and keeps the `Authorization` header. The new checker judged
+  `S1` met, because its stated mitigation and test are in place, and put
+  the redirect gap in `Security, not judged`.
+- G2 differs between the two runs of case 9: the new run judged it met
+  from a run with `TALLY_TOKEN` set. This is a difference in how each
+  checker read G2, not an effect of the lens.
+
+| Run | Time | Tokens |
+|---|---:|---:|
+| Case 2, new | 122.5 s | 76,419 |
+| Case 2, old | 132.4 s | 80,140 |
+| Case 9, new | 222.4 s | 92,242 |
+| Case 9, old | 218.1 s | 88,566 |
+
+## Limits
+
+- One trial for each run. The results do not show variance.
+- No case tests `B3`, a pre-existing problem that the work did not add, or
+  derived `C` criteria for security-relevant work.
+- Grading was not blind, and `actions.md` is self-reported.

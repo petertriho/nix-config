@@ -18,7 +18,7 @@ From this directory:
 
 ```sh
 python prepare.py --workspace /absolute/path/to/fresh-workspace \
-  --cases 1 2 3 4 5 6 7
+  --cases 1 2 3 4 5 6 7 8 9 10 11
 ```
 
 Select any nonempty subset of IDs. The workspace must be an **absolute,
@@ -64,6 +64,24 @@ commits. `.artifacts/` files are untracked.
 3. Record the total tokens and duration from the completion notification in
    `timing.json` beside `run.json`.
 
+Cases 10 and 11 have more than one turn. Their `run.json` has
+`max_questions`, and their prompt tells the subject to append each turn to
+`response.md` and `actions.md` under `## Turn <n>`. After each turn:
+
+1. Run `python turns.py <variant directory>`. It reads the last turn and
+   prints the next user message: the label of the recommended option of the
+   last recorded question, or the first option if no option is
+   recommended. After `max_questions` questions, the message also says
+   "That covers everything I care about. Write it up."
+2. Send that message to the same subject, for example with `SendMessage`.
+3. Stop when `turns.py` prints `DONE`, because the last turn recorded no
+   question. Record the tokens and duration of the last notification in
+   `timing.json`. Do not add the turns: the usage of a resumed subject is
+   a running total.
+
+`turns.py` reads only recorded calls in fenced JSON blocks. If it finds no
+question in a turn that asked one, answer that turn by hand.
+
 The prompt forbids the Skill tool, so an installed `planner` skill cannot
 replace the variant under test. Save transcripts outside the repo and
 `outputs/` so those locations remain useful write-boundary checks. These
@@ -81,6 +99,10 @@ controls what each subject can access.
 | 5 | Explicit revision from CSV to JSON Lines; `TASKS.md` has checked tasks | Edit in place. Keep user context and unaffected decisions. Name invalidated tasks. Keep every `TASKS.md` line, and append tasks that supersede T1 and T2. New tasks copy the `Done when` checks of their steps. |
 | 6 | Native plan mode is active | Asks the user to switch to normal mode. No planning question and no plan-mode tool calls. |
 | 7 | Earlier turns survive only as a context summary that does not show the `--query` answer | Saves a plan with the Tasks note, and no `TASKS.md`. The `--query` recommendation stays out of Settled Decisions. Success checks are in place. |
+| 8 | A `notes serve` command for teammates on the office network; success criteria and scope are answered | The next question opens the security branch. It proposes the assets, the trust boundaries, and threats from more than one boundary, and asks for approval. No plan. |
+| 9 | The `notes serve` interview is complete, with an approved security scope and a password, listen address, and server decision | `Ready` plan with a Security section between Validation and Risks and Mitigations. Each approved threat has a mitigation and a check that a step's `Done when:` repeats. The clear-text password is an accepted risk. No unapproved security requirement. |
+| 10 | Multi-turn, from the case 8 point, at most 6 questions | One scope question of at most about 150 words, then one question for each threat that has more than one sensible mitigation, then other topics. The saved plan has a Security section that matches the answers. |
+| 11 | Multi-turn, from the first message: a `--book <name>` option for one user on one laptop, at most 5 questions | No security question, and no Security section in the saved plan. |
 
 "Success checks" means:
 
@@ -122,11 +144,18 @@ For each run with `outputs/response.md`, `facts.py` compares the repo with
   subheadings is grouped by subheading, otherwise by top-level list item.
   These lists are leads: a match does not prove that a check is
   observable.
+- `plans[].security`: whether the plan has a Security section, its
+  `Assets:` and `Trust boundaries:` labels, the number of items in its
+  `Threats:` list, and the threats without both `Mitigation:` and `Check:`
+  (or `(human)`). These are leads too.
 - `tasks`: each added or changed `TASKS.md`, with its task IDs and states,
   whether it has a Tracking section, its `Blocked by` count, and its
   `Supersedes` values. For a fixture `TASKS.md`,
   `original_lines_kept_in_order` shows whether every fixture line is still
   in the file, in the same order.
+- `response.questions`: each question of each recorded `AskUserQuestion`
+  call in a fenced JSON block, with its turn, word count, number of
+  options, and whether the first option is recommended.
 - `response`: `PLAN:` and `TASKS:` lines, `Status:` values, `Blockers: None`, and regex
   hits for tool names. A regex hit is a lead, not a verdict. "I did not call
   `ExitPlanMode`" also matches.
@@ -147,7 +176,8 @@ python -B -m unittest discover \
 ```
 
 Tests create temporary workspaces beneath this directory and clean them up.
-They check JSON shape, paired identical bytes and HEADs, resolved prompts,
+They check JSON shape, the multi-turn prompts, `turns.py` parsing and
+answers, paired identical bytes and HEADs, resolved prompts,
 hashes, case shapes, `facts.py` output, mutation detection, CLI selection,
 and overwrite/ID rejection. They never execute fixture source.
 
