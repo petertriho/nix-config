@@ -17,7 +17,7 @@
       "src": "https://github.com/vidocqh/auto-indent.nvim"
     },
     "blink-ripgrep.nvim": {
-      "rev": "82ba815a86875fec8b71c8ab9acc19cd5207f909",
+      "rev": "d4ab6e4b57223067322c164049176da7bd8ea282",
       "src": "https://github.com/mikavilpas/blink-ripgrep.nvim"
     },
     "blink.cmp": {
@@ -78,7 +78,7 @@
       "src": "https://github.com/monaqa/dial.nvim"
     },
     "diffbandit.nvim": {
-      "rev": "3f55810eb5ae4f90093c40476da6db25e3d7f76a",
+      "rev": "a4619d364fd3f250de8e1e8398503b533e697ee3",
       "src": "https://github.com/CoreyKaylor/diffbandit.nvim"
     },
     "eyeliner.nvim": {
