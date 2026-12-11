@@ -29,8 +29,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
   src = fetchFromGitHub {
     owner = "qu8n";
     repo = "mddog";
-    rev = "ee04a124cd0403adc4689206fa381d39cd5dad85";
-    hash = "sha256-atEAHY32wK0MRrZL4d0q/hYhfWYGY0uN1CzKWvzeYyQ=";
+    rev = "fe743bf96c226230e64683ff0b8300e14245daa1";
+    hash = "sha256-EkA/TI5dOvmApMQV1bIeKRFalcOGvL6jewcpMYbTIOA=";
   };
 
   cargoHash = "sha256-OPxrzfoc0GCe6+dxsZTt0fFA4DyQcBMG3aFXY7eHwF8=";

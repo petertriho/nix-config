@@ -5,13 +5,13 @@
 }:
 stdenvNoCC.mkDerivation {
   pname = "pi-context-view";
-  version = "0.9.1-unstable-2026-12-06";
+  version = "0.10.0-unstable-2026-12-10";
 
   src = fetchFromGitHub {
     owner = "dimk90";
     repo = "pi-context-view";
-    rev = "0948700f85ff72a76293f964f17e5a4b1dcc19cf";
-    hash = "sha256-JoK8Ew1clt/oUjN/Hid0AlzgtBnYWsKC7XX6tQa6fdo=";
+    rev = "97b3178e5eac8fcbde5b6b4c5c12554f16155fdb";
+    hash = "sha256-ZpEzUC0RRSphPwKlZUalJyB3/VvPW3aiHXjuJNQI0CI=";
   };
 
   dontBuild = true;
