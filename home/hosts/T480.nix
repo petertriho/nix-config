@@ -7,7 +7,9 @@
   home.packages = with pkgs; [
     cura-appimage
   ];
-  # programs.niri.settings.outputs."eDP-1".scale = 1;
+  # wayland.windowManager.niri.settings._children = [
+  #   { output = { _args = [ "eDP-1" ]; scale = 1; }; }
+  # ];
   programs.claude-code = {
     enable = true;
   };

@@ -7,14 +7,12 @@
       "flakes"
     ];
     extra-substituters = [
-      "https://niri.cachix.org"
       "https://nix-community.cachix.org"
       "https://vicinae.cachix.org"
       "https://cache.numtide.com"
       "https://nixpkgs-python.cachix.org"
     ];
     extra-trusted-public-keys = [
-      "niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
@@ -54,14 +52,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
+    # Source only. systems/nixos/modules/desktop-environment/niri.nix builds it.
     niri = {
-      url = "github:sodiboo/niri-flake";
-      # niri-flake's lock bot has failed since 2026-08, so its pinned niri no longer
-      # moves. Track upstream niri directly.
-      inputs.niri-unstable = {
-        url = "github:niri-wm/niri";
-        flake = false;
-      };
+      url = "github:niri-wm/niri";
+      flake = false;
     };
     vicinae.url = "github:vicinaehq/vicinae";
     mcp-servers-nix.url = "github:natsukium/mcp-servers-nix";

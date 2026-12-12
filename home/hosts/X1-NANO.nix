@@ -13,8 +13,15 @@
       enable = true;
       # cliProxyApi.enable = true;
     };
-    niri.settings.outputs."eDP-1".scale = 1.25;
   };
+  wayland.windowManager.niri.settings._children = [
+    {
+      output = {
+        _args = [ "eDP-1" ];
+        scale = 1.25;
+      };
+    }
+  ];
 
   # Shared hypridle lives in home/programs/wayland-common.nix. Repeat its
   # listeners here and add dim. No effect while active.

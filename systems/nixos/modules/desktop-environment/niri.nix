@@ -5,20 +5,14 @@
   ...
 }:
 let
-  # niri-flake's internal `make-niri` (both the pinned rev and current main)
-  # still asserts `libdisplay-info_0_2.version == "0.2.0"` and links the now-removed
-  # `libdisplay-info_0_2`. But upstream niri itself requires libdisplay-info 0.3
-  # (its Cargo.lock pins the `libdisplay-info` 0.3.0 Rust crate; see niri-wm/niri#4366).
-  # The stale assert lives inside the flake's internal make-niri, which isn't
-  # exposed, so it can't be dropped via an overlay. Rebuild `niri-unstable` ourselves
-  # against `libdisplay-info_0_3` (exact 0.3.0 match in current nixpkgs) without the
-  # assert. Drop this override once niri-flake ships the fix (unmerged PR
-  # sodiboo/niri-flake#1850).
-  niri-src = inputs.niri.inputs.niri-unstable;
+  # nixpkgs ships only niri releases, so build niri main from the `niri` input as
+  # `niri-unstable`. niri requires libdisplay-info 0.3 (its Cargo.lock pins the
+  # `libdisplay-info` 0.3.0 Rust crate; see niri-wm/niri#4366). No binary cache
+  # has this build, so niri compiles locally after each input update.
+  niri-src = inputs.niri;
 
   fmt-date =
-    raw:
-    "${builtins.substring 0 4 raw}-${builtins.substring 4 2 raw}-${builtins.substring 6 2 raw}";
+    raw: "${builtins.substring 0 4 raw}-${builtins.substring 4 2 raw}-${builtins.substring 6 2 raw}";
   niri-version = "unstable-${fmt-date niri-src.lastModifiedDate}-${niri-src.shortRev}";
   niri-version-string = "unstable ${fmt-date niri-src.lastModifiedDate} (commit ${niri-src.rev})";
 
@@ -119,7 +113,6 @@ let
 in
 {
   nixpkgs.overlays = [
-    inputs.niri.overlays.niri
     (final: _prev: {
       niri-unstable = makeNiriUnstable final;
     })

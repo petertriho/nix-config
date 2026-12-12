@@ -41,39 +41,39 @@ in
       # cliProxyApi.enable = true;
     };
     rea.enable = true;
-    niri.settings = {
-      input.trackball = {
-        accel-profile = "adaptive";
-        scroll-method = "on-button-down";
-        scroll-button = 274;
-      };
-      spawn-at-startup = [
-        { command = [ "${inputRemapperAutoload}" ]; }
-      ];
-      outputs = {
-        "HDMI-A-1" = {
-          focus-at-startup = true;
-          position = {
+  };
+  wayland.windowManager.niri.settings = {
+    input.trackball = {
+      accel-profile = "adaptive";
+      scroll-method = "on-button-down";
+      scroll-button = 274;
+    };
+    _children = [
+      { spawn-at-startup = "${inputRemapperAutoload}"; }
+      {
+        output = {
+          _args = [ "HDMI-A-1" ];
+          focus-at-startup = { };
+          position._props = {
             x = 0;
             y = 0;
           };
           scale = 1.25;
-          mode = {
-            width = 3840;
-            height = 2160;
-            refresh = 120.000;
-          };
-          variable-refresh-rate = false;
+          mode = "3840x2160@120.000";
+          # Variable refresh rate stays off. To turn it on, add `variable-refresh-rate = { };`.
         };
-        "DP-2" = {
-          position = {
+      }
+      {
+        output = {
+          _args = [ "DP-2" ];
+          position._props = {
             x = 3072;
             y = 0;
           };
           scale = 2;
-          transform.rotation = 90;
+          transform = "90";
         };
-      };
-    };
+      }
+    ];
   };
 }
