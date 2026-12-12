@@ -54,7 +54,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
-    niri.url = "github:sodiboo/niri-flake";
+    niri = {
+      url = "github:sodiboo/niri-flake";
+      # niri-flake's lock bot has failed since 2026-08, so its pinned niri no longer
+      # moves. Track upstream niri directly.
+      inputs.niri-unstable = {
+        url = "github:niri-wm/niri";
+        flake = false;
+      };
+    };
     vicinae.url = "github:vicinaehq/vicinae";
     mcp-servers-nix.url = "github:natsukium/mcp-servers-nix";
     llm-agents.url = "github:numtide/llm-agents.nix";
