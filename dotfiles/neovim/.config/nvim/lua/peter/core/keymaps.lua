@@ -332,6 +332,33 @@ end, { desc = "Diagnostics Loclist" })
 keymap("", "<leader>ic", ":!<Up><CR>", { desc = "Last Command" })
 keymap("", "<leader>ie", ":!chmod +x %<CR>", { desc = "Executable" })
 
+-- Indentation: `-indentonly` leaves whitespace after the indent unchanged.
+keymap("n", "<leader>us", "<CMD>retab! -indentonly<CR>", { desc = "Standardize Tabs" })
+keymap("n", "<leader>uS", "<CMD>setlocal et | retab -indentonly<CR>", { desc = "Tabs 󰜴 Spaces" })
+keymap("n", "<leader>uT", "<CMD>setlocal noet | retab! -indentonly<CR>", { desc = "Spaces 󰜴 Tabs" })
+
+-- Underline the indent from its first tab ('expandtab') or first space ('noexpandtab').
+local function indent_hl()
+    if vim.w.indent_hl then
+        -- The match is already gone if a plugin called clearmatches().
+        pcall(vim.fn.matchdelete, vim.w.indent_hl)
+        vim.w.indent_hl = nil
+    end
+    if vim.g.indent_hl and vim.bo.buftype == "" then
+        local pattern = vim.bo.expandtab and [[^ *\zs\t\s*]] or [[^\t*\zs \s*]]
+        vim.w.indent_hl = vim.fn.matchadd("DiagnosticUnderlineHint", pattern)
+    end
+end
+local indent_hl_group = vim.api.nvim_create_augroup("_indent_hl", { clear = true })
+vim.api.nvim_create_autocmd({ "BufWinEnter", "WinEnter" }, { group = indent_hl_group, callback = indent_hl })
+vim.api.nvim_create_autocmd("OptionSet", { group = indent_hl_group, pattern = "expandtab", callback = indent_hl })
+keymap("n", "<leader>ut", function()
+    vim.g.indent_hl = not vim.g.indent_hl
+    for _, win in ipairs(vim.api.nvim_list_wins()) do
+        vim.api.nvim_win_call(win, indent_hl)
+    end
+end, { desc = "Highlight Mixed Indent" })
+
 -- Tools
 keymap("n", "<leader>tu", function()
     if not vim.g.loaded_undotree_plugin then

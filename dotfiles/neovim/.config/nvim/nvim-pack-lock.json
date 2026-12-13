@@ -275,10 +275,6 @@
       "rev": "0d2077398552f069abccbd964a26dd7cd26882cd",
       "src": "https://github.com/gbprod/substitute.nvim"
     },
-    "tabs-vs-spaces.nvim": {
-      "rev": "4fbc894fa11b282a0dd5d5a670922abd185ae527",
-      "src": "https://github.com/tenxsoydev/tabs-vs-spaces.nvim"
-    },
     "tmux-oil.nvim": {
       "rev": "038d92701c5325cab17b985058559d0f1071d535",
       "src": "https://github.com/minhyeoky/tmux-oil.nvim"
