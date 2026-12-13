@@ -8,10 +8,6 @@
       "rev": "f95674d9a4251ac02f452d5f1861e4422f4652c7",
       "src": "https://github.com/pechorin/any-jump.vim"
     },
-    "auto-indent.nvim": {
-      "rev": "46801cf8857d42a20a73c40b0a5d3dfe8b2b6192",
-      "src": "https://github.com/vidocqh/auto-indent.nvim"
-    },
     "blink-ripgrep.nvim": {
       "rev": "133c164e2da96e7a777af1e79dd6cedc48f2c6a9",
       "src": "https://github.com/mikavilpas/blink-ripgrep.nvim"

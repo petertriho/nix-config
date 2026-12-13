@@ -423,6 +423,38 @@ keymap("n", "<leader>us", "<CMD>retab! -indentonly<CR>", { desc = "Standardize T
 keymap("n", "<leader>uS", "<CMD>setlocal et | retab -indentonly<CR>", { desc = "Tabs 󰜴 Spaces" })
 keymap("n", "<leader>uT", "<CMD>setlocal noet | retab! -indentonly<CR>", { desc = "Spaces 󰜴 Tabs" })
 
+-- The indent that 'indentexpr' or 'cindent' gives the cursor line, or -1 if neither is set.
+local function expected_indent()
+    if vim.bo.indentexpr == "" then
+        return vim.bo.cindent and vim.fn.cindent(".") or -1
+    end
+    -- An 'indentexpr' can move the cursor. Outside an expr mapping, such as
+    -- in a blink.cmp fallback, Neovim does not restore it.
+    local view = vim.fn.winsaveview()
+    vim.v.lnum = vim.fn.line(".")
+    local ok, indent = pcall(vim.api.nvim_eval, vim.bo.indentexpr)
+    vim.fn.winrestview(view)
+    return ok and tonumber(indent) or -1
+end
+
+-- On a blank line below the expected indent, <Tab> re-indents the line. Otherwise it does
+-- what the default <Tab> does: it jumps in an active snippet, or it inserts a tab.
+keymap("i", "<Tab>", function()
+    if vim.snippet.active({ direction = 1 }) then
+        return "<Cmd>lua vim.snippet.jump(1)<CR>"
+    end
+    -- <C-f> re-indents only when 'indentkeys' (or 'cinkeys' for 'cindent') contains "!^F".
+    local keys = vim.bo.indentexpr ~= "" and vim.bo.indentkeys or vim.bo.cinkeys
+    if
+        vim.api.nvim_get_current_line():find("^%s*$")
+        and keys:find("!^F", 1, true)
+        and vim.fn.indent(".") < expected_indent()
+    then
+        return "<C-f>"
+    end
+    return "<Tab>"
+end, { expr = true, desc = "Indent Blank Line" })
+
 -- Underline the indent from its first tab ('expandtab') or first space ('noexpandtab').
 local function indent_hl()
     if vim.w.indent_hl then
