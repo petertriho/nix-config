@@ -83,7 +83,7 @@ in
       "reminders-menubar"
       "stablyai/orca/orca"
       "steipete/tap/codexbar"
-      "thaw@beta"
+      "thaw"
       # "TabularisDB/tabularis/tabularis"
       # "aionui"
       # "airbuddy"
