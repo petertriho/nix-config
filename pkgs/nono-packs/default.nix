@@ -28,13 +28,13 @@ let
   src = fetchFromGitHub {
     owner = "nolabs-ai";
     repo = "nono-packs";
-    rev = "a5a61c715a4d4f59062432f181de68a734141721";
-    hash = "sha256-skc48Y6jDMKiIUofRqrw/NFHl+RepGhdH6/x2xMWH6Y=";
+    rev = "4061627bd17542fd19a066a7bb7ee5ae8e72fe2c";
+    hash = "sha256-I+NhggDjnTimM1kak2gGCZ2NG60JFLcWM42OkZTtfLs=";
   };
 in
 stdenvNoCC.mkDerivation {
   pname = "nono-packs";
-  version = "opencode-v1-v0.1.1-unstable-2026-11-16";
+  version = "opencode-v1-v0.1.1-unstable-2026-12-11";
 
   inherit src;
 

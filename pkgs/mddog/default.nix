@@ -24,13 +24,13 @@ let
 in
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "mddog";
-  version = "1.15.0-unstable-2026-12-10";
+  version = "1.15.0-unstable-2026-12-13";
 
   src = fetchFromGitHub {
     owner = "qu8n";
     repo = "mddog";
-    rev = "fe743bf96c226230e64683ff0b8300e14245daa1";
-    hash = "sha256-EkA/TI5dOvmApMQV1bIeKRFalcOGvL6jewcpMYbTIOA=";
+    rev = "20dc45de81343633d5da1fb79f6a561bb93819cb";
+    hash = "sha256-O141Odkr6tKwzmUGkeBaV+FI8XyJyUA4dsJpujXeF4o=";
   };
 
   cargoHash = "sha256-OPxrzfoc0GCe6+dxsZTt0fFA4DyQcBMG3aFXY7eHwF8=";

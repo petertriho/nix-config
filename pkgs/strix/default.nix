@@ -13,22 +13,22 @@ let
   assets = {
     x86_64-linux = {
       url = "https://github.com/usestrix/strix/releases/download/v${version}/strix-${version}-linux-x86_64.tar.gz";
-      hash = "sha256-kxLNF5LaK7iX8kDfXmxKuI68Hn5jESlQ4iNvVvDNbng=";
+      hash = "sha256-IrooHAjtEhkVVYlv2qg0d7ZTBiMDmzy7yPjpVLfGsrw=";
     };
     aarch64-linux = {
       url = "https://github.com/usestrix/strix/releases/download/v${version}/strix-${version}-linux-arm64.tar.gz";
-      hash = "sha256-OoJY58AqwLM2bsl8dFkeE70x1iWSP2BMFQofJ8rWvtA=";
+      hash = "sha256-xVgQ37E33xTEXlqefwa+W3EumC2+yDDo4Yedksg2ZbY=";
     };
     x86_64-darwin = {
       url = "https://github.com/usestrix/strix/releases/download/v${version}/strix-${version}-macos-x86_64.tar.gz";
-      hash = "sha256-SiKbdeDL5r4NRA14b3YbqVfg41nQ41AgJYD+H3m5VMQ=";
+      hash = "sha256-pOB0ayF/MPeD8mwXzUPrrZrQW2a6nJDZOXdkQwHKDDY=";
     };
     aarch64-darwin = {
       url = "https://github.com/usestrix/strix/releases/download/v${version}/strix-${version}-macos-arm64.tar.gz";
-      hash = "sha256-UmGvQurV+rqCaSd/pC2/1l/8lYNt/Pm16c5h27LWtQ0=";
+      hash = "sha256-+IYo/ZstjofR/JAnm/gmDE13W5SjCXYMloNNRfHcKj0=";
     };
   };
-  version = "1.8.0";
+  version = "1.8.1";
 
   # Name of the bare executable inside the unpacked tarball (= URL basename).
   extractedBinary = lib.removeSuffix ".tar.gz" (lib.baseNameOf assets.${stdenv.hostPlatform.system}.url);

@@ -36,17 +36,17 @@ let
 in
 buildNpmPackage (finalAttrs: {
   pname = "pi-lens";
-  version = "4.6.0-unstable-2026-12-11";
+  version = "4.6.1-unstable-2026-12-13";
 
   src = fetchFromGitHub {
     owner = "apmantza";
     repo = "pi-lens";
-    rev = "e880e0717606768bb03526b38a9724dd3e43163b";
-    hash = "sha256-U7ZqQ5GujDxd1fFdPn2naplIXDLnbTyXQizd2uH9Jz0=";
+    rev = "828f466e6733290c93e968b25ba43238b918ae55";
+    hash = "sha256-YzBUa6cs1sZVow+DwUok3Q/B99zL4Djm9tHquTfrL3Y=";
   };
 
   nodejs = nodejs_24;
-  npmDepsHash = "sha256-o+ooMJmkrs4XtA6+yDg6knrMt5p3phGG+nvL89qDsYg=";
+  npmDepsHash = "sha256-jUMzx4/6flXsu1TeC20wFbh6Ibge7DdKEArAdFMwdUQ=";
   npmDepsFetcherVersion = 2;
   npmPackFlags = [ "--ignore-scripts" ];
 

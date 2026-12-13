@@ -76,6 +76,16 @@ def shipped_agents(root):
     return names
 
 
+def host_skills(source):
+    """Return the skills that upstream ships only for another host.
+
+    The Claude archive leaves out skills such as openai/skills/egm-in-chat,
+    but the shared skills can still name them, for example to offer one
+    "when installed". Those names are skills, not missing agents.
+    """
+    return {p.parent.name for p in source.glob("*/skills/*/SKILL.md")}
+
+
 def check_named_agents(root, skills, shipped):
     """Fail when the docs name an `egm-*` agent that has no Claude adapter."""
     paths = [
@@ -166,13 +176,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plugin_root", type=pathlib.Path)
     parser.add_argument("out_dir", type=pathlib.Path)
+    parser.add_argument(
+        "--source",
+        type=pathlib.Path,
+        required=True,
+        help="upstream source tree, for the skills of other hosts",
+    )
     parser.add_argument("expected", nargs="*", help="claudeRuntimeAgents from Nix")
     args = parser.parse_args()
     root = args.plugin_root
 
     skills = {p.parent.name for p in (root / "skills").glob("*/SKILL.md")}
     shipped = shipped_agents(root)
-    check_named_agents(root, skills, shipped)
+    check_named_agents(root, skills | host_skills(args.source), shipped)
 
     found = {}
     for skill_file in sorted((root / "skills").glob("*/SKILL.md")):

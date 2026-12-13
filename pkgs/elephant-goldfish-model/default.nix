@@ -17,8 +17,8 @@ stdenvNoCC.mkDerivation {
   src = fetchFromGitHub {
     owner = "google";
     repo = "elephant-goldfish-model";
-    rev = "239a763c596f45c9365de702320c29ddf9ab71fd";
-    hash = "sha256-E93k1dMONUNQCtvlBYIB0Z7MDWZcPvtHgzIfzGcfCmg=";
+    rev = "0ea9ff6db731676878ede3385cf99a2e4fdf0c16";
+    hash = "sha256-3cQwlu/AnQfGb6SqIFZ8oieAQ21p0crHDcHnw8E7i30=";
   };
 
   nativeBuildInputs = [ python3 ];
@@ -42,7 +42,8 @@ stdenvNoCC.mkDerivation {
     install -d $out/share
     cp -r "$TMPDIR/egm-runtime/egm-claude" $out/share/elephant-goldfish-model
     python3 ${./claude-agents.py} $out/share/elephant-goldfish-model \
-      $out/share/claude-agents ${lib.escapeShellArgs claudeRuntimeAgents}
+      $out/share/claude-agents --source "$src" \
+      ${lib.escapeShellArgs claudeRuntimeAgents}
 
     runHook postInstall
   '';
