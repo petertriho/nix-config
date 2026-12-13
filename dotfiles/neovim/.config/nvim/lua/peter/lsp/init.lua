@@ -626,6 +626,58 @@ M.setup = function()
             once = true,
         })
     end
+
+    -- Stop the language servers 5 minutes after Neovim loses focus. Start them again 5 seconds
+    -- after Neovim gets focus back, so that a short focus change does not restart them.
+    local idle_timer = assert(vim.uv.new_timer())
+    local suspended = {} ---@type string[]
+    local idle_group = vim.api.nvim_create_augroup("_lsp_idle", { clear = true })
+
+    vim.api.nvim_create_autocmd("FocusLost", {
+        group = idle_group,
+        callback = function()
+            if #suspended > 0 then
+                -- Cancel a pending restart.
+                idle_timer:stop()
+                return
+            end
+            idle_timer:start(
+                5 * 60 * 1000,
+                0,
+                vim.schedule_wrap(function()
+                    for _, client in ipairs(vim.lsp.get_clients()) do
+                        if vim.lsp.is_enabled(client.name) and not vim.list_contains(suspended, client.name) then
+                            table.insert(suspended, client.name)
+                        end
+                    end
+                    vim.lsp.enable(suspended, false)
+                end)
+            )
+        end,
+        desc = "Stop language servers when idle",
+    })
+
+    vim.api.nvim_create_autocmd("FocusGained", {
+        group = idle_group,
+        callback = function()
+            if #suspended == 0 then
+                -- Cancel a pending stop.
+                idle_timer:stop()
+                return
+            end
+            idle_timer:start(
+                5 * 1000,
+                0,
+                vim.schedule_wrap(function()
+                    for _, name in ipairs(suspended) do
+                        enable_server(name)
+                    end
+                    suspended = {}
+                end)
+            )
+        end,
+        desc = "Restart language servers that idle stopped",
+    })
 end
 
 return M

@@ -127,8 +127,8 @@ end
 --
 -- A spec in another plugin's `dependencies` is a stub. The dedicated spec file
 -- is authoritative, so a full spec wins over a stub, in either order. For
--- example, on-idle depends on nvim-lspconfig, and that stub must not hide the
--- `event` and `config` of the real nvim-lspconfig spec. Like lazy.nvim's spec
+-- example, mini.files depends on mini.icons, and that stub must not hide the
+-- `event` and `opts` of the real mini.icons spec. Like lazy.nvim's spec
 -- merge, the stub adds its dependencies and fills the fields that the full
 -- spec does not set.
 local function register_spec(spec, is_dependency)
