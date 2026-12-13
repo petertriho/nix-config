@@ -29,10 +29,6 @@
       "rev": "ef8fc29c8afa0fc1d0eb611a1a76fd87f0951f6e",
       "src": "https://github.com/saghen/blink.pairs"
     },
-    "bufjump.nvim": {
-      "rev": "ae2728a77defbd27e9e5ef64c854fb0813ffba01",
-      "src": "https://github.com/kwkarlwang/bufjump.nvim"
-    },
     "celeste_comment.nvim": {
       "rev": "216c4b465473604d7cb656613e085580137d4923",
       "src": "https://github.com/celeste3z/celeste_comment.nvim"

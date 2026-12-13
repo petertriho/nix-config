@@ -9,6 +9,33 @@ keymap("n", "<S-l>", "<CMD>bnext<CR>", { desc = "Next Buffer" })
 keymap("n", "<S-h>", "<CMD>bprev<CR>", { desc = "Previous Buffer" })
 keymap("n", "<S-m>", "<C-^>", { desc = "Alternate Buffer" })
 
+-- Buffers: go to the nearest jumplist entry in another buffer, then to the last cursor position there.
+local function jump_buffer(direction)
+    local jumps, index = unpack(vim.fn.getjumplist())
+    local current = vim.api.nvim_get_current_buf()
+    local from = index + 1
+    local to = from + direction
+    while jumps[to] and (jumps[to].bufnr == current or not vim.api.nvim_buf_is_valid(jumps[to].bufnr)) do
+        to = to + direction
+    end
+    if not jumps[to] then
+        return
+    end
+    -- Go forward to the last entry of the run in that buffer, so that the
+    -- jumplist position matches a backward jump to the same buffer.
+    while direction > 0 and jumps[to + 1] and jumps[to + 1].bufnr == jumps[to].bufnr do
+        to = to + 1
+    end
+    vim.cmd("normal! " .. math.abs(to - from) .. vim.keycode(direction > 0 and "<C-i>" or "<C-o>"))
+    vim.cmd([[normal! g`"zz]])
+end
+keymap("n", "<C-M-o>", function()
+    jump_buffer(-1)
+end, { desc = "Previous Buffer in Jumplist" })
+keymap("n", "<C-M-i>", function()
+    jump_buffer(1)
+end, { desc = "Next Buffer in Jumplist" })
+
 -- Windows: Navigation
 keymap("n", "<C-j>", "<C-w>j", {})
 keymap("n", "<C-k>", "<C-w>k", {})
