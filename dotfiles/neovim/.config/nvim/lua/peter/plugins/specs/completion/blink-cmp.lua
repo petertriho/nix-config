@@ -41,6 +41,7 @@ local default_sources = {
     "lsp",
     "path",
     "snippets",
+    "custom_snippets",
     "buffer",
     "ripgrep",
 }
@@ -88,6 +89,14 @@ return {
     event = { "CmdlineEnter", "InsertEnter" },
     keys = {
         { "<leader>uc", "<CMD>ToggleBlinkCmp<CR>", desc = "Completion Toggle" },
+        {
+            "<leader>ix",
+            function()
+                require("peter.plugins.snippets").cut_selection()
+            end,
+            mode = "x",
+            desc = "Snippet",
+        },
     },
     dependencies = {
         "saghen/blink.lib",
@@ -105,6 +114,7 @@ return {
             opt = {},
         },
         "mikavilpas/blink-ripgrep.nvim",
+        "rafamadriz/friendly-snippets",
         -- "fang2hou/blink-copilot",
         "petertriho/cmp-git",
     },
@@ -218,7 +228,7 @@ return {
             },
         },
         snippets = {
-            preset = "luasnip",
+            preset = "default",
         },
         sources = {
             default = default_sources,
@@ -268,6 +278,18 @@ return {
                 lsp = {
                     async = true,
                     score_offset = 50,
+                },
+                snippets = {
+                    opts = {
+                        -- friendly-snippets already maps gitcommit snippets to NeogitCommitMessage.
+                        extended_filetypes = {
+                            markdown = { "gitcommit" },
+                        },
+                    },
+                },
+                custom_snippets = {
+                    name = "Snippets",
+                    module = "peter.plugins.snippets",
                 },
                 path_at = {
                     module = "blink.cmp.sources.path",

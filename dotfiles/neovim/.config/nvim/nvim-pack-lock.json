@@ -1,9 +1,5 @@
 {
   "plugins": {
-    "LuaSnip": {
-      "rev": "8f449f085441b134cc7c14f7b4cb55b881f6871a",
-      "src": "https://github.com/L3MON4D3/LuaSnip"
-    },
     "actions-preview.nvim": {
       "rev": "0ac9c2aa3cfc8c885321c0862b50b6b1c3392405",
       "src": "https://github.com/aznhe21/actions-preview.nvim"
