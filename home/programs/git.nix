@@ -4,6 +4,19 @@
   pkgs,
   ...
 }:
+let
+  # `git show` indents the commit message by 4 columns, so 72-column lines do
+  # not fit a narrow fzf preview. Strip the indent from the message lines
+  # between the header and the diff.
+  forgitShowPager = pkgs.writeShellScript "forgit-show-pager" ''
+    awk '
+      !body && !length { body = 1; print; next }
+      body == 1 && sub(/^    /, "") { print; next }
+      body == 1 { body = 2 }
+      { print }
+    ' | delta ''${FZF_PREVIEW_COLUMNS:+--width "$FZF_PREVIEW_COLUMNS"}
+  '';
+in
 {
   home = {
     packages = with pkgs; [
@@ -35,7 +48,10 @@
     # Remove delta_side_by_side function when fixed
     # https://github.com/dandavison/delta/issues/359
     # https://github.com/wfxr/forgit/issues/121
-    sessionVariables.FORGIT_PAGER = "delta --width \\$\{FZF_PREVIEW_COLUMNS:-$COLUMNS}";
+    sessionVariables = {
+      FORGIT_PAGER = "delta --width \\$\{FZF_PREVIEW_COLUMNS:-$COLUMNS}";
+      FORGIT_SHOW_PAGER = "${forgitShowPager}";
+    };
   };
 
   programs.gitui.enable = true;
