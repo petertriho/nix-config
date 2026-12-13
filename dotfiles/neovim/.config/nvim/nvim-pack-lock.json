@@ -308,10 +308,6 @@
       "rev": "65846025c15494983dafe5e3b46c8f88ab2e9635",
       "src": "https://github.com/tpope/vim-repeat"
     },
-    "vim-rsi": {
-      "rev": "45540637ead22f011e8215f1c90142e49d946a54",
-      "src": "https://github.com/tpope/vim-rsi"
-    },
     "vim-rzip": {
       "rev": "f65400fed27b27c7cff7ef8d428c4e5ff749bf28",
       "src": "https://github.com/lbrayner/vim-rzip"

@@ -78,6 +78,65 @@ end, {
 -- Terminal
 keymap("t", "<C-q>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
 
+-- Readline keys in Insert and Command-line mode. At the end of the line, <C-d>, <C-e> and <C-f>
+-- keep their Vim meaning, and <C-x><C-a> gives the Vim meaning of <C-a>.
+local function at_line_end()
+    return vim.fn.col(".") > #vim.api.nvim_get_current_line()
+end
+local function at_cmdline_end()
+    return vim.fn.getcmdpos() > #vim.fn.getcmdline()
+end
+keymap("i", "<C-a>", "<C-o>^", { desc = "Go to First Non-Blank" })
+keymap("c", "<C-a>", "<Home>", { desc = "Go to Line Start" })
+keymap("i", "<C-x><C-a>", "<C-a>", { desc = "Insert Last Inserted Text" })
+keymap("c", "<C-x><C-a>", "<C-a>", { desc = "Insert All Matches" })
+keymap("i", "<C-b>", function()
+    return vim.api.nvim_get_current_line():find("^%s*$") and at_line_end() and "0<C-d><Esc>kJA" or "<Left>"
+end, { expr = true, desc = "Move Left, or Join Blank Line to Line Above" })
+keymap("c", "<C-b>", "<Left>", { desc = "Move Left" })
+keymap("i", "<C-d>", function()
+    return at_line_end() and "<C-d>" or "<Del>"
+end, { expr = true, desc = "Delete Char, or Dedent at Line End" })
+keymap("c", "<C-d>", function()
+    return at_cmdline_end() and "<C-d>" or "<Del>"
+end, { expr = true, desc = "Delete Char, or List Matches at Line End" })
+keymap("i", "<C-e>", function()
+    return (at_line_end() or vim.fn.pumvisible() == 1) and "<C-e>" or "<End>"
+end, { expr = true, desc = "Go to Line End, Close Menu, or Insert Char Below at Line End" })
+keymap("i", "<C-f>", function()
+    return at_line_end() and "<C-f>" or "<Right>"
+end, { expr = true, desc = "Move Right, or Re-indent at Line End" })
+keymap("c", "<C-f>", function()
+    return at_cmdline_end() and vim.o.cedit or "<Right>"
+end, { expr = true, desc = "Move Right, or Open Command-line Window at Line End" })
+keymap("c", "<C-t>", function()
+    if vim.fn.getcmdtype():find("[/?]") then
+        return "<C-t>"
+    end
+    local line, pos, move = vim.fn.getcmdline(), vim.fn.getcmdpos(), ""
+    -- <BS> on an empty command line leaves Command-line mode.
+    if vim.fn.strchars(line) < 2 then
+        return ""
+    end
+    if pos > #line then
+        move, pos = "<Left>", pos - 1
+    elseif pos <= 1 then
+        move, pos = "<Right>", pos + 1
+    end
+    -- Delete the character before the cursor, and insert it again after the next character.
+    return vim.keycode(move .. "<BS><Right>") .. vim.fn.matchstr(line:sub(1, pos - 1), ".$")
+end, { expr = true, replace_keycodes = false, desc = "Swap Chars, or Previous Match in Search" })
+keymap("c", "<C-u>", function()
+    local pos = vim.fn.getcmdpos()
+    if pos > 1 then
+        vim.fn.setreg("-", vim.fn.getcmdline():sub(1, pos - 1))
+    end
+    return "<C-u>"
+end, { expr = true, desc = 'Delete to Line Start into "- Register' })
+keymap("c", "<C-y>", function()
+    return vim.fn.pumvisible() == 1 and "<C-y>" or "<C-r>-"
+end, { expr = true, desc = 'Put "- Register, or Accept Menu Item' })
+
 -- Incremental Selection
 vim.keymap.set("x", "<CR>", function()
     if vim.treesitter.get_parser(nil, nil, { error = false }) then
