@@ -8,13 +8,13 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "pi-vimify";
-  version = "pi-vimify-v0.8.1-unstable-2026-12-12";
+  version = "pi-vimify-v0.9.0-unstable-2026-12-13";
 
   src = fetchFromGitHub {
     owner = "Bekaboo";
     repo = "pi-vimify";
-    rev = "4e86b1416f193f8a4f3ffea7c949b999813eb2bd";
-    hash = "sha256-lr0Qm+ma6MYSi4e0QufI9dwZ5xbZeVMPoorkqg9UV9Q=";
+    rev = "9a28ddabd79f219b685781dfbc72c76911d4d47d";
+    hash = "sha256-tgjgsliUk4KoIw0KPz7rUMoXsRs7ZVxK1ZcELT6ZV/Y=";
   };
 
   # Pi loads the upstream TypeScript directly (pi.extensions =
@@ -39,7 +39,7 @@ buildNpmPackage (finalAttrs: {
   };
 
   nodejs = nodejs_24;
-  npmDepsHash = "sha256-fZ6fsY9RLbBxUhBOERXgR/ynzSMHTI6gETnfF3Sec+g=";
+  npmDepsHash = "sha256-tv8k3z9zaIgrHxqSyJb29mYzIxIDmZ27P9ZzbgSEuRg=";
   npmDepsFetcherVersion = 2;
   npmFlags = [ "--ignore-scripts" ];
 

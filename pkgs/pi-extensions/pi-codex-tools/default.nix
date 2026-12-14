@@ -10,13 +10,13 @@ let
   src = fetchFromGitHub {
     owner = "jvm";
     repo = "pi-mono";
-    rev = "4f1e48f40172fea5ca4eaf346789da673e2f967d";
-    hash = "sha256-822BnIu989FtVANqkcZFX2dLwjk0XXZoQOxytZIInOI=";
+    rev = "f1087d2595a5b9cf224421191289134e83561f9f";
+    hash = "sha256-3ZtCVFlrjC1dS40yqSsERPT/WjOqq828pxz9IXrAk4o=";
   };
 in
 buildNpmPackage (finalAttrs: {
   pname = "pi-codex-tools";
-  version = "pi-skillful@0.5.4-unstable-2026-12-12";
+  version = "pi-web-kit@0.6.1-unstable-2026-12-14";
   inherit src;
 
   sourceRoot = "${src.name}/packages/pi-codex-tools";
@@ -32,7 +32,7 @@ buildNpmPackage (finalAttrs: {
   };
 
   nodejs = nodejs_24;
-  npmDepsHash = "sha256-oH1Bs4m6GDTaAdbG1GDi6kl1T3XATYwzG14DUsYirLA=";
+  npmDepsHash = "sha256-dTSXM+vRwKimAGT/e0Bms2ceVFXVOKa6qubak6rG3mg=";
   npmDepsFetcherVersion = 2;
 
   # Ignore lifecycle scripts so npm never attempts a native build. Disable npm
