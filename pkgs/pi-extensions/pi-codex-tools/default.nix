@@ -10,8 +10,8 @@ let
   src = fetchFromGitHub {
     owner = "jvm";
     repo = "pi-mono";
-    rev = "f1087d2595a5b9cf224421191289134e83561f9f";
-    hash = "sha256-3ZtCVFlrjC1dS40yqSsERPT/WjOqq828pxz9IXrAk4o=";
+    rev = "10c1501955a4b49208c41b7b5e739000da346a63";
+    hash = "sha256-ICsCg8rfyH4unI/9xY52kMlAAJoiC69Az+8dR/8mQxE=";
   };
 in
 buildNpmPackage (finalAttrs: {
