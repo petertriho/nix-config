@@ -28,6 +28,7 @@ NC='\033[0m' # No Color
 
 # Packages to skip during automatic updates
 SKIP_PACKAGES=(
+    "keymods"
     "vim-custom"
 )
 
@@ -619,7 +620,7 @@ function prefetch_assets_for_file() {
             continue
         fi
         echo_info "prefetch-assets: fetching $resolved_url"
-        if ! new_hash=$(nix store prefetch-file --json "$resolved_url" 2>/dev/null | jq_query -r .hash) || [[ $new_hash != sha256-* ]]; then
+        if ! new_hash=$(nix store prefetch-file --json "$resolved_url" 2> /dev/null | jq_query -r .hash) || [[ $new_hash != sha256-* ]]; then
             echo_warning "prefetch-assets: failed to prefetch $resolved_url, keeping $old_hash"
             continue
         fi
