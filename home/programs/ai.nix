@@ -28,8 +28,9 @@ in
       with pkgs;
       [
         nodejs
-        python3
-        python3Packages.tiktoken
+        # Skill scripts run `python3` from PATH. Their modules must be part of
+        # the interpreter: it does not read the profile's site-packages.
+        (python3.withPackages (ps: [ ps.pyyaml ]))
         strix
         # tokscale
       ]
