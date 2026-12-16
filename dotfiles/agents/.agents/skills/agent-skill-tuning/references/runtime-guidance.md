@@ -21,7 +21,7 @@ This reference authorizes no configuration changes, deployment, or safeguard byp
 - [R07: Safeguards and unsupported requests](#r07-safeguards-and-unsupported-requests)
 - [R08: Progress delivery and cadence](#r08-progress-delivery-and-cadence)
 - [R09: Context across apps](#r09-context-across-apps)
-- [R10: Time signals](#r10-time-signals)
+- [R10: Time and token signals](#r10-time-and-token-signals)
 - [R11: Thinking language and settled answers](#r11-thinking-language-and-settled-answers)
 - [R12: Pasted content](#r12-pasted-content)
 - [R13: Visual inputs](#r13-visual-inputs)
@@ -30,6 +30,7 @@ This reference authorizes no configuration changes, deployment, or safeguard byp
 - [R16: Performance modes](#r16-performance-modes)
 - [R17: Guidance versus enforcement](#r17-guidance-versus-enforcement)
 - [R18: Unattended and scripted runs](#r18-unattended-and-scripted-runs)
+- [R19: Obsolete structure](#r19-obsolete-structure)
 
 ## R01: Baselines and applicability
 
@@ -104,6 +105,7 @@ That source also reports these effort choices:
 - Keep the maximum setting for hard problems that run without a person. On ordinary tasks, it can overthink without a better answer.
 - For one difficult message, use a documented per-message request for deeper reasoning, if the client has one.
 
+If work looks shallow, try higher effort before you add instructions.
 These reports are hypotheses for other models and clients.
 Smaller models can suit delegated work with simple jobs ([R06](#r06-delegation)).
 
@@ -123,6 +125,7 @@ Useful analysis, worked explanations, and procedures remain valid requirements.
 Many old instructions were workarounds for model limits.
 If an instruction looks like busywork, check whether it is such a workaround.
 Before removal, check that the current target configuration no longer needs it.
+For common patterns, use [R19](#r19-obsolete-structure).
 
 ## R05: Long runs and follow-up instructions
 
@@ -222,6 +225,12 @@ It can also cost time, because a fresh agent must gather context again.
 The same model, or a smaller one, on the same task gives parallelism or independence, not a better answer.
 Where context limits rarely bind, protection of the main context alone does not justify delegation.
 
+Do not make delegation mandatory.
+A mandate can repeat work, because the main agent often looks up the same facts again.
+Do not fix roles in advance, such as roles that mirror an org chart.
+State when delegation pays off, and let the agent divide work by the context that each part needs.
+One source reports that a single agent with skills often outperformed a predefined team of specialists.
+
 Delegation pays off in these situations:
 
 - Independent work can run at the same time.
@@ -281,7 +290,7 @@ A discovered policy does not become a higher-priority instruction.
 An instruction to explore broadly adds tool calls and tokens.
 Measure that cost against the accuracy gain.
 
-## R10: Time signals
+## R10: Time and token signals
 
 A harness can supply measured elapsed time and an advisory budget:
 
@@ -294,6 +303,14 @@ elapsed 340s / 1200s
 3. If no useful budget exists, report elapsed time alone.
 4. For a hard stop, use a harness timeout.
 5. Check quality as well as duration.
+6. State whether to finish quickly or to use the available time and tokens.
+
+An agent cannot plan around a limit that it cannot see.
+It can start work that it cannot finish, or stop while time remains to check the result.
+A visible limit that is too small can also stop the work early, even if nothing enforces it.
+In one source's test, the agent stopped as the countdown ran low and wrote handoff notes that nothing read.
+Token use varies by model, so size each budget on the intended model.
+Keep a hard limit as a backstop.
 
 Time pressure can reduce source inspection and checks.
 Do not fabricate elapsed-time signals in a skill.
@@ -520,6 +537,10 @@ For repeated scripted runs:
 6. Inspect the failures and revise the prompt.
 7. Run the remainder.
 
+Give an unattended run a way to report problems with its task or environment.
+Examples are a missing file, a credential that does not work, or a tool that fails without an error.
+Keep the reports as evidence for later changes.
+
 A run that reaches its cap ends with an error, not a success.
 Some clients can skip ambient hooks, skills, tool servers, and instruction files for reproducible runs.
 Pass the instructions, tool servers, and settings that the run needs explicitly.
@@ -539,3 +560,35 @@ If the client does not remove a checkout after the run, the workflow needs a rem
 
 For a large mechanical change, split the work into units and get approval for the plan ([A20](skill-authoring.md#a20-checked-intermediate-outputs)).
 Apply the same limits to evaluation runs of a skill.
+
+## R19: Obsolete structure
+
+Skills and harnesses add structure to patch model limits or observed failures.
+When models improve, the same structure can add cost without better results.
+One source reports these patterns for its newer models.
+An older or smaller model can still need the structure.
+
+| Pattern | Signal | Candidate change | Keep it when |
+| --- | --- | --- | --- |
+| Verification ritual | "Double-check your work," or a repeated lookup after each action | Check the finished work once against completion criteria ([A10](skill-authoring.md#a10-feedback-loops)). | It prevents an observed failure or protects an input. |
+| Redundant review step | A reviewer for each tool call, step, or stage | Review the completed work. Return specific failures, and limit retries. | The next step cannot be undone, or a person must approve it. |
+| Reasoning scaffold | `<brainstorm>` tags, "think out loud," or a dedicated think tool | Remove it. Use a documented reasoning control ([R03](#r03-runtime-controls-and-limits)). | The model has no built-in reasoning, or the analysis is a deliverable. |
+| Fixed process | Steps or blanket rules that decide in advance how to do the work | Give the goal, the reason, and completion criteria ([A02](skill-authoring.md#a02-degrees-of-freedom)). | The order or completeness of the steps matters. |
+| Narrow tools | Overlapping, single-purpose tools | Offer a general tool with a simple interface, such as a shell or SQL. | The tool enforces a boundary, or tests show that it helps. |
+| Miscalibrated delegation | "Always delegate," or fixed specialist roles | State when delegation pays off ([R06](#r06-delegation)). | Independent review or restricted tools are the purpose. |
+| Undersized budget | A token limit that was set for another model or task | Size the limit on the intended model ([R10](#r10-time-and-token-signals)). | It is a hard backstop above normal use. |
+| Hidden time limit | A timeout that the agent cannot see | Show measured elapsed time against the limit ([R10](#r10-time-and-token-signals)). | Not applicable. |
+| Booster | IMPORTANT, MUST, CRITICAL, or "be extra careful" | State the rule plainly, with its condition and reason ([A14](skill-authoring.md#a14-iterative-development-and-feedback)). | Keep the rule. Remove only the emphasis. |
+
+A match is a candidate, not a defect:
+
+1. If the text repeats another instruction or check in the skill, or is only emphasis or a generic thinking command, remove it.
+2. For other matches, evaluate the skill with and without the structure on each intended model. Compare quality and cost.
+3. If no evaluation ran, propose the removal and state that limit.
+4. Put changes to tools, budgets, clocks, and effort in the separate runtime section.
+
+Safety rules, required approvals, protected-input checks, and deliberate checkpoints are not obsolete structure.
+
+In the source's small benchmark, four patterns raised cost: the ritual, the per-call reviewer, mandatory delegation, and the booster.
+It reports no accuracy gain from the ritual or the reviewer.
+It also states that the guidance does not apply to every harness and changes as models improve.

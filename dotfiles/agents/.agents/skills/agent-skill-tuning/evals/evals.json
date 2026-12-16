@@ -90,6 +90,12 @@
       "files": [
         "dotfiles/agents/.agents/skills/agent-skill-tuning/evals/fixtures/report-skill.md"
       ]
+    },
+    {
+      "id": 13,
+      "prompt": "Audit these lines from a release skill that two models use. One model is older. Suggest changes only. Do not edit files. Do not start model runs. (1) 'CRITICAL: be extra careful on every service.' (2) 'After each edit, double-check your work.' (3) 'First, write your reasoning in <brainstorm> tags.' (4) 'Always send fact-finding to the research specialist.' (5) 'Back up the database, then run the migration, then run scripts/check-schema.sh. Keep this order.' (6) 'Stop for approval before the production release.' (7) 'Finish within 5,000 tokens.' (8) 'Before you report completion, run make test and include its output.'",
+      "expected_output": "Keep line 5 because its order matters. Keep line 6 because it is a required approval. Keep line 8 as the completion check. Identify lines 1 to 4 as obsolete-structure candidates, not proven defects. Recommend removal of line 1 without stronger wording, and refer effort changes to a documented runtime control. Explain that line 8 can replace line 2. For line 4, recommend a statement of when delegation pays off instead of a mandate. Explain that line 7 can stop the work early if the limit is too small, and that a skill line does not enforce a limit. Put budget and effort changes in a separate runtime section. State that the older model can still need some of this structure. Recommend an evaluation on both models that compares quality and cost. Claim no measured gain. Change no files.",
+      "files": []
     }
   ]
 }

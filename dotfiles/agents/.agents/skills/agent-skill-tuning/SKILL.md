@@ -53,9 +53,10 @@ A no-skill baseline applies to new-skill evaluation, not permission to create sk
 1. Compare the target with applicable guidance.
 2. Inspect navigation, dependencies, output checks, and scripts where present.
 3. Identify concrete risks or failures: repetition, early stopping, unclear completion, missing evidence, ambiguous handoffs, or unsafe autonomy.
-4. For each candidate, record current behavior, proposed change, benefit, concrete check, and supporting source section or observed failure.
-5. Match instruction freedom to operational risk and variability.
-6. If no change is justified, report that result.
+4. Look for [obsolete structure](references/runtime-guidance.md#r19-obsolete-structure): repeated checks, per-step reviews, reasoning scaffolds, fixed steps, mandatory delegation, and boosters.
+5. For each candidate, record current behavior, proposed change, benefit, concrete check, and supporting source section or observed failure.
+6. Match instruction freedom to operational risk and variability.
+7. If no change is justified, report that result.
 
 A checklist difference alone does not justify an edit.
 Each check needs a task requirement.
@@ -72,6 +73,8 @@ Nontransferable claims are not universal instructions.
 3. Do not add content that the agent can find by reading the repository or task files.
 4. Preserve frontmatter, names, manual invocation, required formats, resource links, approvals, and deliberate checkpoints.
 5. Preserve task-specific analysis, worked explanations, procedures, and checks.
+   Directly remove obsolete structure only if it repeats other text in the skill, or is only emphasis or a generic thinking command.
+   For other obsolete structure, propose the removal unless an evaluation supports it.
 6. For protected inputs, require a final preservation check in the target skill.
 7. Prefer observable decisions, concise rationale, and evidence over private reasoning requests.
 8. Keep useful conditional runtime guidance in references, with its capability and safety limits.

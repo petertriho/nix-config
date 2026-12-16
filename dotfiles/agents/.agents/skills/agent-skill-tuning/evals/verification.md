@@ -1,3 +1,30 @@
+# Harness anti-pattern incorporation: 2026-12-16
+
+This change adds the portable lessons of a fifth primary source, the [harness anti-patterns](https://claude.dev/blog/unhobbling-agent-harnesses/) article.
+It claims no measured improvement.
+
+## Changes
+
+- R19 is new. It lists nine obsolete-structure patterns, with a signal, a candidate change, and a condition to keep each one.
+- R03, R04, R06, R10, and R18 add effort before instructions, no mandatory delegation, visible limits of sufficient size, and problem reports.
+- A02, A10, A14, and A24 add goals instead of fixed steps, check placement, retry limits, and the cost of boosters.
+- The main workflow adds an obsolete-structure step and limits direct removal.
+- Two prompt-principles rows, one coverage table, and eval 13 are new.
+
+## Checks
+
+The baseline is commit `4771db84b001fc0e1702a4c8c919f1a2c507e48d`.
+
+- All relative links and anchors resolve in `SKILL.md`, the references, and this file.
+- `yq` parses the frontmatter. The name, the description, and manual invocation are unchanged.
+- The A01–A24 and R01–R19 headings match their contents lists.
+- `evals.json` parses, and evals 1–12 are unchanged.
+- Added lines contain no em dashes, semicolons, or contractions. No added prose sentence outside the eval prompt has more than 25 words.
+
+## Evidence limits
+
+No model run tested this change, and eval 13 has not run.
+
 # Client guide incorporation: 2026-11-12
 
 This change adds the portable lessons of a fourth primary source, the [client best practices](https://code.claude.com/docs/en/best-practices) guide.

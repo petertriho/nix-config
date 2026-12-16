@@ -11,6 +11,7 @@ Source topics use neutral labels rather than model or vendor names.
 - [Workflow source](#workflow-source)
 - [Prompting source](#prompting-source)
 - [Client practice source](#client-practice-source)
+- [Harness structure source](#harness-structure-source)
 - [Adaptations and exclusions](#adaptations-and-exclusions)
 - [Maintenance rule](#maintenance-rule)
 
@@ -47,11 +48,19 @@ It included all notes, warnings, tips, tables, and code blocks.
 The page has no hidden tabs or expandable sections.
 Its linked pages remain unread.
 
-Coverage concerns these four primary sources, not every page they link.
+The first complete read of a fifth primary source was on 2026-12-16:
+
+- [Harness anti-patterns](https://claude.dev/blog/unhobbling-agent-harnesses/)
+
+That read used text extracted from the article HTML, with all figure captions and image descriptions.
+The animations were not viewed.
+Its linked pages and the audit commands that it describes remain unread.
+
+Coverage concerns these five primary sources, not every page they link.
 
 All operational references link directly from `SKILL.md`.
 Sections **A01–A24** identify [skill-authoring practices](skill-authoring.md).
-Sections **R01–R18** identify [runtime guidance](runtime-guidance.md).
+Sections **R01–R19** identify [runtime guidance](runtime-guidance.md).
 [Prompt principles](prompt-principles.md) contains transferable hypotheses and their limits.
 
 Local evaluation follow-ups in A10, A12, and the final-response rule come from tuning trials, not the primary sources.
@@ -194,6 +203,28 @@ Its portable lessons keep capability checks.
 | Advice to stop | Retained: emphasis, delegation for context or quality, thinking phrases, keep-going lines, and layout descriptions. Generalized: busywork can signal an obsolete workaround. Excluded: the 1M-token window. | A01, A14, R03–R06, R11, main editing step |
 | Related resources | Excluded: linked pages are outside this read. | None |
 
+## Harness structure source
+
+This article names harness patterns that its newer models no longer need.
+Its model names, benchmark figures, and audit commands are excluded.
+A portable skill can run on models that still need the structure, so each removal needs a check.
+
+| Source topic | Treatment | Destination |
+| --- | --- | --- |
+| Introduction and structure balance | Generalized: the useful amount of structure depends on the model. Excluded: named-model comparisons. | R04, R19 |
+| Verification rituals | Retained: the "double-check" and repeated-lookup examples, added cost, and no accuracy gain. Generalized: removal needs an evaluation. Excluded: cost figures. | A10, R19 |
+| Redundant review steps | Retained: one completion review instead of a review of each stage or tool call. Excluded: cost figures and client completion features. | A10, R19 |
+| Reasoning scaffolds | Retained: brainstorm tags, "think out loud," and think tools. Generalized: the model must have built-in reasoning. Excluded: declined requests on one named model. | R04, R19 |
+| Fixed process guidance | Retained: goal, reason, completion criteria, the comment-rule example, and steps only where order or completeness matters. Excluded: the client prompt reduction and the proof-project comparison. | A02, R19 |
+| Narrow tools | Retained: general tools with simple interfaces, and narrow tools for boundaries or tested benefit. Excluded: the shared-database run figures. | R19 |
+| Miscalibrated subagents | Retained: no mandatory delegation, no fixed roles, division by context, and repeated lookups. Excluded: cost figures. | R06, R19 |
+| Undersized token budgets | Retained: early stops under a visible countdown, variation by model, and hard limits as backstops. Excluded: token counts, resolution rates, and thinking defaults. | R10, R19 |
+| No sense of time | Retained: visible elapsed time against the limit, and both misjudgment failures. Excluded: one model's response to time signals. | R10, R19 |
+| Boosters | Retained: the uncalibrated effort signal, the "be extra careful" example, and effort controls first. Excluded: cost figures. | A14, R03, R19 |
+| Overall guidance | Retained: all six groups. Stops to avoid and required approvals were already in R05. | A02, A10, A14, R03, R05, R06, R10, R19 |
+| Audit commands and results | Excluded: client commands and planted-pattern results, which the source calls illustrative. Retained: evaluate before and after, and compare quality and cost. | R19 |
+| Problem reports | Retained: a way for unattended runs to report task or environment problems, with the three examples. | R18 |
+
 ## Adaptations and exclusions
 
 - Existing-skill tuning uses the saved old skill.
@@ -206,11 +237,12 @@ Its portable lessons keep capability checks.
 - Unattended continuation cannot replace teaching pauses, protected access, or approval.
   The harness supplies bounds and completion events.
 - Model-specific behavior and performance claims are excluded rather than renamed as universal facts.
-  The four source URLs remain for attribution.
+  The five source URLs remain for attribution.
 - Generic safeguards replace vendor-specific refusal and fallback instructions.
   No source advice authorizes safeguard bypass.
 - Client-guide enforcement advice becomes runtime suggestions.
   Tuning keeps the skill's own rules and changes no configuration.
+- Obsolete-structure advice does not authorize removal of safety rules, approvals, or deliberate checkpoints.
 - Historical verification remains distinct from checks of the current rewrite.
   Revised prompts and prose do not establish behavioral improvement.
 

@@ -102,6 +102,12 @@ The source contrasts a narrow bridge (guardrails for dangerous operations) with 
 For exploratory reviews, do not impose exact commands merely for consistency.
 For fragile migrations, do not replace required sequences with open-ended discretion.
 
+If the order and completeness of steps do not matter, give the goal, the reason, and completion criteria instead.
+A rule that decides in advance can be wrong for the case at hand.
+For example, "avoid comments by default" can be wrong in a codebase with detailed docstrings.
+"Match the comment density, naming, and idiom of the surrounding code" lets the codebase decide.
+For each rule that stays, state when it applies and why.
+
 ## A03: Intended models
 
 Useful detail depends on observed behavior, not model names or sizes.
@@ -276,6 +282,10 @@ Use this feedback loop:
 3. Check the result again.
 
 If a required check fails, do not proceed.
+Return the specific failure, and limit the number of retries.
+
+Put checks on finished work and before steps that depend on the result or cannot be undone.
+Do not add a second check of an unchanged result or a review of every action ([R19](runtime-guidance.md#r19-obsolete-structure)).
 
 The source includes code-free and scripted checks.
 
@@ -420,7 +430,9 @@ Before you add emphasis to a missed rule, find the cause:
 - If the rule has zero exceptions, suggest harness enforcement ([R17](runtime-guidance.md#r17-guidance-versus-enforcement)).
 
 The client guide reports that heavy emphasis makes current models over-apply rules.
-Evaluate that claim on each intended model.
+Another source reports that boosters, such as IMPORTANT or "be extra careful," act as an uncalibrated effort signal and add unneeded checks.
+To change effort, use a documented control ([R03](runtime-guidance.md#r03-runtime-controls-and-limits)).
+Evaluate these claims on each intended model.
 
 If two corrections in one context fail, start a fresh context.
 Put the lesson into the prompt or the skill, not into a third correction.
@@ -603,6 +615,7 @@ Core quality:
 - [ ] Check for content that the agent can find in the repository ([A01](#a01-context-economy)).
 - [ ] Check frontmatter, third-person descriptions, triggers, and manual invocation for side effects ([A04](#a04-names-and-frontmatter), [A05](#a05-discovery-descriptions)).
 - [ ] Check for stale workarounds, references to missing files, and contradictions ([A11](#a11-stable-information-and-terminology)).
+- [ ] Check for obsolete structure ([R19](runtime-guidance.md#r19-obsolete-structure)).
 - [ ] Check missed rules, emphasis, and rules with zero exceptions ([A14](#a14-iterative-development-and-feedback), [R17](runtime-guidance.md#r17-guidance-versus-enforcement)).
 - [ ] Check descriptive filenames, domain organization, paths, and defaults with conditional fallbacks ([A07](#a07-resource-organization), [A16](#a16-paths-and-defaults)).
 - [ ] Check length, disclosure, links, contents, and loading behavior ([A06](#a06-progressive-disclosure), [A08](#a08-reference-depth-and-contents), [A22](#a22-file-access-and-execution)).
