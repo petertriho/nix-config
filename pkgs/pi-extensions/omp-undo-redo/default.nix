@@ -6,17 +6,17 @@
 }:
 buildNpmPackage {
   pname = "omp-undo-redo";
-  version = "1.8.1-unstable-2026-11-21";
+  version = "1.8.1-unstable-2026-12-16";
 
   src = fetchFromGitHub {
     owner = "Baylar55";
     repo = "omp-undo-redo";
-    rev = "78231d9c0efdf81274b1c30acaa0fe6b81d894af";
-    hash = "sha256-zQ9YUUqOGeXUY4optNCBqwJkRdOWP263aixgoPI3eN4=";
+    rev = "7e1a84b5326031b2afd1422b1552d0cc8a97f441";
+    hash = "sha256-WhRyNIJ+jGrmeKGGdO5gEHnY05uHwv+9G7ocW1AIBcE=";
   };
 
   nodejs = nodejs_24;
-  npmDepsHash = "sha256-Ca6bLd1+tb0gtUUXdVraOu+FzfM7eqnoX5hilqcJXJ8=";
+  npmDepsHash = "sha256-gGn/QQ/ruQYy5YvyqnKmrFJE3Qr8whBnxn0nVcJZN2o=";
   npmDepsFetcherVersion = 2;
 
   # Transitive dev dep @huggingface/transformers → onnxruntime-node runs a

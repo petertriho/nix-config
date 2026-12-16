@@ -9,16 +9,16 @@
 let
   taw = rustPlatform.buildRustPackage (finalAttrs: {
     pname = "taw";
-    version = "0.1.7-unstable-2026-11-05";
+    version = "0.1.8-unstable-2026-12-16";
 
     src = fetchFromGitHub {
       owner = "27medkamal";
       repo = "tmux-agent-wizard";
-      rev = "8cdec2db6b6e3878aeea917edf3aae5b51dd671c";
-      hash = "sha256-Fu4Jfw4fFOedK2uWwk2EBE8/TI4RY/jpXFUiRSqAcoI=";
+      rev = "b7a4603f5d623501c8a3942a2c68727a6b232182";
+      hash = "sha256-HJZtEXYxPyvAYjJJuaOPbAJyAT3mot53K6lOo7Cn53g=";
     };
 
-    cargoHash = "sha256-fY/6I9rrLhjE+NObN5tnyO8Hr/sxZ9398sEbvGO4hPQ=";
+    cargoHash = "sha256-/trSyOIxJTAFSMZy064Alfh6vyDTr19usz3pimcchXk=";
 
     doCheck = false;
 
