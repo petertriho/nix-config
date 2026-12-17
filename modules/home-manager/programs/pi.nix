@@ -249,7 +249,7 @@ in
 
     enablePiLens = lib.mkOption {
       type = lib.types.bool;
-      default = false;
+      default = true;
       description = "Whether to load the pi-lens extension and manage its configuration.";
     };
 
