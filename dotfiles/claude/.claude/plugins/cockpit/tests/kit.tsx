@@ -1,7 +1,7 @@
 // Shared fixtures for the cockpit tests: element tables that record the tree,
 // readers for drawn text and colors, and a session with every kind of data.
 import type {
-  BoxProps, ButtonProps, CodeProps, ElementConstructor, InputProps, LinkProps, MarkdownProps, RasterProps,
+  AgentInfo, BoxProps, ButtonProps, CodeProps, ElementConstructor, InputProps, LinkProps, MarkdownProps, RasterProps,
   RenderElement, RenderSurface, SelectProps, SessionContextBreakdown, SvgProps, TextProps,
 } from 'claude-code'
 import type { CockpitAgent, CockpitTool, CockpitView, CockpitViewProps } from '../types'
@@ -103,6 +103,13 @@ export const testElements = (surface: RenderSurface): { ui: CockpitElements; con
 
 export const agent = (id: string, fields: Partial<CockpitAgent> = {}): CockpitAgent => ({
   id, name: id, description: `Task for ${id}`, type: 'general-purpose', status: 'running', lastSeenAt: 1000, ...fields,
+})
+
+/** An agent as `$.agent.list()` reports it, with the fields cockpit does not read filled in. */
+export const agentInfo = (id: string, fields: Partial<AgentInfo> = {}): AgentInfo => ({
+  id, name: id, description: `Task for ${id}`, type: 'Explore', status: 'running',
+  kind: 'local_agent', taskStatus: 'running', label: id, startTime: 0, cwd: '/repo',
+  tokenCount: 0, tokenSamples: [], hasRow: true, ...fields,
 })
 
 export const tool = (id: string, fields: Partial<CockpitTool> = {}): CockpitTool => ({

@@ -1,4 +1,4 @@
-import type { RenderElement } from 'claude-code'
+import type { RenderElement, RenderPropsOf } from 'claude-code'
 import type { CockpitViewProps } from '../types'
 import type { Segment } from './summary'
 import type { CockpitElements } from './theme'
@@ -159,14 +159,16 @@ export const tabMark = (
 /**
  * The pane footer: the keys that work in this pane, in reading order. When it
  * does not fit, the least needed part drops first: read-only, close, views.
+ * Every placement but `inline` resizes as `dock` does, as the API says to
+ * treat a placement it does not name.
  */
-export const paneFooter = (surface: string, placement: 'dock' | 'inline', columns: number): string => {
+export const paneFooter = (surface: string, placement: RenderPropsOf['Pane']['placement'], columns: number): string => {
   if (surface !== 'terminal') return 'Read-only'
   const parts = [
     { text: 'Read-only', need: 4 },
     { text: '1–5 views', need: 2 },
     { text: 'Ctrl+X Tab focus', need: 0 },
-    { text: placement === 'dock' ? 'Ctrl+X ←/→ resize' : 'Ctrl+X ↑/↓ resize', need: 1 },
+    { text: placement === 'inline' ? 'Ctrl+X ↑/↓ resize' : 'Ctrl+X ←/→ resize', need: 1 },
     { text: 'Esc close', need: 3 },
   ]
   const text = (limit: number): string => parts.filter(part => part.need <= limit).map(part => part.text).join(' · ')

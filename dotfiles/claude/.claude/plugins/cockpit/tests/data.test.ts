@@ -5,17 +5,17 @@ import {
   changeState, detectCheck, mergeAgents, normalizeObservedChanges,
   parseGitDiff, parseGitStatus, summarizeCheck, toolTarget,
 } from '../hooks/data'
+import { agentInfo } from './kit'
 
 const first = <T>(items: T[]): T => {
   const item = items[0]
   if (item === undefined) throw new Error('Expected at least one item.')
   return item
 }
-const agent = (id: string, status: AgentInfo['status'] = 'running'): AgentInfo => ({
-  id, status, description: `Task ${id}`, type: 'Explore', name: id,
-})
+const agent = (id: string, status: AgentInfo['status'] = 'running'): AgentInfo =>
+  agentInfo(id, { status, description: `Task ${id}` })
 const remembered = (id: string, status: CockpitAgent['status'] = 'running'): CockpitAgent => ({
-  ...agent(id), status, lastSeenAt: 10,
+  id, status, description: `Task ${id}`, type: 'Explore', name: id, lastSeenAt: 10,
 })
 const diff = (path: string, added = 'new', removed = 'old'): string =>
   `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n@@ -1 +1 @@\n-${removed}\n+${added}\n`

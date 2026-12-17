@@ -16,6 +16,7 @@ import type {
 } from 'claude-code'
 import { initialActivity, initialContext, initialReview } from '../hooks/state'
 import { colors } from '../hooks/theme'
+import { agentInfo } from './kit'
 
 type State = PluginState['cockpit']
 
@@ -41,7 +42,7 @@ const paneProps = (columns = 80): RenderPropsOf['Pane'] => ({
 })
 
 const bandProps = (hasSurvey = false): RenderPropsOf['AbovePrompt'] => ({
-  hasSurvey, isWorking: false, maxRows: 4, bodyColumns: 80,
+  hasSurvey, isCollapsed: false, isWorking: false, maxRows: 4, bodyColumns: 80,
   scroll: { offset: 0, bodyRows: 4 }, view: {},
 })
 
@@ -272,7 +273,7 @@ describe('cockpit observer hooks', () => {
 
   test('keeps main and agent completion metrics separate', async ($, on) => {
     const world = setup(on)
-    world.agents = [{ id: 'child', name: 'worker', description: 'Inspect code', type: 'Explore', status: 'running' }]
+    world.agents = [agentInfo('child', { name: 'worker', description: 'Inspect code' })]
     on('turn.complete', (_$, e) => ({ text: e.answer, usage: e.usage }))
     await $.turn.start({ text: 'Work.', turnId: 'main-turn' })
     await $.turn.complete(completion({ turnId: 'child-turn', agentId: 'child', durationMs: 300, usage: { ...USAGE, model: 'child-model' } }))
@@ -825,9 +826,9 @@ describe('cockpit live data', () => {
   test('the pane follows the agent in view until the person chooses another', async ($, on) => {
     const world = setup(on)
     world.agents = [
-      { id: 'first', name: 'First worker', description: 'One', type: 'Explore', status: 'running' },
-      { id: 'second', name: 'Second worker', description: 'Two', type: 'Explore', status: 'running' },
-      { id: 'third', name: 'Third worker', description: 'Three', type: 'Explore', status: 'running' },
+      agentInfo('first', { name: 'First worker', description: 'One' }),
+      agentInfo('second', { name: 'Second worker', description: 'Two' }),
+      agentInfo('third', { name: 'Third worker', description: 'Three' }),
     ]
     await $.command.run(command('agents'))
     const viewing = (agentId: string) => mountPaneWith($, { ...paneProps(), view: { agentId } })
