@@ -9,14 +9,14 @@
 # the app still works.
 stdenvNoCC.mkDerivation {
   pname = "orca-skills";
-  version = "1.4.311-unstable-2026-12-16";
+  version = "1.4.312-unstable-2026-12-17";
 
   src = fetchFromGitHub {
     owner = "stablyai";
     repo = "orca";
-    rev = "b13cc2e17bd47b87e5857862fdc47844f8b5ba17";
+    rev = "6f2dafc87884aadfdf36328cabf5f755a1f33036";
     sparseCheckout = [ "skills" ];
-    hash = "sha256-tB3d2IL5HzKHVQIIgM+xSdsfuq2ypEptPz2lraNmY8k=";
+    hash = "sha256-ApDwrIPYGH4zc+T/oFDHZIeph4CVYpALpniGsDcd4n4=";
   };
 
   dontBuild = true;
