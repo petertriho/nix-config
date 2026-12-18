@@ -136,6 +136,7 @@ in
             set -g @agent-wizard-path "off"
           '';
       }
+      cheatsheet
     ];
     extraConfig =
       let
