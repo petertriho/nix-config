@@ -5,13 +5,13 @@
 }:
 stdenvNoCC.mkDerivation {
   pname = "taste-skill";
-  version = "2.5.1-unstable-2026-11-26";
+  version = "2.6.0-unstable-2026-12-17";
 
   src = fetchFromGitHub {
     owner = "Leonxlnx";
     repo = "taste-skill";
-    rev = "952435f63acece7d2fcb4b4d3c1786c1c43603e0";
-    hash = "sha256-22LVY5lODS5L+Oj69bf9zENZNwoBjA05SmM054F+O4Y=";
+    rev = "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb";
+    hash = "sha256-57mwXvhNZtQWv2YDXKFnHtN3r2isVmSQCaDmYkuzb5M=";
   };
 
   dontBuild = true;

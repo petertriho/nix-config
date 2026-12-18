@@ -12,14 +12,14 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "playwriter";
-  version = "playwriter@0.15.1";
+  version = "playwriter@0.16.0";
 
   src = fetchFromGitHub {
     owner = "remorses";
     repo = "playwriter";
     rev = finalAttrs.version;
     fetchSubmodules = true;
-    hash = "sha256-fYgtG8BLkqvy/cd9K36jWF3GRRfxUodh3yLPazAGLxo=";
+    hash = "sha256-FcO2HZxYOf1gbecfRapwISvHsY5E1CwXuQbB+R4uAdE=";
   };
 
   nativeBuildInputs = [
