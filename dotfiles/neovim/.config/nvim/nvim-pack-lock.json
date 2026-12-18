@@ -9,7 +9,7 @@
       "src": "https://github.com/pechorin/any-jump.vim"
     },
     "blink-ripgrep.nvim": {
-      "rev": "0122679bef7e0272f399d4b2cb6b20d7a768962f",
+      "rev": "2579a451e37d43f4e410362b6cdf05a5efa96cf8",
       "src": "https://github.com/mikavilpas/blink-ripgrep.nvim"
     },
     "blink.cmp": {
@@ -256,7 +256,7 @@
       "src": "https://github.com/folke/snacks.nvim"
     },
     "sort.nvim": {
-      "rev": "fa6318fc6676294bff0fd56ae8e8f9552be1ac7e",
+      "rev": "125346462ee0e54a252f0e65e865f929a92cc4e9",
       "src": "https://github.com/sQVe/sort.nvim"
     },
     "substitute.nvim": {
