@@ -14,5 +14,6 @@ in
   cheatsheet = callPackage ./cheatsheet { };
   easy-motion = callPackage ./easy-motion { inherit pkgs pythonInputs; };
   flash-tmux = callPackage ./flash-tmux { };
+  palette = callPackage ./palette { };
   sessionist-fork = callPackage ./sessionist-fork { };
 }

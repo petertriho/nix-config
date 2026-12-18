@@ -1,0 +1,7 @@
+# Commands for the tmux palette (prefix Enter) that have no key.
+# Each line is <title><TAB><tmux command>. The command uses .tmux.conf syntax.
+# Lines that start with # and lines with no tab are skipped.
+Close other panes	confirm-before -p "Kill other panes? (y/n)" "kill-pane -a"
+Toggle status bar	set -g status
+Clear pane history	clear-history
+Respawn pane	confirm-before -p "Respawn pane? (y/n)" "respawn-pane -k"

@@ -35,6 +35,9 @@ in
         ${builtins.readFile ../../dotfiles/tmux/.tmux/stylix.tmux}
       '';
       ".tmux/copy-mode-vi.tmux".source = config.lib.meta.mkDotfilesSymlink "tmux/.tmux/copy-mode-vi.tmux";
+      # The palette plugin reads this file each time it opens, so edits apply without a switch.
+      ".tmux/palette-commands.tsv".source =
+        config.lib.meta.mkDotfilesSymlink "tmux/.tmux/palette-commands.tsv";
       ".gitmux.conf".source = config.lib.meta.mkDotfilesSymlink "tmux/.gitmux.conf";
     };
   };
@@ -137,6 +140,9 @@ in
           '';
       }
       cheatsheet
+      # prefix Enter opens the palette (@palette-key). It lists the prefix and
+      # root bindings and the curated commands that home.file links above.
+      palette
     ];
     extraConfig =
       let
