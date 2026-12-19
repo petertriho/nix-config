@@ -7,13 +7,13 @@ config:set_strict_mode(true)
 local fallback_theme = {
     config = {
         colors = {
-            foreground = "#c0caf5",
+            foreground = "#a9b1d6",
             background = "#1a1b26",
             cursor_fg = "#1a1b26",
-            cursor_bg = "#c0caf5",
-            cursor_border = "#c0caf5",
-            selection_fg = "#c0caf5",
-            selection_bg = "#33467c",
+            cursor_bg = "#a9b1d6",
+            cursor_border = "#a9b1d6",
+            selection_fg = "#a9b1d6",
+            selection_bg = "#292e42",
             ansi = {
                 "#15161e",
                 "#f7768e",
@@ -25,7 +25,7 @@ local fallback_theme = {
                 "#a9b1d6",
             },
             brights = {
-                "#414868",
+                "#565f89",
                 "#ff899d",
                 "#9fe044",
                 "#faba4a",
@@ -35,26 +35,26 @@ local fallback_theme = {
                 "#c0caf5",
             },
             tab_bar = {
-                background = "#0E0E14",
+                background = "#1a1b26",
                 active_tab = {
-                    bg_color = "#1A1B26",
-                    fg_color = "#C0CAF5",
+                    bg_color = "#16161e",
+                    fg_color = "#a9b1d6",
                 },
                 inactive_tab = {
-                    bg_color = "#13141C",
-                    fg_color = "#565F89",
+                    bg_color = "#1a1b26",
+                    fg_color = "#565f89",
                 },
                 inactive_tab_hover = {
-                    bg_color = "#1A1B26",
-                    fg_color = "#C0CAF5",
+                    bg_color = "#1a1b26",
+                    fg_color = "#a9b1d6",
                 },
                 new_tab = {
-                    bg_color = "#13141C",
-                    fg_color = "#565F89",
+                    bg_color = "#1a1b26",
+                    fg_color = "#565f89",
                 },
                 new_tab_hover = {
-                    bg_color = "#1A1B26",
-                    fg_color = "#C0CAF5",
+                    bg_color = "#1a1b26",
+                    fg_color = "#a9b1d6",
                 },
             },
         },
@@ -74,7 +74,7 @@ local fallback_theme = {
         window_background_opacity = 1.0,
     },
     active_marker = "#7aa2f7",
-    active_text = "#C0CAF5",
+    active_text = "#a9b1d6",
 }
 
 local config_home = os.getenv("XDG_CONFIG_HOME") or wezterm.home_dir .. "/.config"
