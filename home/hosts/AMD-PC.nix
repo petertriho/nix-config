@@ -1,10 +1,13 @@
 {
   config,
+  inputs,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
 let
+  lgBuddy = lib.getExe config.services.lg-buddy.package;
   inputRemapperAutoload = pkgs.writeShellScript "input-remapper-autoload" ''
     sleep 3
     ${pkgs.input-remapper}/bin/input-remapper-control --command autoload
@@ -12,6 +15,7 @@ let
 in
 {
   imports = [
+    inputs.lg-buddy.homeManagerModules.default
     ../profiles/desktop.nix
     ../programs/gaming.nix
   ];
@@ -24,6 +28,17 @@ in
     config.lib.meta.mkDotfilesSymlink "input-remapper-2/config.json";
   xdg.configFile."input-remapper-2/presets/ELECOM TrackBall Mouse DEFT Pro TrackBall/new preset.json".source =
     config.lib.meta.mkDotfilesSymlink "input-remapper-2/presets/ELECOM TrackBall Mouse DEFT Pro TrackBall/new preset.json";
+  services.lg-buddy = {
+    enable = true;
+    inherit (osConfig.services.lg-buddy) package configPath;
+    settings = {
+      # hypridle blanks the TV. On niri, the LG Buddy idle timer ignores idle
+      # inhibitors, and each screen lock would blank the TV at once.
+      screen.idle_blank = "disabled";
+      screen.restore_policy = "aggressive";
+      system.sleep_wake_policy = "enabled";
+    };
+  };
   services.hypridle.settings.listener = lib.mkForce [
     {
       timeout = 3600;
@@ -31,8 +46,8 @@ in
     }
     {
       timeout = 3900;
-      on-timeout = "${pkgs.lg-buddy}/bin/lg-buddy screen-off; ${pkgs.niri-unstable}/bin/niri msg action power-off-monitors";
-      on-resume = "${pkgs.niri-unstable}/bin/niri msg action power-on-monitors; ${pkgs.lg-buddy}/bin/lg-buddy screen-on";
+      on-timeout = "${lgBuddy} screen off; ${pkgs.niri-unstable}/bin/niri msg action power-off-monitors";
+      on-resume = "${pkgs.niri-unstable}/bin/niri msg action power-on-monitors; ${lgBuddy} screen on";
     }
   ];
   programs = {

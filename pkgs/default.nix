@@ -20,7 +20,6 @@ with pkgs;
   kubectl-prof = callPackage ./kubectl-prof {
     buildGoModule = stablePkgs.buildGo126Module;
   };
-  lg-buddy = callPackage ./lg-buddy { };
   impeccable = callPackage ./impeccable { };
   mddog = callPackage ./mddog { };
   mermaid-ascii = callPackage ./mermaid-ascii { };

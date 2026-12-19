@@ -57,6 +57,11 @@
       url = "github:niri-wm/niri";
       flake = false;
     };
+    lg-buddy = {
+      url = "github:Staphylococcus/LG_Buddy/main";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
     vicinae.url = "github:vicinaehq/vicinae";
     mcp-servers-nix.url = "github:natsukium/mcp-servers-nix";
     llm-agents.url = "github:numtide/llm-agents.nix";

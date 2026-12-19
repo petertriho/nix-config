@@ -341,6 +341,30 @@
         "type": "github"
       }
     },
+    "lg-buddy": {
+      "inputs": {
+        "home-manager": [
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795713130,
+        "narHash": "sha256-d3Bna3GGtj2AzotBVrja1pvrz9iacJM+hbxQdTFJ49U=",
+        "owner": "Staphylococcus",
+        "repo": "LG_Buddy",
+        "rev": "80e3f08cedcde6d117ad3ce0619a7b6448eb4a9e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Staphylococcus",
+        "ref": "main",
+        "repo": "LG_Buddy",
+        "type": "github"
+      }
+    },
     "llm-agents": {
       "inputs": {
         "bun2nix": "bun2nix",
@@ -853,6 +877,7 @@
         "auto-cpufreq": "auto-cpufreq",
         "home-manager": "home-manager",
         "lanzaboote": "lanzaboote",
+        "lg-buddy": "lg-buddy",
         "llm-agents": "llm-agents",
         "mcp-servers-nix": "mcp-servers-nix",
         "neovim-nightly-overlay": "neovim-nightly-overlay",
