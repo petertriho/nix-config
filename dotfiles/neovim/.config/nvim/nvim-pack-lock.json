@@ -9,7 +9,7 @@
       "src": "https://github.com/pechorin/any-jump.vim"
     },
     "blink-ripgrep.nvim": {
-      "rev": "2579a451e37d43f4e410362b6cdf05a5efa96cf8",
+      "rev": "14091dfce1fb1881b56fd8ccf09b7cf66bf69578",
       "src": "https://github.com/mikavilpas/blink-ripgrep.nvim"
     },
     "blink.cmp": {
@@ -194,7 +194,7 @@
       "src": "https://github.com/nvim-tree/nvim-tree.lua"
     },
     "nvim-treesitter": {
-      "rev": "194492ac65136f5ad94e1815624cc8c2c59851c1",
+      "rev": "dcd974bfc868509cefdee8260fb2b53f3bbed9ab",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
@@ -232,11 +232,11 @@
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
     },
     "schema-companion.nvim": {
-      "rev": "b55ca0d99036950b71344d179af0499d8cfa7719",
+      "rev": "a08284dc0c0715c8e0a6d70979e5f8885614f4ea",
       "src": "https://github.com/cenk1cenk2/schema-companion.nvim"
     },
     "schemastore.nvim": {
-      "rev": "0cb3bd8fb50772b568e1bb175e893ebf77571876",
+      "rev": "1d0f91de33e3c508cd872129332704a4201d262c",
       "src": "https://github.com/b0o/schemastore.nvim"
     },
     "scope.nvim": {
