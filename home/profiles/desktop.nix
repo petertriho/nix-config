@@ -46,9 +46,11 @@
       package = pkgs.firefox.override {
         extraPrefsFiles = [ config.programs.betterfox.extraPrefsFile ];
         # Sync applies an incoming pref only if the local device has its
-        # control pref, so every synced device needs this.
+        # control pref, so every synced device needs this. Use pref, not
+        # defaultPref: Sync uploads a default as null, which clears the control
+        # pref on devices without this config, such as Windows.
         extraPrefs = ''
-          defaultPref("services.sync.prefs.sync.browser.uiCustomization.state", true);
+          pref("services.sync.prefs.sync.browser.uiCustomization.state", true);
         '';
       };
       policies = {
