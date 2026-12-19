@@ -7,7 +7,7 @@
 #
 # Steps:
 # - apps.ps1: Winget and Scoop packages
-# - admin.ps1: UTC clock, fonts and WSL (one UAC prompt)
+# - admin.ps1: UTC clock, fonts, Firefox toolbar sync and WSL (one UAC prompt)
 # - restart, only if WSL was just installed
 # - nixos.ps1: NixOS-WSL with username and hostname
 # - wezterm.ps1: WezTerm config, which opens NixOS by default
