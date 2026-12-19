@@ -8,7 +8,7 @@
 }:
 tmuxPlugins.mkTmuxPlugin {
   pluginName = "cheatsheet";
-  version = "1.1.0";
+  version = "1.1.0-unstable-2026-12-10";
   src = fetchFromGitHub {
     owner = "james1236";
     repo = "tmux-cheatsheet";
