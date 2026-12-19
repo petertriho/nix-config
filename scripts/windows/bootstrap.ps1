@@ -13,8 +13,8 @@ winget install --source winget --id AltSnap.AltSnap
 winget install --source winget --id Discord.Discord
 winget install --source winget --id Giorgiotani.Peazip
 winget install --source winget --id Google.Chrome
-winget install --source winget --id InputNet.Helium
-winget install --source winget --id MartiCliment.UniGetUI
+winget install --source winget --id ImputNet.Helium
+winget install --source winget --id Devolutions.UniGetUI
 winget install --source winget --id Microsoft.PowerToys
 winget install --source winget --id Mozilla.Firefox
 winget install --source winget --id Mozilla.Thunderbird
@@ -39,7 +39,7 @@ scoop bucket add extras
 sudo scoop install --global JetBrainsMono-NF JetBrainsMono-NF-Mono JetBrainsMono-NF-Propo IosevkaTerm-NF-Mono Iosevka-NF Iosevka-NF-Propo
 
 # UTC (dual boot with linux)
-reg add "HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /d 1 /t REG_DWORD /f
+sudo reg add "HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /d 1 /t REG_DWORD /f
 
 # WSL
 wsl --install --no-distribution
@@ -52,6 +52,7 @@ $downloadUrl = $asset.browser_download_url
 $outputPath = Join-Path $env:USERPROFILE "Downloads\nixos.wsl"
 
 Write-Host "Downloading NixOS-WSL..."
+$ProgressPreference = 'SilentlyContinue' # progress bar makes large downloads very slow in PowerShell 5.1
 Invoke-WebRequest -Uri $downloadUrl -OutFile $outputPath
 
 Write-Host "Installing NixOS-WSL..."
