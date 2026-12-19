@@ -1,64 +1,101 @@
-# Check list
+# Sets up a fresh Windows install, then NixOS on WSL with this nix-config.
+#
+#   irm https://raw.githubusercontent.com/petertriho/nix-config/main/scripts/windows/bootstrap.ps1 | iex
+#
+# Run it in a normal PowerShell window, not as administrator. If Windows has to
+# restart, it continues by itself at the next sign-in. Safe to run again.
+#
+# Steps:
+# - apps.ps1: Winget and Scoop packages
+# - admin.ps1: UTC clock, fonts and WSL (one UAC prompt)
+# - restart, only if WSL was just installed
+# - nixos.ps1: NixOS-WSL with username and hostname
+# - wezterm.ps1: WezTerm config, which opens NixOS by default
+# - scripts/bootstrap, inside NixOS
+#
+# Do these yourself:
 # - https://github.com/ntdevlabs/tiny11builder
 # - Drivers
 # - Sophia app https://github.com/Sophia-Community/SophiApp
-# - Winget
-# - Scoop
-# - WSL
 # - excludeWSL.ps1
-# - nix-config
+param([switch]$Resumed)
 
-# Winget
-winget install --source winget --id AltSnap.AltSnap
-winget install --source winget --id Discord.Discord
-winget install --source winget --id Giorgiotani.Peazip
-winget install --source winget --id Google.Chrome
-winget install --source winget --id ImputNet.Helium
-winget install --source winget --id Devolutions.UniGetUI
-winget install --source winget --id Microsoft.PowerToys
-winget install --source winget --id Mozilla.Firefox
-winget install --source winget --id Mozilla.Thunderbird
-winget install --source winget --id Neovide.Neovide
-winget install --source winget --id Nextcloud.NextcloudDesktop
-winget install --source winget --id Obsidian.Obsidian
-winget install --source winget --id RandyRants.SharpKeys
-winget install --source winget --id SumatraPDF.SumatraPDF
-winget install --source winget --id Valve.Steam
-winget install --source winget --id VideoLAN.VLC
-winget install --source winget --id voidtools.Everything
-winget install --source winget --id WinSCP.WinSCP
-winget install --source winget --id WireGuard.WireGuard
-winget install --source winget --id wez.wezterm
+function Invoke-WindowsBootstrap {
+    param([switch]$Resumed, [string]$SourceDir)
 
-# Scoop
-Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
-irm get.scoop.sh | iex
-scoop install 7zip aria2 curl dark git neovim sudo win32yank
-scoop bucket add nerd-fonts
-scoop bucket add extras
-sudo scoop install --global JetBrainsMono-NF JetBrainsMono-NF-Mono JetBrainsMono-NF-Propo IosevkaTerm-NF-Mono Iosevka-NF Iosevka-NF-Propo
+    $ErrorActionPreference = "Stop"
+    $repoUrl = "https://raw.githubusercontent.com/petertriho/nix-config/main/scripts"
+    $stateDir = Join-Path $env:USERPROFILE ".nix-config-bootstrap"
+    $distro = "NixOS"
+    $hostName = "WSL"
 
-# UTC (dual boot with linux)
-sudo reg add "HKEY_LOCAL_MACHINE\System\CurrentControlSet\Control\TimeZoneInformation" /v RealTimeIsUniversal /d 1 /t REG_DWORD /f
+    $identity = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+    if ($identity.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        throw "Run this in a normal PowerShell window, not as administrator. Scoop needs that."
+    }
 
-# WSL
-wsl --install --no-distribution
+    # Keep the scripts in one place, so they are still there after a restart
+    if ($SourceDir -ne $stateDir) {
+        New-Item -ItemType Directory -Force $stateDir | Out-Null
+        foreach ($name in "bootstrap.ps1", "apps.ps1", "admin.ps1", "nixos.ps1", "wezterm.ps1") {
+            $target = Join-Path $stateDir $name
+            if ($SourceDir -and (Test-Path (Join-Path $SourceDir $name))) {
+                Copy-Item (Join-Path $SourceDir $name) $target -Force
+                Unblock-File $target
+            } else {
+                Invoke-WebRequest -UseBasicParsing "$repoUrl/windows/$name" -OutFile $target
+            }
+        }
+    }
 
-# Download and install NixOS-WSL (https://github.com/nix-community/NixOS-WSL)
-$releaseUrl = "https://api.github.com/repos/nix-community/NixOS-WSL/releases/latest"
-$release = Invoke-RestMethod -Uri $releaseUrl
-$asset = $release.assets | Where-Object { $_.name -eq "nixos.wsl" }
-$downloadUrl = $asset.browser_download_url
-$outputPath = Join-Path $env:USERPROFILE "Downloads\nixos.wsl"
+    # Windows blocks script files by default
+    if ((Get-ExecutionPolicy) -in "Restricted", "AllSigned", "Undefined") {
+        Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
+    }
 
-Write-Host "Downloading NixOS-WSL..."
-$ProgressPreference = 'SilentlyContinue' # progress bar makes large downloads very slow in PowerShell 5.1
-Invoke-WebRequest -Uri $downloadUrl -OutFile $outputPath
+    Write-Host "`n== Apps" -ForegroundColor Blue
+    $failed = @(& (Join-Path $stateDir "apps.ps1"))
 
-Write-Host "Installing NixOS-WSL..."
-Start-Process -FilePath $outputPath -Wait
+    Write-Host "`n== Administrator steps" -ForegroundColor Blue
+    $admin = Join-Path $stateDir "admin.ps1"
+    $pending = @(& $admin -Check)
+    if ($pending) {
+        Write-Host "Pending: $($pending -join ', '). Approve the administrator prompt."
+        $process = Start-Process powershell.exe -Verb RunAs -Wait -PassThru `
+            -ArgumentList "-NoProfile -ExecutionPolicy RemoteSigned -File `"$admin`""
+        if ($process.ExitCode -ne 0) { $failed += "administrator steps (exit $($process.ExitCode))" }
+    }
 
-Write-Host "NixOS-WSL installed. You can now run: wsl -d NixOS"
+    if ($pending -contains "wsl") {
+        if ($Resumed) {
+            throw "WSL still does not work after a restart. Check that virtualization is on in the BIOS, then run this again."
+        }
+        $resume = "powershell.exe -NoExit -File `"$(Join-Path $stateDir 'bootstrap.ps1')`" -Resumed"
+        $runOnce = "HKCU:\Software\Microsoft\Windows\CurrentVersion\RunOnce"
+        if (-not (Test-Path $runOnce)) { New-Item $runOnce -Force | Out-Null }
+        Set-ItemProperty $runOnce -Name "NixConfigBootstrap" -Value $resume
 
-# Change username and networking.hostName = "WSL" before running the nix-config bootstrap script
-# https://nix-community.github.io/NixOS-WSL/how-to/change-username.html
+        if ($failed) { Write-Warning "Failed so far, will be tried again:`n  $($failed -join "`n  ")" }
+        Write-Host "`nWindows must restart to finish installing WSL. Setup continues when you sign in again."
+        $answer = Read-Host "Save your work. Restart now? [y/N]"
+        if ($answer -match "^y") { Restart-Computer } else { Write-Host "Restart when you are ready." }
+        return
+    }
+
+    Write-Host "`n== NixOS" -ForegroundColor Blue
+    & (Join-Path $stateDir "nixos.ps1") -Distro $distro -HostName $hostName
+
+    Write-Host "`n== WezTerm config" -ForegroundColor Blue
+    & (Join-Path $stateDir "wezterm.ps1")
+
+    Write-Host "`n== nix-config" -ForegroundColor Blue
+    wsl.exe -d $distro --cd "~" -e sh -lc "curl -fsSL -o /tmp/nix-bootstrap $repoUrl/bootstrap"
+    if ($LASTEXITCODE -ne 0) { throw "Could not download the nix-config bootstrap" }
+    wsl.exe -d $distro --cd "~" -e sh -lc "bash /tmp/nix-bootstrap --host $hostName"
+    if ($LASTEXITCODE -ne 0) { throw "The nix-config bootstrap failed (exit $LASTEXITCODE). Run this again to retry." }
+
+    if ($failed) { Write-Warning "Finished, but these failed:`n  $($failed -join "`n  ")" }
+    Write-Host "`nDone. Open NixOS with: wsl -d $distro --cd ~" -ForegroundColor Green
+}
+
+Invoke-WindowsBootstrap -Resumed:$Resumed -SourceDir $PSScriptRoot
