@@ -17,7 +17,6 @@
 # - https://github.com/ntdevlabs/tiny11builder
 # - Drivers
 # - Sophia app https://github.com/Sophia-Community/SophiApp
-# - excludeWSL.ps1
 param([switch]$Resumed)
 
 function Invoke-WindowsBootstrap {
