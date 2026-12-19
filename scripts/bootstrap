@@ -303,6 +303,48 @@ function activation_flake_ref() {
     fi
 }
 
+# A fresh NixOS install has nix-command and flakes disabled. Enable them for
+# this run only, keeping any NIX_CONFIG the caller already set.
+function enable_nix_features() {
+    export NIX_CONFIG="${NIX_CONFIG:+$NIX_CONFIG$'\n'}extra-experimental-features = nix-command flakes"
+}
+
+function is_wsl() {
+    [[ -n ${WSL_DISTRO_NAME:-} ]] || grep -qi microsoft /proc/version 2> /dev/null
+}
+
+# Newer NixOS releases replace /bin with a symlink to /usr/bin, but their
+# activation expects the old /bin to contain only sh. On WSL it has other
+# entries, so activation fails and leaves /.bin.tmp behind, which also breaks
+# every later switch. Do the migration first and keep the old directories.
+function migrate_wsl_bin() {
+    if [[ $OS != "nixos" ]] || ! is_wsl; then
+        return 0
+    fi
+
+    if [[ -L /bin && (! -d /.bin.tmp || -L /.bin.tmp) ]]; then
+        return 0
+    fi
+
+    log_info "Migrating /bin to a /usr/bin symlink..."
+    sudo bash -euo pipefail -c '
+        mkdir -p /usr/bin
+        if [[ -d /.bin.tmp && ! -L /.bin.tmp ]]; then
+            # A repeated failed switch leaves its own link in here
+            if [[ -L /.bin.tmp/bin ]]; then rm /.bin.tmp/bin; fi
+            cp -a --update=none /.bin.tmp/. /usr/bin/
+            mv -T /.bin.tmp "$(mktemp -d /root/old-bin.XXXXXX)"
+        fi
+        if [[ -d /bin && ! -L /bin ]]; then
+            cp -a --update=none /bin/. /usr/bin/
+            ln -sfn usr/bin /.bin.tmp
+            mv --exchange -T /.bin.tmp /bin
+            mv -T /.bin.tmp "$(mktemp -d /root/old-bin.XXXXXX)"
+        fi
+    '
+    log_success "Migrated /bin (old directories are kept in /root/old-bin.*)"
+}
+
 # Install git on Debian/Ubuntu systems
 function install_git() {
     if command_exists git; then
@@ -376,6 +418,7 @@ function activate_selected_target() {
             sudo nix run nix-darwin/master -- darwin-rebuild switch --flake "$flake_ref" --accept-flake-config
             ;;
         nixos-rebuild)
+            migrate_wsl_bin
             sudo nixos-rebuild switch --flake "$flake_ref" --accept-flake-config
             ;;
         *)
@@ -410,6 +453,7 @@ function setup_github() {
 
 function main() {
     parse_args "$@"
+    enable_nix_features
 
     if [[ $PRINT_ACTIVATION_TARGET == true ]]; then
         detect_system
