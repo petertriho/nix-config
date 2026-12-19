@@ -18,7 +18,6 @@ param(
         "SumatraPDF.SumatraPDF"
         "Valve.Steam"
         "VideoLAN.VLC"
-        "voidtools.Everything"
         "WinSCP.WinSCP"
         "WireGuard.WireGuard"
         "wez.wezterm"
