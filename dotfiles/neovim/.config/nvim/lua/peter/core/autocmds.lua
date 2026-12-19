@@ -220,16 +220,6 @@ set_augroups({
         {
             "FileType",
             {
-                pattern = "markdown",
-                callback = function()
-                    vim.opt_local.conceallevel = 2
-                end,
-                desc = "Set conceallevel for markdown",
-            },
-        },
-        {
-            "FileType",
-            {
                 pattern = "nvim-undotree",
                 callback = function()
                     vim.keymap.set("n", "q", function()

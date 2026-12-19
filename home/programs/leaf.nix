@@ -19,8 +19,8 @@ let
   dark = config.stylix.polarity == "dark";
 
   # Leaf colors code tokens only with syntect's built-in themes, so `syntax` follows the polarity
-  # instead of the palette. Keys follow the roles in upstream gruvbox.toml. Headings, bullets,
-  # rules, tables, links, and inline code match tokyonight's render-markdown colors in nvim.
+  # instead of the palette. Keys follow the roles in upstream gruvbox.toml. Headings, rules,
+  # table borders, and inline code match tokyonight's Markdown colors in nvim.
   theme = {
     base = if dark then "ocean" else "arctic";
     syntax = if dark then "base16-ocean.dark" else "base16-ocean.light";

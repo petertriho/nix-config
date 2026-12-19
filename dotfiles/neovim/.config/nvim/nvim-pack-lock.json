@@ -227,10 +227,6 @@
       "rev": "1f2d24cba52d2cd6ab48a99a8a62df7e67a9cb69",
       "src": "https://github.com/stevearc/quicker.nvim"
     },
-    "render-markdown.nvim": {
-      "rev": "d0eec75532054052517b493f70d9e804fb40a35c",
-      "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
-    },
     "schema-companion.nvim": {
       "rev": "a08284dc0c0715c8e0a6d70979e5f8885614f4ea",
       "src": "https://github.com/cenk1cenk2/schema-companion.nvim"
@@ -274,6 +270,10 @@
     "tokyonight.nvim": {
       "rev": "590951094a8f0b422b17c45788500fd719de86aa",
       "src": "https://github.com/folke/tokyonight.nvim"
+    },
+    "touchup.nvim": {
+      "rev": "6de2316db0c2cda0bd0e69e021b4aaf8af6e5363",
+      "src": "https://github.com/noisesfromspace/touchup.nvim"
     },
     "ts-error-translator.nvim": {
       "rev": "558abff11b9e8f4cefc0de09df780c56841c7a4b",
