@@ -3,7 +3,7 @@
   stylix.targets = {
     alacritty = {
       enable = true;
-      fonts.override.sizes.terminal = 10;
+      fonts.override.sizes.terminal = 11;
     };
     fuzzel = {
       enable = true;
