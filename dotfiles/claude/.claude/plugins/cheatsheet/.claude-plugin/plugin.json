@@ -1,0 +1,9 @@
+{
+  "name": "cheatsheet",
+  "version": "0.1.0",
+  "description": "A pane with a cheat sheet of the key bindings that are in effect.",
+  "author": {
+    "name": "Peter Tri Ho"
+  },
+  "types": "./types/index.d.ts"
+}
