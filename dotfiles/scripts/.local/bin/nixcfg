@@ -31,6 +31,7 @@ SKIP_PACKAGES=(
     "keymods"
     "tmux-plugins.palette"
     "vim-custom"
+    "vulnscan"
 )
 
 # Packages that use stable versioning (updated with --version=stable)
