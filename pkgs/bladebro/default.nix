@@ -13,22 +13,22 @@ let
   assets = {
     x86_64-linux = {
       url = "https://github.com/dondai44423/bladebro/releases/download/v${version}/bladebro-linux-x64";
-      hash = "sha256-lAFVwwwfmjYbPuqOPthUzHJ30ZqnO+lqRmHOrb4xMjA=";
+      hash = "sha256-lPxTLjPPSaEuEfQoVRd5b+kV5ecal1egNF++wciHLjE=";
     };
     aarch64-linux = {
       url = "https://github.com/dondai44423/bladebro/releases/download/v${version}/bladebro-linux-arm64";
-      hash = "sha256-GD0+khgk2hL5rFfupo6AZp3r38VspSuYfK5YNVkpvn4=";
+      hash = "sha256-1GPs1oIbGNApmlHkvzQ4Gdy5NyEBcDVsdGYTJp3Gl84=";
     };
     aarch64-darwin = {
       url = "https://github.com/dondai44423/bladebro/releases/download/v${version}/bladebro-darwin-arm64";
-      hash = "sha256-kUArZK7AqpQSd9gmASP3Tg3GQN/oIUH+6VJU9z8fAUA=";
+      hash = "sha256-/1K+0RVl6CB0Tj2GNe4HiBSkFdwXhjIocZgKgHGjNXY=";
     };
     x86_64-darwin = {
       url = "https://github.com/dondai44423/bladebro/releases/download/v${version}/bladebro-darwin-x64";
-      hash = "sha256-ajtHfnNkvA6hvEMIlkY05Ky8rr10sovu30NXQQ2BYUE=";
+      hash = "sha256-eliEwOkul8aZipeWImGsRudy3X4gykSiu9TR+5/DXCg=";
     };
   };
-  version = "4.9.2";
+  version = "4.9.3";
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "bladebro";
