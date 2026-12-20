@@ -165,6 +165,10 @@
       );
 
       checks.x86_64-linux = {
+        claude-keybindings = import ./modules/home-manager/programs/claude-code-keybindings-test.nix {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          homeConfig = self.nixosConfigurations.AMD-PC.config.home-manager.users.peter;
+        };
         t480-encryption = nixpkgs.legacyPackages.x86_64-linux.testers.runNixOSTest ./systems/nixos/T480/encryption-test.nix;
         t480-secure-boot = nixpkgs.legacyPackages.x86_64-linux.testers.runNixOSTest {
           imports = [ ./systems/nixos/T480/secure-boot-test.nix ];

@@ -42,10 +42,74 @@ let
   };
 
   planModeHook = "block-enter-plan-mode";
+
+  # These contexts stay active behind other contexts, for example `Scroll` behind
+  # a focused `Pane`. The later block then wins, so they come first, as in the
+  # defaults of Claude Code.
+  backgroundContexts = [
+    "Global"
+    "Chat"
+    "Task"
+    "Scroll"
+  ];
+  keybindingContexts =
+    lib.filter (context: cfg.keybindings ? ${context}) backgroundContexts
+    ++ lib.subtractLists backgroundContexts (lib.attrNames cfg.keybindings);
+
+  keybindingsFile = (pkgs.formats.json { }).generate "claude-code-keybindings.json" {
+    "$schema" = "https://www.schemastore.org/claude-code-keybindings.json";
+    "$docs" = "https://code.claude.com/docs/en/keybindings";
+    bindings = map (context: {
+      inherit context;
+      bindings = cfg.keybindings.${context};
+    }) keybindingContexts;
+  };
+
+  # `bindings` is an array of one block per context, and a plain merge would
+  # replace it. This merge removes the declared keys from the blocks in the file
+  # and adds the declared blocks at the end, because a later entry wins.
+  mergeKeybindings = ''
+    ($dynamic.bindings // []) as $blocks
+    | if ($blocks | type) != "array" then error("expected a bindings array") else
+        $dynamic * $static
+        | .bindings = [
+            $blocks[]
+            | .context as $context
+            | [$static.bindings[] | select(.context == $context) | .bindings | keys[]] as $declared
+            | if $declared == [] then .
+              else
+                .bindings |= with_entries(select(.key as $key | $declared | index($key) | not))
+                | select(.bindings != {})
+              end
+          ] + $static.bindings
+      end
+  '';
 in
 {
-  options.programs.claude-code.cliProxyApi.enable =
-    lib.mkEnableOption "Claude Code routing through the local CLIProxyAPI";
+  options.programs.claude-code = {
+    cliProxyApi.enable = lib.mkEnableOption "Claude Code routing through the local CLIProxyAPI";
+
+    keybindings = lib.mkOption {
+      type = with lib.types; attrsOf (attrsOf (nullOr str));
+      default = { };
+      example = lib.literalExpression ''
+        {
+          Chat = {
+            "ctrl+e" = "chat:externalEditor";
+            "ctrl+g" = null;
+          };
+        }
+      '';
+      description = ''
+        Key bindings for each context that activation merges into the writable
+        {file}`keybindings.json` of Claude Code. Declared keys win, and `null`
+        unbinds a key. Undeclared keys stay, so other programs can still add
+        their own. Removing a declaration does not remove the key from the
+        file. Activation fails, and leaves the file unchanged, if the file is
+        not valid.
+      '';
+    };
+  };
 
   config = lib.mkIf cfg.enable {
     programs.claude-code = {
@@ -104,6 +168,26 @@ in
         ];
       };
 
+      # Page keys as in Pi. `Scroll` is the conversation and the transcript.
+      # `Pane` is `/diff` and the plugin panes. The keys need a terminal that
+      # sends extended key codes, such as Ghostty, or tmux with
+      # `extended-keys on`. Orca adds its own `ctrl+alt+g` entry to the file at
+      # runtime.
+      keybindings = {
+        Scroll = {
+          "ctrl+alt+u" = "scroll:pageUp";
+          "ctrl+alt+d" = "scroll:pageDown";
+          pageup = null;
+          pagedown = null;
+        };
+        Pane = {
+          "ctrl+alt+u" = "pane:pageUp";
+          "ctrl+alt+d" = "pane:pageDown";
+          pageup = null;
+          pagedown = null;
+        };
+      };
+
       # Block model-initiated plan mode. Custom planning skills (e.g. `planner`)
       # own their own interview-and-write workflow, and Claude Code's built-in
       # plan mode hijacks it: it is read-only, so it blocks the skill's Write, and
@@ -122,6 +206,16 @@ in
 
     home = {
       packages = [ pkgs.llm-agents.claude-agent-acp ];
+
+      activation.claudeCodeKeybindings = lib.mkIf (cfg.keybindings != { }) (
+        lib.hm.dag.entryAfter [ "linkGeneration" ] (
+          config.lib.meta.mkMutableJsonConfig {
+            path = "${cfg.configDir}/keybindings.json";
+            staticSettings = keybindingsFile;
+            jqOperation = mergeKeybindings;
+          }
+        )
+      );
 
       file = {
         # Selected by `theme` in the settings. The ANSI base keeps text in the
