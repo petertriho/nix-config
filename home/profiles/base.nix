@@ -10,7 +10,6 @@
     outputs.homeManagerModules.helpers
     outputs.homeManagerModules.programs
     ../programs/ai
-    ../programs/ai/cli-proxy-api.nix
     ../programs/cli/fish.nix
     ../programs/cli/leaf.nix
     ../programs/cli/rbw.nix
