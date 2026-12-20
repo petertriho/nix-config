@@ -8,14 +8,14 @@
   imports = [
     ./base.nix
     inputs.vicinae.homeManagerModules.default
-    ../programs/stylix-desktop.nix
-    ../programs/alacritty.nix
-    ../programs/ghostty.nix
-    ../programs/wayland-common.nix
-    ../programs/niri.nix
-    ../programs/quickshell.nix
-    ../programs/ripgrep-all.nix
-    ../programs/vicinae.nix
+    ../programs/desktop/stylix-desktop.nix
+    ../programs/desktop/alacritty.nix
+    ../programs/desktop/ghostty.nix
+    ../programs/desktop/wayland-common.nix
+    ../programs/desktop/niri.nix
+    ../programs/desktop/quickshell.nix
+    ../programs/cli/ripgrep-all.nix
+    ../programs/desktop/vicinae.nix
   ];
 
   home.packages = with pkgs; [

@@ -259,7 +259,7 @@
         );
       in
       grcFunctions;
-    interactiveShellInit = builtins.readFile ../../dotfiles/fish/.config/fish/config.fish;
+    interactiveShellInit = builtins.readFile ../../../dotfiles/fish/.config/fish/config.fish;
   };
 
   home.packages = with pkgs; [
@@ -277,12 +277,12 @@
       lib.nameValuePair "fish/conf.d/${name}" {
         source = config.lib.meta.mkDotfilesSymlink "fish/.config/fish/conf.d/${name}";
       }
-    ) (builtins.readDir ../../dotfiles/fish/.config/fish/conf.d)
+    ) (builtins.readDir ../../../dotfiles/fish/.config/fish/conf.d)
     // lib.mapAttrs' (
       name: _:
       lib.nameValuePair "fish/functions/${name}" {
         source = config.lib.meta.mkDotfilesSymlink "fish/.config/fish/functions/${name}";
       }
-    ) (builtins.readDir ../../dotfiles/fish/.config/fish/functions);
+    ) (builtins.readDir ../../../dotfiles/fish/.config/fish/functions);
   programs.man.generateCaches = false; # disabled due to slow builds
 }

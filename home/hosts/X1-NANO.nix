@@ -6,7 +6,7 @@
 {
   imports = [
     ../profiles/desktop.nix
-    ../programs/intel-gpu.nix
+    ../programs/desktop/intel-gpu.nix
   ];
   programs = {
     claude-code = {

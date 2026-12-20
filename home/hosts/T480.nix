@@ -1,8 +1,8 @@
 { pkgs, ... }: {
   imports = [
     ../profiles/desktop.nix
-    ../programs/easyeffects.nix
-    ../programs/intel-gpu.nix
+    ../programs/desktop/easyeffects.nix
+    ../programs/desktop/intel-gpu.nix
   ];
   home.packages = with pkgs; [
     cura-appimage

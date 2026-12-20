@@ -17,7 +17,7 @@ in
   imports = [
     inputs.lg-buddy.homeManagerModules.default
     ../profiles/desktop.nix
-    ../programs/gaming.nix
+    ../programs/desktop/gaming.nix
   ];
   home = {
     packages = with pkgs; [

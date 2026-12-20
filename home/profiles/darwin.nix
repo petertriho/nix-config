@@ -2,10 +2,10 @@
 {
   imports = [
     ./base.nix
-    # ../programs/alacritty.nix
-    ../programs/ghostty.nix
-    # ../programs/colima.nix
-    # ../programs/wezterm.nix
+    # ../programs/desktop/alacritty.nix
+    ../programs/desktop/ghostty.nix
+    # ../programs/dev/colima.nix
+    # ../programs/desktop/wezterm.nix
   ];
 
   home.file.".hushlogin".text = "";

@@ -270,11 +270,11 @@ in
   #   lib.nameValuePair "opencode/agents/${name}" {
   #     source = config.lib.meta.mkDotfilesSymlink "opencode/.config/opencode/agents/${name}";
   #   }
-  # ) (builtins.readDir ../../dotfiles/opencode/.config/opencode/agents)
+  # ) (builtins.readDir ../../../dotfiles/opencode/.config/opencode/agents)
   # // lib.mapAttrs' (
   #   name: _:
   #   lib.nameValuePair "opencode/skills/${name}" {
   #     source = config.lib.meta.mkDotfilesSymlink "opencode/.config/opencode/skills/${name}";
   #   }
-  # ) (builtins.readDir ../../dotfiles/opencode/.config/opencode/skills);
+  # ) (builtins.readDir ../../../dotfiles/opencode/.config/opencode/skills);
 }

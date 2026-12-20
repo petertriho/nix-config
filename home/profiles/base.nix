@@ -9,22 +9,22 @@
   imports = [
     outputs.homeManagerModules.helpers
     outputs.homeManagerModules.programs
-    ../programs/stylix.nix
-    ../programs/ai.nix
-    ../programs/cli-proxy-api.nix
-    ../programs/devops.nix
-    ../programs/direnv.nix
-    ../programs/fish.nix
-    ../programs/git.nix
-    ../programs/leaf.nix
-    ../programs/neovim.nix
-    ../programs/rbw.nix
-    ../programs/scripts.nix
-    ../programs/starship.nix
-    ../programs/tmux.nix
-    ../programs/tools.nix
-    ../programs/vulnscan.nix
-    ../programs/yazi.nix
+    ../programs/ai
+    ../programs/ai/cli-proxy-api.nix
+    ../programs/cli/fish.nix
+    ../programs/cli/leaf.nix
+    ../programs/cli/rbw.nix
+    ../programs/cli/scripts.nix
+    ../programs/cli/starship.nix
+    ../programs/cli/stylix.nix
+    ../programs/cli/tmux.nix
+    ../programs/cli/tools.nix
+    ../programs/cli/vulnscan.nix
+    ../programs/cli/yazi.nix
+    ../programs/dev/devops.nix
+    ../programs/dev/direnv.nix
+    ../programs/dev/git.nix
+    ../programs/dev/neovim.nix
   ];
 
   home = {

@@ -32,7 +32,7 @@ in
         %hidden stylix_blue="${colors.base0D}"
         %hidden stylix_magenta="${colors.base0E}"
 
-        ${builtins.readFile ../../dotfiles/tmux/.tmux/stylix.tmux}
+        ${builtins.readFile ../../../dotfiles/tmux/.tmux/stylix.tmux}
       '';
       ".tmux/copy-mode-vi.tmux".source = config.lib.meta.mkDotfilesSymlink "tmux/.tmux/copy-mode-vi.tmux";
       # The palette plugin reads this file each time it opens, so edits apply without a switch.
@@ -139,7 +139,7 @@ in
           lib.mapAttrsToList (cmd: icon: "#{==:#{E:@auto_name_cmd},${cmd}},${icon} ") icons
         );
       in
-      builtins.readFile ../../dotfiles/tmux/.tmux.conf
+      builtins.readFile ../../../dotfiles/tmux/.tmux.conf
       # tmux
       + ''
         setw -g automatic-rename on
