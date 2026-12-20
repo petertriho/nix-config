@@ -97,14 +97,10 @@ function detect_system() {
     esac
 
     if [[ $OSTYPE == "linux-gnu"* ]]; then
-        if grep -q "Ubuntu" /etc/os-release 2> /dev/null; then
-            OS="ubuntu"
-        elif grep -q "Debian" /etc/os-release 2> /dev/null; then
-            OS="debian"
-        elif grep -q "NixOS" /etc/os-release 2> /dev/null; then
+        if grep -q "NixOS" /etc/os-release 2> /dev/null; then
             OS="nixos"
         else
-            log_error "Unsupported Linux distribution. Only Ubuntu, Debian, and NixOS are supported."
+            log_error "Unsupported Linux distribution. Only NixOS is supported."
             exit 1
         fi
     elif [[ $OSTYPE == "darwin"* ]]; then
@@ -145,9 +141,6 @@ function jq_query() {
 
 function activation_platform() {
     case "$OS" in
-        ubuntu | debian)
-            echo "home-manager"
-            ;;
         darwin)
             echo "darwin"
             ;;
@@ -345,19 +338,14 @@ function migrate_wsl_bin() {
     log_success "Migrated /bin (old directories are kept in /root/old-bin.*)"
 }
 
-# Install git on Debian/Ubuntu systems
+# Install git on NixOS
 function install_git() {
     if command_exists git; then
         log_info "Git is already installed"
         return 0
     fi
 
-    if [[ $OS == "ubuntu" || $OS == "debian" ]]; then
-        log_info "Installing git on $OS..."
-        sudo apt-get update
-        sudo apt-get install -y git
-        log_success "Git installed successfully"
-    elif [[ $OS == "nixos" ]]; then
+    if [[ $OS == "nixos" ]]; then
         log_info "Installing git on NixOS..."
         nix profile install nixpkgs#git
         log_success "Git installed successfully"
@@ -407,13 +395,6 @@ function activate_selected_target() {
     log_info "Activating $SELECTED_TARGET_NAME with $SELECTED_KIND ($SELECTED_FLAKE_TARGET)..."
 
     case "$SELECTED_KIND" in
-        home-manager)
-            if command_exists home-manager; then
-                home-manager switch --flake "$flake_ref" --accept-flake-config
-            else
-                nix run home-manager/master -- switch --flake "$flake_ref" --accept-flake-config
-            fi
-            ;;
         darwin-rebuild)
             sudo nix run nix-darwin/master -- darwin-rebuild switch --flake "$flake_ref" --accept-flake-config
             ;;

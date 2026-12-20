@@ -7,7 +7,7 @@
 ╚═╝  ╚═══╝╚═╝╚═╝  ╚═╝      ╚═════╝ ╚═════╝ ╚═╝  ╚═══╝╚═╝     ╚═╝ ╚═════╝
 ```
 
-Personal Nix configuration for macOS, Linux (Debian-based), and NixOS systems.
+Personal Nix configuration for macOS and NixOS systems.
 
 ## Quick Start
 

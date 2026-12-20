@@ -163,14 +163,10 @@ function detect_system() {
     esac
 
     if [[ $OSTYPE == "linux-gnu"* ]]; then
-        if grep -q "Ubuntu" /etc/os-release 2> /dev/null; then
-            OS="ubuntu"
-        elif grep -q "Debian" /etc/os-release 2> /dev/null; then
-            OS="debian"
-        elif grep -q "NixOS" /etc/os-release 2> /dev/null; then
+        if grep -q "NixOS" /etc/os-release 2> /dev/null; then
             OS="nixos"
         else
-            echo_error "Unsupported Linux distribution. Only Ubuntu, Debian, and NixOS are supported."
+            echo_error "Unsupported Linux distribution. Only NixOS is supported."
             exit 1
         fi
     elif [[ $OSTYPE == "darwin"* ]]; then
@@ -193,9 +189,6 @@ function jq_query() {
 
 function activation_platform() {
     case "$OS" in
-        ubuntu | debian)
-            echo "home-manager"
-            ;;
         darwin)
             echo "darwin"
             ;;
@@ -358,9 +351,6 @@ function activate_selected_target() {
     echo_info "Activating $SELECTED_TARGET_NAME with $SELECTED_KIND ($SELECTED_FLAKE_TARGET)..."
 
     case "$SELECTED_KIND" in
-        home-manager)
-            home-manager switch --flake "$flake_ref" --accept-flake-config
-            ;;
         darwin-rebuild)
             sudo darwin-rebuild switch --flake "$flake_ref"
             ;;

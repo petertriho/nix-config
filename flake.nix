@@ -70,7 +70,6 @@
       nixpkgs,
       nixos-wsl,
       nix-darwin,
-      home-manager,
       ...
     }:
     let
@@ -101,23 +100,6 @@
           host.systemModule
         ];
       };
-
-      getHomeConfiguration =
-        host:
-        home-manager.lib.homeManagerConfiguration {
-          pkgs = packageSets.pkgsFor host.system;
-          extraSpecialArgs = {
-            inherit
-              inputs
-              outputs
-              host
-              ;
-            inherit (host) user homePath;
-          };
-          modules = [
-            host.homeModule
-          ];
-        };
     in
     {
       inherit packageSets;
@@ -141,10 +123,6 @@
       darwinConfigurations = lib.mapAttrs (
         _: host: nix-darwin.lib.darwinSystem (getSystemConfiguration host)
       ) (hostsForOutput "darwinConfigurations");
-
-      homeConfigurations = lib.mapAttrs (_: host: getHomeConfiguration host) (
-        hostsForOutput "homeConfigurations"
-      );
 
       checks.x86_64-linux = {
         claude-keybindings = import ./modules/home-manager/programs/claude-code-keybindings-test.nix {

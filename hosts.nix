@@ -7,14 +7,6 @@
     user = "peter";
   };
 
-  MBP15-I7 = {
-    platform = "nixos";
-    system = "x86_64-linux";
-    systemModule = ./systems/nixos/MBP15-I7;
-    homeModule = ./home/hosts/MBP15-I7.nix;
-    user = "peter";
-  };
-
   T480 = {
     platform = "nixos";
     system = "x86_64-linux";
@@ -45,13 +37,5 @@
     systemModule = ./systems/darwin/MBP14-M1.nix;
     homeModule = ./home/hosts/MBP14-M1.nix;
     user = "peter";
-  };
-
-  droid = {
-    platform = "home-manager";
-    system = "aarch64-linux";
-    homeModule = ./home/hosts/droid.nix;
-    user = "droid";
-    homePath = "/home/droid";
   };
 }

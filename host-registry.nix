@@ -32,20 +32,6 @@ let
         requiresSudo = true;
       };
     };
-
-    home-manager = {
-      required = [
-        "platform"
-        "system"
-        "homeModule"
-        "user"
-      ];
-      outputs.collection = "homeConfigurations";
-      activation = {
-        kind = "home-manager";
-        requiresSudo = false;
-      };
-    };
   };
 
   supportedPlatforms = builtins.attrNames platforms;
