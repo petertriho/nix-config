@@ -30,7 +30,6 @@ let
     pkgs:
     import ./default.nix {
       inherit pkgs inputs;
-      stablePkgs = stableFor pkgs.stdenv.hostPlatform.system;
     };
 
   customPluginPackages = pkgs: {

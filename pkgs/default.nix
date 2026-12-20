@@ -1,6 +1,5 @@
 {
   pkgs ? import <nixpkgs> { },
-  stablePkgs,
   inputs,
   ...
 }:
@@ -17,9 +16,6 @@ with pkgs;
   figlet-fonts = callPackage ./figlet-fonts { };
   hallmark = callPackage ./hallmark { };
   keymods = callPackage ./keymods { };
-  kubectl-prof = callPackage ./kubectl-prof {
-    buildGoModule = stablePkgs.buildGo126Module;
-  };
   impeccable = callPackage ./impeccable { };
   mddog = callPackage ./mddog { };
   modern-web-guidance = callPackage ./modern-web-guidance { };

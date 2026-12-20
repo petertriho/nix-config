@@ -51,21 +51,15 @@ in
   home = {
     packages = with pkgs; [
       brightnessctl
-      cliphist
-      grim
       libnotify
-      pamixer
       playerctl
       qt5.qtwayland
       qt6.qtwayland
-      slurp
       wl-clipboard-rs
       xdg-terminal-exec
     ];
     sessionVariables.NIXOS_OZONE_WL = "1";
   };
-
-  programs.fuzzel.enable = true;
 
   programs.hyprlock = {
     enable = true;

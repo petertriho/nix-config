@@ -299,7 +299,7 @@ Singleton {
             // nf-md-harddisk
             "\u{f02ca}": ["gnome-disks"],
             // nf-fa-file_pdf_o
-            "\u{f1c1}": ["org.pwmt.zathura", "org.gnome.Evince"],
+            "\u{f1c1}": ["org.pwmt.zathura"],
             // nf-md-image
             "\u{f02e9}": ["org.gnome.Loupe"],
             // nf-linux-libreoffice. LibreOffice dialogs, such as the Base

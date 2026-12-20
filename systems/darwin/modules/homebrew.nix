@@ -69,7 +69,6 @@ in
       "font-iosevka-term-nerd-font"
       "font-jetbrains-mono-nerd-font"
       "ghostty"
-      "glide"
       "google-chrome"
       "helium-browser"
       "iina"
@@ -84,6 +83,7 @@ in
       "stablyai/orca/orca"
       "steipete/tap/codexbar"
       "thaw"
+      "vorssaint"
       # "TabularisDB/tabularis/tabularis"
       # "aionui"
       # "airbuddy"
@@ -92,6 +92,7 @@ in
       # "appcleaner"
       # "badgeify"
       # "bartender"
+      # "battery"
       # "betterdisplay"
       # "cursorsense"
       # "doll"
@@ -113,22 +114,7 @@ in
       # "vlc"
       # "wezterm"
       # "wooshy"
-    ]
-    ++ (
-      if pkgs.stdenv.hostPlatform.isAarch64 then
-        [
-          #   "battery"
-          "vorssaint"
-        ]
-      else
-        [
-          "aldente"
-          "appcleaner"
-          "keepingyouawake"
-          "keyboardcleantool"
-          "notunes"
-        ]
-    );
+    ];
   };
 
   environment = {

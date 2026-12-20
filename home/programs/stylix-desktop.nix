@@ -5,10 +5,6 @@
       enable = true;
       fonts.override.sizes.terminal = 11;
     };
-    fuzzel = {
-      enable = true;
-      icons.enable = false;
-    };
     gtk = {
       enable = true;
       flatpakSupport.enable = false;

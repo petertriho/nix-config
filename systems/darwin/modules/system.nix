@@ -1,8 +1,4 @@
 { config, lib, ... }:
-let
-  # Use true for Glide or false for AeroSpace, then rebuild to apply the shortcuts.
-  enableGlideSpaceShortcuts = false;
-in
 {
   system = {
     activationScripts.postActivation.text = lib.mkAfter ''
@@ -51,7 +47,7 @@ in
         };
         # Alt+P/N are global and can intercept Option+P/N text composition.
         "79" = {
-          enabled = enableGlideSpaceShortcuts;
+          enabled = false;
           value = {
             type = "standard";
             parameters = [
@@ -63,7 +59,7 @@ in
         };
         "80".enabled = true;
         "81" = {
-          enabled = enableGlideSpaceShortcuts;
+          enabled = false;
           value = {
             type = "standard";
             parameters = [
@@ -76,7 +72,7 @@ in
         "82".enabled = true;
         # Alt+1 through Alt+9 select Spaces 1–9; Alt+0 selects Space 10.
         "118" = {
-          enabled = enableGlideSpaceShortcuts;
+          enabled = false;
           value = {
             type = "standard";
             parameters = [
@@ -87,7 +83,7 @@ in
           };
         };
         "119" = {
-          enabled = enableGlideSpaceShortcuts;
+          enabled = false;
           value = {
             type = "standard";
             parameters = [
@@ -98,7 +94,7 @@ in
           };
         };
         "120" = {
-          enabled = enableGlideSpaceShortcuts;
+          enabled = false;
           value = {
             type = "standard";
             parameters = [
@@ -109,7 +105,7 @@ in
           };
         };
         "121" = {
-          enabled = enableGlideSpaceShortcuts;
+          enabled = false;
           value = {
             type = "standard";
             parameters = [
@@ -120,7 +116,7 @@ in
           };
         };
         "122" = {
-          enabled = enableGlideSpaceShortcuts;
+          enabled = false;
           value = {
             type = "standard";
             parameters = [
@@ -131,7 +127,7 @@ in
           };
         };
         "123" = {
-          enabled = enableGlideSpaceShortcuts;
+          enabled = false;
           value = {
             type = "standard";
             parameters = [
@@ -142,7 +138,7 @@ in
           };
         };
         "124" = {
-          enabled = enableGlideSpaceShortcuts;
+          enabled = false;
           value = {
             type = "standard";
             parameters = [
@@ -153,7 +149,7 @@ in
           };
         };
         "125" = {
-          enabled = enableGlideSpaceShortcuts;
+          enabled = false;
           value = {
             type = "standard";
             parameters = [
@@ -164,7 +160,7 @@ in
           };
         };
         "126" = {
-          enabled = enableGlideSpaceShortcuts;
+          enabled = false;
           value = {
             type = "standard";
             parameters = [
@@ -175,7 +171,7 @@ in
           };
         };
         "127" = {
-          enabled = enableGlideSpaceShortcuts;
+          enabled = false;
           value = {
             type = "standard";
             parameters = [

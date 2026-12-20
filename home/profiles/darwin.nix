@@ -18,6 +18,5 @@
 
   xdg.configFile = {
     "aerospace".source = config.lib.meta.mkDotfilesSymlink "aerospace/.config/aerospace";
-    "glide".source = config.lib.meta.mkDotfilesSymlink "glide/.config/glide";
   };
 }

@@ -12,7 +12,6 @@
     ../programs/stylix.nix
     ../programs/ai.nix
     ../programs/cli-proxy-api.nix
-    ../programs/data.nix
     ../programs/devops.nix
     ../programs/direnv.nix
     ../programs/fish.nix

@@ -22,7 +22,6 @@ in
     # glow # markdown viewer
     gnumake # GNU Make
     go-grip # markdown preview
-    grex # regex generator
     parallel # run jobs in parallel
     pokemon-colorscripts # colorful scripts for Pokémon games
     # httpie # user-friendly HTTP client
@@ -38,7 +37,6 @@ in
     # navi # interactive cheatsheet tool
     nix-auth # nix auth for providers (e.g. GitHub)
     nix-update # update Nix packages
-    nurl # generate nix fetcher calls
     openssl # for generating certificates
     poppler-utils # PDF utilities (pdftotext, pdfinfo, etc.)
     # python3Packages.pipdeptree # view installed Python packages as a tree
@@ -51,12 +49,28 @@ in
     unzip # unzip files
     update-nix-fetchgit # update fetchgit URLs in Nix files
     vhs # record terminal sessions as GIFs
-    watchexec # run commands when files change
     # unstable.witr # why is this running?
     wget # network downloader
     yq-go # YAML processor
     zip # zip files
     zoxide # smarter cd command
+
+    # data tools
+    # csvkit # command-line CSV toolkit
+    # csvlens # command-line CSV viewer and transformer
+    # duckdb # SQL OLAP db management system
+    # python3Packages.faker # fake data generation library
+    # fx # JSON viewer
+    # gron # make JSON greppable
+    # pgadmin4 # PostgreSQL administration and management GUI
+    # postgresql # PostgreSQL database server
+    # python3Packages.pgcli # PostgreSQL CLI with autocompletion
+    # rainfrog # Database TUI
+    # sqlit-tui # Database TUI
+    # sqlite # command-line SQLite client
+    # sqlite-web # web-based SQLite client
+    # tabiew # csv data viewer
+    # zsv # fast CSV command-line toolkit
   ];
 
   home.sessionVariables = {
