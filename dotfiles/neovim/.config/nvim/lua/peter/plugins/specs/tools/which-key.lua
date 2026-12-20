@@ -26,6 +26,8 @@ return {
                 { "<leader>8", hidden = true },
                 { "<leader>9", hidden = true },
                 { "<leader>0", hidden = true },
+                { "<leader>an", group = "notes" },
+                { "<leader>ay", group = "yank" },
                 { "<leader>b", group = "buffer" },
                 { "<leader>c", group = "code" },
                 { "<leader>g", group = "git" },

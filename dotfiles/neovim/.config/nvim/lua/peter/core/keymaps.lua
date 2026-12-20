@@ -216,31 +216,15 @@ keymap("n", "<leader>ip", function()
 end, { desc = "Put File" })
 
 -- AI prompt scratch files
--- Resolve /tmp so the root matches nvim's symlink-resolved buffer names
--- (on macOS /tmp -> /private/tmp), keeping the exclusion check below working.
-local ai_prompt_root = vim.fn.resolve("/tmp") .. "/ai-prompt"
-
-local function ensure_ai_prompt_root()
-    vim.fn.mkdir(ai_prompt_root, "p")
-end
-
-local function ai_prompt_today_dir()
-    return ai_prompt_root .. "/" .. os.date("%Y-%m-%d")
-end
+local ai_prompt = require("peter.core.ai_prompt")
+ai_prompt.setup()
 
 local function open_ai_prompt_split(path)
     vim.cmd("split " .. vim.fn.fnameescape(path))
 end
 
-local function new_ai_prompt_path(dir)
-    return dir .. "/" .. ("%s-%08x.md"):format(os.date("%H%M%S"), vim.fn.rand())
-end
-
-keymap("n", "<leader>an", function()
-    local dir = ai_prompt_today_dir()
-    vim.fn.mkdir(dir, "p")
-
-    local path = new_ai_prompt_path(dir)
+keymap("n", "<leader>ann", function()
+    local path = ai_prompt.new_path()
     if vim.fn.writefile({}, path) ~= 0 then
         vim.notify("Failed to create " .. path, vim.log.levels.ERROR)
         return
@@ -250,7 +234,7 @@ keymap("n", "<leader>an", function()
     open_ai_prompt_split(path)
 end, { desc = "AI Prompt New" })
 
-keymap("n", "<leader>aN", function()
+keymap("n", "<leader>anp", function()
     if not vim.g.ai_prompt_last_file then
         vim.notify("No AI prompt scratch file in this session", vim.log.levels.WARN)
         return
@@ -259,28 +243,25 @@ keymap("n", "<leader>aN", function()
     open_ai_prompt_split(vim.g.ai_prompt_last_file)
 end, { desc = "AI Prompt Previous" })
 
-keymap("n", "<leader>af", function()
-    ensure_ai_prompt_root()
-    require("snacks").picker.files({ cwd = ai_prompt_root, confirm = "edit_split" })
+keymap("n", "<leader>anf", function()
+    ai_prompt.ensure_root()
+    require("snacks").picker.files({ cwd = ai_prompt.root, confirm = "edit_split" })
 end, { desc = "AI Prompt Files" })
 
-keymap("n", "<leader>ag", function()
-    ensure_ai_prompt_root()
-    require("snacks").picker.grep({ cwd = ai_prompt_root, confirm = "edit_split" })
+keymap("n", "<leader>ang", function()
+    ai_prompt.ensure_root()
+    require("snacks").picker.grep({ cwd = ai_prompt.root, confirm = "edit_split" })
 end, { desc = "AI Prompt Grep" })
 
 -- Copy @-prefixed paths (for AI / sharing)
-keymap("n", "<leader>ap", function()
+keymap("n", "<leader>ayF", function()
     local paths = {}
     for _, bufnr in ipairs(vim.api.nvim_list_bufs()) do
         if vim.bo[bufnr].buflisted and vim.bo[bufnr].buftype == "" and vim.api.nvim_buf_is_loaded(bufnr) then
             local name = vim.api.nvim_buf_get_name(bufnr)
-            if name ~= "" then
-                local resolved = vim.uv.fs_realpath(name) or vim.fn.resolve(name)
-                if not vim.startswith(resolved, ai_prompt_root .. "/") then
-                    local rel = vim.fn.fnamemodify(name, ":.")
-                    table.insert(paths, "@" .. rel)
-                end
+            if name ~= "" and not ai_prompt.is_note(name) then
+                local rel = vim.fn.fnamemodify(name, ":.")
+                table.insert(paths, "@" .. rel)
             end
         end
     end
@@ -289,13 +270,13 @@ keymap("n", "<leader>ap", function()
     vim.notify("Copied: " .. #paths .. " buffer path(s)")
 end, { desc = "@all" })
 
-keymap("n", "<leader>ab", function()
+keymap("n", "<leader>ayf", function()
     local path = vim.fn.expand("%:.")
     vim.fn.setreg("+", "@" .. path)
     vim.notify("Copied: @" .. path)
 end, { desc = "@buffer" })
 
-keymap("x", "<leader>av", function()
+keymap("x", "<leader>ay", function()
     local path = vim.fn.expand("%:.")
     -- `'<`/`'>` are only set when visual mode is left, so read the live
     -- selection endpoints instead: `v` is the anchor, `.` is the cursor.
@@ -312,8 +293,7 @@ end, { desc = "@buffer#L1-2" })
 keymap("n", "<leader>as", function()
     local processes = { "claude", "opencode", "pi" }
     local bufnr = vim.api.nvim_get_current_buf()
-    local buffer_path = vim.api.nvim_buf_get_name(bufnr)
-    local is_ai_prompt_buffer = buffer_path ~= "" and vim.startswith(vim.fn.resolve(buffer_path), ai_prompt_root .. "/")
+    local is_ai_prompt_buffer = ai_prompt.is_note(vim.api.nvim_buf_get_name(bufnr))
     local content = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
 
     if content == "" then

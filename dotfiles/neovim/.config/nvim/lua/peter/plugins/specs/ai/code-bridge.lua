@@ -22,27 +22,34 @@ return {
         "CodeBridgeResumePrompt",
     },
     keys = {
-        -- send context via tmux
-        { "<leader>at", "<CMD>CodeBridgeTmux<CR>", mode = "n", desc = "Send file" },
-        { "<leader>at", ":CodeBridgeTmux<CR>", mode = "v", desc = "Send selection" },
-        { "<leader>aa", "<CMD>CodeBridgeTmuxAll<CR>", mode = "n", desc = "Send all buffers" },
-        { "<leader>aa", ":CodeBridgeTmuxAll<CR>", mode = "v", desc = "Send all buffers" },
+        -- Send context via tmux. Uppercase is the wider or staged variant.
+        { "<leader>af", "<CMD>CodeBridgeTmux<CR>", mode = "n", desc = "Send file" },
+        { "<leader>af", ":CodeBridgeTmux<CR>", mode = "v", desc = "Send selection" },
+        { "<leader>aF", "<CMD>CodeBridgeTmuxAll<CR>", mode = "n", desc = "Send all buffers" },
+        { "<leader>aF", ":CodeBridgeTmuxAll<CR>", mode = "v", desc = "Send all buffers" },
+        { "<leader>ag", "<CMD>CodeBridgeTmuxDiff<CR>", desc = "Send git diff" },
+        { "<leader>aG", "<CMD>CodeBridgeTmuxDiffStaged<CR>", desc = "Send staged git diff" },
+        { "<leader>ad", "<CMD>CodeBridgeTmuxDiagnostics<CR>", desc = "Send diagnostics" },
+        { "<leader>aD", "<CMD>CodeBridgeTmuxDiagnosticsAll<CR>", desc = "Send all diagnostics" },
+        { "<leader>ae", "<CMD>CodeBridgeTmuxDiagnosticsErrors<CR>", desc = "Send errors" },
+        { "<leader>aE", "<CMD>CodeBridgeTmuxDiagnosticsErrorsAll<CR>", desc = "Send all errors" },
+        { "<leader>ar", "<CMD>CodeBridgeTmuxRecent<CR>", desc = "Send recent" },
+        -- edit the prompt before it is sent
         { "<leader>ai", "<CMD>CodeBridgeTmuxInteractive<CR>", mode = "n", desc = "Interactive prompt" },
         { "<leader>ai", ":CodeBridgeTmuxInteractive<CR>", mode = "v", desc = "Interactive prompt" },
-        { "<leader>aA", "<CMD>CodeBridgeTmuxAllInteractive<CR>", desc = "Interactive all buffers" },
-        { "<leader>ad", "<CMD>CodeBridgeTmuxDiff<CR>", desc = "Send diff" },
-        { "<leader>aD", "<CMD>CodeBridgeTmuxDiffStaged<CR>", desc = "Send staged diff" },
-        { "<leader>ar", "<CMD>CodeBridgeTmuxRecent<CR>", desc = "Send recent" },
+        { "<leader>aI", "<CMD>CodeBridgeTmuxAllInteractive<CR>", desc = "Interactive all buffers" },
         { "<leader>aR", "<CMD>CodeBridgeTmuxRecentInteractive<CR>", desc = "Interactive recent" },
-        { "<leader>ae", "<CMD>CodeBridgeTmuxDiagnostics<CR>", desc = "Send diagnostics" },
-        { "<leader>aE", "<CMD>CodeBridgeTmuxDiagnosticsAll<CR>", desc = "Send all diagnostics" },
-        { "<leader>ax", "<CMD>CodeBridgeTmuxDiagnosticsErrors<CR>", desc = "Send errors" },
-        { "<leader>aX", "<CMD>CodeBridgeTmuxDiagnosticsErrorsAll<CR>", desc = "Send all errors" },
+        {
+            "<leader>ah",
+            function()
+                require("peter.core.ai_prompt").resume()
+            end,
+            desc = "Prompt history",
+        },
         -- chat interface
         -- { "<leader>aq", "<CMD>CodeBridgeQuery<CR>", mode = "n", desc = "Query with context" },
         -- { "<leader>aq", ":CodeBridgeQuery<CR>", mode = "v", desc = "Query with context" },
         -- { "<leader>ac", "<CMD>CodeBridgeChat<CR>", desc = "Chat" },
-        -- { "<leader>ah", "<CMD>CodeBridgeHide<CR>", desc = "Hide chat" },
         -- { "<leader>as", "<CMD>CodeBridgeShow<CR>", desc = "Show chat" },
         -- { "<leader>aw", "<CMD>CodeBridgeWipe<CR>", desc = "Wipe chat" },
         -- { "<leader>ak", "<CMD>CodeBridgeCancelQuery<CR>", desc = "Cancel query" },
