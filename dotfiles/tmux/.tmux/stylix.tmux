@@ -35,17 +35,14 @@ set -g status-left "#[fg=${stylix_bg_darker},bg=${mode_colour},bold] ${mode_symb
 "#{?${datetime_visible}, 󰥔 %I:%M %p ,}"
 %hidden hostname_cap_bg="#{?${datetime_visible},${stylix_selection},${stylix_bg_alt}}"
 
-set -g status-right "#{agent_session_dots} #{agent_indicator} "\
-"#{?@agent_wizard_status,#{@agent_wizard_status} ,}"\
+set -g status-right "#{?@agent_wizard_status,#{@agent_wizard_status} ,}"\
 "#(gitmux -cfg $HOME/.gitmux.conf '#{pane_current_path}') "\
 "${status_datetime}"\
 "#[fg=${mode_colour},bg=${hostname_cap_bg}]#[fg=${stylix_bg_darker},bg=${mode_colour},bold] #h "
 
 # Window List
 # ----------------------------------------------------------------------------
-# Inactive windows keep #[default] so per-window window-status-style overrides
-# (set by agent-indicator) still colour them. * marks the current window and -
-# the last window, as in tmux's own #F flags.
+# * marks the current window and - the last window, as in tmux's own #F flags.
 %hidden window_flags="#{?window_active, *,}"\
 "#{?window_last_flag, -,}"\
 "#{?window_zoomed_flag, 󰊓,}"\
@@ -62,7 +59,7 @@ setw -g window-status-last-style "default"
 setw -g window-status-activity-style "fg=${stylix_fg_light}"
 setw -g window-status-bell-style "fg=${stylix_red}"
 
-setw -g window-status-format "#[default] #I #W${window_flags} "
+setw -g window-status-format " #I #W${window_flags} "
 setw -g window-status-current-format "#[fg=${stylix_selection},bg=${stylix_bg_alt}]"\
 "#[fg=${mode_colour},bg=${stylix_selection},bold] #I #W${window_flags} "\
 "#[fg=${stylix_selection},bg=${stylix_bg_alt},nobold]"
@@ -109,15 +106,3 @@ set -g menu-style "fg=${stylix_fg},bg=${stylix_bg_alt}"
 set -g menu-selected-style "fg=${stylix_blue},bg=${stylix_selection},bold"
 set -g menu-border-style "fg=${stylix_blue},bg=${stylix_bg_alt}"
 set -g menu-border-lines "rounded"
-
-# agent-indicator
-# ----------------------------------------------------------------------------
-set -g @agent-indicator-needs-input-window-title-bg "${stylix_yellow}"
-set -g @agent-indicator-needs-input-window-title-fg "${stylix_bg_darker}"
-set -g @agent-indicator-needs-input-border "${stylix_yellow}"
-set -g @agent-indicator-done-window-title-bg "${stylix_green}"
-set -g @agent-indicator-done-window-title-fg "${stylix_bg_darker}"
-set -g @agent-indicator-done-border "${stylix_green}"
-set -g @agent-indicator-session-dots-color "${stylix_comment}"
-set -g @agent-indicator-session-dots-active-color "${stylix_blue}"
-set -g @agent-indicator-session-dots-attention-color "${stylix_yellow}"

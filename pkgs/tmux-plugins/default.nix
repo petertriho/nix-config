@@ -9,7 +9,6 @@ let
   );
 in
 {
-  agent-indicator = callPackage ./agent-indicator { };
   agent-wizard = callPackage ./agent-wizard { };
   cheatsheet = callPackage ./cheatsheet { };
   easy-motion = callPackage ./easy-motion { inherit pkgs pythonInputs; };
