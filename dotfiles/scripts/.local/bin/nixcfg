@@ -40,8 +40,6 @@ STABLE_PACKAGES=(
     "codexbar"
     "donsetch"
     "modern-web-guidance"
-    "playwriter"
-    "pybetter"
     "strix"
 )
 

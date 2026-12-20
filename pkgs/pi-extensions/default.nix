@@ -9,7 +9,6 @@ let
   updateNpmLock = callPackage ./update-npm-lock.nix { };
 in
 {
-  omp-undo-redo = callPackage ./omp-undo-redo { };
   pi-blackhole = callPackage ./pi-blackhole {
     inherit stripNpmManifest updateNpmLock;
   };
@@ -23,15 +22,11 @@ in
     inherit stripNpmManifest updateNpmLock;
   };
   pine-of-glass = callPackage ./pine-of-glass { };
-  pi-vcc = callPackage ./pi-vcc { };
   pi-vimify = callPackage ./pi-vimify {
     inherit stripNpmManifest updateNpmLock;
   };
   rpiv-args = callPackage ./rpiv-args { inherit (rpiv-mono) src version; };
   rpiv-ask-user-question = callPackage ./rpiv-ask-user-question {
     inherit (rpiv-mono) src version;
-  };
-  rpiv-todo = callPackage ./rpiv-todo {
-    inherit (rpiv-mono) src version typebox;
   };
 }

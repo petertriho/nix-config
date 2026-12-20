@@ -15,10 +15,8 @@ let
   piExtensions =
     with pkgs.piExtensions;
     [
-      # omp-undo-redo
       rpiv-args
       rpiv-ask-user-question
-      # rpiv-todo
       pi-blackhole
       pi-cache-optimizer
       pi-codex-tools
@@ -28,7 +26,6 @@ let
     ]
     ++ lib.optional cfg.enablePiLens pi-lens
     ++ [
-      # pi-vcc
       (pine-of-glass.override { enableContextimate = false; })
     ];
   piPackageRoot = package: "${package}/lib/node_modules/${package.pname}";

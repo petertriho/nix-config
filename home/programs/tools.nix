@@ -34,7 +34,6 @@ in
     lstr # tree replacement
     # lynx # text-based web browser
     mddog # markdown viewer
-    # mermaid-ascii # render mermaid diagrams in terminal
     # mermaid-cli # render mermaid diagrams
     # navi # interactive cheatsheet tool
     nix-auth # nix auth for providers (e.g. GitHub)

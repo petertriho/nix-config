@@ -5,9 +5,6 @@
   ...
 }:
 let
-  mcpServerPackages = [
-    # pkgs.mcp-servers.context7-mcp
-  ];
   allowNixStore = action: {
     inherit action;
     resource = "/nix/store/**";
@@ -34,7 +31,6 @@ in
         strix
         # tokscale
       ]
-      ++ mcpServerPackages
       ++ llmAgents;
     file = {
       ".config/opencode/plugins/skills-sidebar".source =
@@ -287,27 +283,8 @@ in
       };
     };
     plannotator.enable = true;
-    playwriter.enable = false;
     portless.enable = true;
     rea.enable = lib.mkDefault false;
-    superpowers.enable = false;
-    taste-skill = {
-      enable = false;
-      skills = [
-        "taste-skill"
-        "gpt-tasteskill"
-        "image-to-code-skill"
-        "redesign-skill"
-        "soft-skill"
-        "output-skill"
-        "minimalist-skill"
-        "brutalist-skill"
-        "stitch-skill"
-        "imagegen-frontend-web"
-        "imagegen-frontend-mobile"
-        "brandkit"
-      ];
-    };
     terraform-skill.enable = false;
     write-better.enable = true;
   };

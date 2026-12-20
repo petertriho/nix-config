@@ -21,11 +21,8 @@
     ./paseo.nix
     ./pi.nix
     ./plannotator.nix
-    ./playwriter.nix
     ./portless.nix
     ./rea.nix
-    ./superpowers.nix
-    ./taste-skill.nix
     ./terraform-skill.nix
     ./vulnscan.nix
     ./write-better.nix
