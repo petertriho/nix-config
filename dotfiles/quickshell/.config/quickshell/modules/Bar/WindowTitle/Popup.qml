@@ -7,7 +7,7 @@ import "../workspaces"
 import "../workspaces/workspaceHelpers.js" as WorkspaceHelpers
 
 // Window menu of the title. An item focuses the window that the title shows,
-// runs the niri action of the matching key binding (home/programs/niri.nix)
+// runs the niri action of the matching key binding (home/programs/desktop/niri.nix)
 // and closes the menu.
 Column {
     id: root

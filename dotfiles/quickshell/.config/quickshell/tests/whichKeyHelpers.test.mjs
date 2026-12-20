@@ -2,7 +2,7 @@
 // Run from the quickshell directory: node --test tests/*.test.mjs
 //
 // fixtures/which-key-binds.json is a copy of the bind file that
-// home/programs/niri.nix writes. It does not follow later bind changes.
+// home/programs/desktop/niri.nix writes. It does not follow later bind changes.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -248,7 +248,7 @@ test("a layer without binds has no rows", () => {
 });
 
 test("hidden binds are not in the bind file", () => {
-  // home/programs/niri.nix leaves out binds with hotkey-overlay.hidden, so
+  // home/programs/desktop/niri.nix leaves out binds with hotkey-overlay.hidden, so
   // the helpers only skip broken entries.
   assert.deepEqual(
     plain(helpers.buildLayers([null, { key: "Mod+H" }, { action: {} }])),

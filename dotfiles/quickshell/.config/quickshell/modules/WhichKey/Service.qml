@@ -41,7 +41,7 @@ Singleton {
     readonly property var rows: WhichKeyHelpers.viewRows(root.view, root.layerName)
     readonly property bool shown: root.previewLayer !== "" || (root.modHeld && root.heldCount === 0 && root.idle)
 
-    // Written by home/programs/niri.nix.
+    // Written by home/programs/desktop/niri.nix.
     readonly property string bindsPath: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/niri/which-key-binds.json"
 
     // Shows a layer, for example "Mod+Shift", until hide() or the next Mod

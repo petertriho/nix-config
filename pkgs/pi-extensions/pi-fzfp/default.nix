@@ -23,7 +23,7 @@ stdenv.mkDerivation {
   # nothing, so a plain copy is sufficient and correct.
   #
   # At runtime it shells out to `fd` and `fzf`, discovered via a pure-filesystem
-  # PATH walk. Those binaries are provided globally by home/programs/tools.nix
+  # PATH walk. Those binaries are provided globally by home/programs/cli/tools.nix
   # (fd) and stylix.nix (fzf.enable) — intentionally NOT duplicated in pi's
   # extraPackages. If absent, pi-fzfp silently delegates to the built-in provider.
   #

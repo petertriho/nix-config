@@ -18,7 +18,7 @@
 # e.g. "rose-pine-moon" for themes/rose-pine-moon.toml.
 # Priority: --theme flag > LEAF_THEME > this setting > ocean
 # Default: ocean
-# home/programs/leaf.nix generates themes/stylix.toml from the stylix palette.
+# home/programs/cli/leaf.nix generates themes/stylix.toml from the stylix palette.
 theme = "stylix"
 
 # Custom theme example:

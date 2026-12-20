@@ -1,5 +1,5 @@
 // Rows of the which-key overlay. The input is the bind file that
-// home/programs/niri.nix writes:
+// home/programs/desktop/niri.nix writes:
 //   { binds: [{ key: "Mod+Shift+H", action, title }],
 //     groups: { "Mod+Alt": "monitor: focus" } }
 //
@@ -14,7 +14,7 @@
 const layerModifiers = ["Alt", "Ctrl", "Shift"];
 
 // niri modifier names, in lowercase. Super is Mod, because
-// home/programs/niri.nix allows no other mod key.
+// home/programs/desktop/niri.nix allows no other mod key.
 const modifierNames = {
   mod: "Mod",
   super: "Mod",

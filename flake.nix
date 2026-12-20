@@ -48,7 +48,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
-    # Source only. systems/nixos/modules/desktop-environment/niri.nix builds it.
+    # Source only. systems/nixos/desktop/niri.nix builds it.
     niri = {
       url = "github:niri-wm/niri";
       flake = false;

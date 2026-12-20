@@ -25,7 +25,7 @@ in
     };
   };
 
-  # The tmux plugin entry itself stays in home/programs/tmux.nix, where the
+  # The tmux plugin entry itself stays in home/programs/cli/tmux.nix, where the
   # plugin load order is set.
   config = lib.mkIf (cfg.enable && config.programs.tmux.enable) (
     lib.mkMerge [

@@ -23,7 +23,7 @@
     }
   ];
 
-  # Shared hypridle lives in home/programs/wayland-common.nix. Repeat its
+  # Shared hypridle lives in home/programs/desktop/wayland-common.nix. Repeat its
   # listeners here and add dim. No effect while active.
   services.hypridle.settings.listener = lib.mkForce [
     {

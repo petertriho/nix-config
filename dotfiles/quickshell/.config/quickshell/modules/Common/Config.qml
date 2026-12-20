@@ -5,7 +5,7 @@ import Quickshell
 
 // Shell configuration. Colors, fonts and the notification font sizes come from
 // the stylix theme file $XDG_CONFIG_HOME/stylix/quickshell-theme.qml (written by
-// home/programs/quickshell.nix). Each group has an inline component type, so
+// home/programs/desktop/quickshell.nix). Each group has an inline component type, so
 // that the linter resolves keys such as `Config.colors.base0D`.
 Singleton {
     id: root
@@ -222,7 +222,7 @@ Singleton {
         // The overlay shows when Mod was held this long with no key or
         // mouse button press.
         readonly property int delayMs: 500
-        // The keymods system service (systems/nixos/modules/desktop-environment/keymods.nix).
+        // The keymods system service (systems/nixos/desktop/keymods.nix).
         readonly property string socketPath: "/run/keymods.sock"
         // The first retry after a failed connection. Each failure doubles
         // the wait, up to reconnectMaxMs.

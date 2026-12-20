@@ -1,7 +1,7 @@
 # ============================================================================
 # Stylix Theme for tmux
 # ============================================================================
-# The stylix_* colour variables come from home/programs/tmux.nix.
+# The stylix_* colour variables come from home/programs/cli/tmux.nix.
 
 # Theme Colours
 # ----------------------------------------------------------------------------
