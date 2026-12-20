@@ -134,6 +134,25 @@ let
     "typescript"
   ];
 
+  mcpServersFor =
+    clientName:
+    lib.filterAttrs (
+      name: _: cfg.mcp.${name}.clients.${clientName}.enable or true
+    ) config.programs.mcp.servers;
+
+  # `programs.claude-code.mcpServers` takes the servers as they are. Normalize
+  # disabled flags and wrap file-backed environment variables here.
+  toClaudeCodeMcp =
+    name: server:
+    lib.hm.mcp.transformMcpServer {
+      inherit server;
+      extraTransforms = [
+        (lib.hm.mcp.wrapEnvFilesCommand { inherit pkgs name; })
+      ];
+    };
+
+  claudeCodeMcpServers = lib.mapAttrs toClaudeCodeMcp (mcpServersFor "claude-code");
+
   # OpenCode 2 MCP server shape: `command` holds the command and its
   # arguments, and only a disabled server sets `disabled`.
   toOpencodeMcp =
@@ -159,11 +178,7 @@ let
     // lib.optionalAttrs (enabled == false) { disabled = true; }
     // (cfg.mcp.${name}.clients.opencode.settings or { });
 
-  opencodeMcpServers = lib.mapAttrs toOpencodeMcp (
-    lib.filterAttrs (
-      name: _: cfg.mcp.${name}.clients.opencode.enable or true
-    ) config.programs.mcp.servers
-  );
+  opencodeMcpServers = lib.mapAttrs toOpencodeMcp (mcpServersFor "opencode");
 
   cleanMcpServer =
     server:
@@ -450,6 +465,7 @@ in
       programs.claude-code = {
         commands = commandsFor "claude-code";
         lspServers = lib.mapAttrs toClaudeCodeLsp (enabledLspFor "claude-code");
+        mcpServers = lib.mkIf config.programs.mcp.enable claudeCodeMcpServers;
         plugins = namedPluginPathsFor "claude-code";
       };
     })

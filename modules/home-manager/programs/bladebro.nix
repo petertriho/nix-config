@@ -30,7 +30,8 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [ cfg.package ];
 
-    # Rendered to the shared XDG MCP file and each client's native MCP config.
+    # Rendered to the shared XDG MCP file and the native MCP config of Pi and
+    # OpenCode. Claude Code opts out below.
     # With debugPort set, bladebro connects to the visible Chromium that
     # bladebro-chrome launched; otherwise it launches its own (headless on
     # Linux, visible on macOS) auto-detected from PATH (CHROME_PATH).
@@ -43,6 +44,7 @@ in
         "--port"
         (toString cfg.debugPort)
       ];
+      clients."claude-code".enable = false;
     };
   };
 }

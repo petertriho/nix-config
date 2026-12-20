@@ -41,7 +41,8 @@ in
     home.packages = [ cfg.package ];
     home.sessionVariables = browserEnv;
 
-    # Rendered to the shared XDG MCP file and each client's native MCP config.
+    # Rendered to the shared XDG MCP file and the native MCP config of Pi and
+    # OpenCode. Claude Code opts out below.
     # Pi defaults server exposure to codemode. Only web_search is direct.
     programs.ai.mcp.donsetch = {
       command = lib.getExe' cfg.package "donsetch";
@@ -55,6 +56,7 @@ in
         web_fetch = "codemode";
         web_search = "direct";
       };
+      clients."claude-code".enable = false;
     };
   };
 }
