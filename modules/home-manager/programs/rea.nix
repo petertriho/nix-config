@@ -18,21 +18,16 @@ in
   config = lib.mkIf cfg.enable {
     home.packages = [ cfg.package ];
 
-    programs = {
-      opencode.settings.mcp.servers.rea = {
-        type = "local";
-        command = [
-          (lib.getExe' cfg.package "rea")
-          "mcp"
-        ];
-      };
-
-      pi-coding-agent.mcpServers.rea = {
+    programs.ai = {
+      # Rendered to the shared XDG MCP file and the native MCP config of Pi and
+      # OpenCode. Claude Code opts out below.
+      mcp.rea = {
         command = lib.getExe' cfg.package "rea";
         args = [ "mcp" ];
+        clients."claude-code".enable = false;
       };
 
-      ai.skills = lib.mapAttrs (name: _: {
+      skills = lib.mapAttrs (name: _: {
         source = "${skillsDir}/${name}";
         clients = {
           opencode.enable = true;
