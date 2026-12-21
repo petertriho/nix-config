@@ -19,4 +19,11 @@
       ];
     };
   };
+  programs = {
+    claude-code = {
+      enable = true;
+      # cliProxyApi.enable = true;
+    };
+    rea.enable = true;
+  };
 }
