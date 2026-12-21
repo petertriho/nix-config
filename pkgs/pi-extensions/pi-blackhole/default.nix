@@ -8,17 +8,17 @@
 }:
 buildNpmPackage (finalAttrs: {
   pname = "pi-blackhole";
-  version = "0.6.0-unstable-2026-12-15";
+  version = "0.6.1-unstable-2026-12-21";
 
   src = fetchFromGitHub {
     owner = "k0valik";
     repo = "pi-blackhole";
-    rev = "daea673c8651c09e69daf7aca586401bd7378fe1";
-    hash = "sha256-Cjio0cHjR0aEv3SnYBk/kXZcRotWO5v/aX2klNtqBzY=";
+    rev = "8f2ac8db6e325e6d86582d673c56d136a5d4f875";
+    hash = "sha256-a8s418rxsDi0T4oY1/D3aa+ftR/zn2WPHXkwdy2hGpI=";
   };
 
   nodejs = nodejs_24;
-  npmDepsHash = "sha256-6l1Q2MjaSMh1Zrbr/R1zLDplGDgxI5Z1IR99a65BIHc=";
+  npmDepsHash = "sha256-+QHh2fXo8bDRDOcb5I8yFFSn6c6StlpAohm4m8GSDw0=";
   npmDepsFetcherVersion = 2;
   npmPackFlags = [ "--ignore-scripts" ];
   npmInstallFlags = [ "--ignore-scripts" ];
