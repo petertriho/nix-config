@@ -9,7 +9,7 @@
       "src": "https://github.com/pechorin/any-jump.vim"
     },
     "blink-ripgrep.nvim": {
-      "rev": "16ad14e27f4622eaa4fe8fb19e01e6a4f0879a34",
+      "rev": "8f796c5c217ea1ee55af5b0eb6bfa37ff6e48a29",
       "src": "https://github.com/mikavilpas/blink-ripgrep.nvim"
     },
     "blink.cmp": {
@@ -42,7 +42,7 @@
       "src": "https://github.com/esmuellert/codediff.nvim"
     },
     "coerce.nvim": {
-      "rev": "efded0f571fe8720af855fb34db66fd91adb6f1c",
+      "rev": "ff2418c005cd38c1f4c4c94c4951ede824aff5a4",
       "src": "https://github.com/gregorias/coerce.nvim"
     },
     "colorful-menu.nvim": {
@@ -166,7 +166,7 @@
       "src": "https://github.com/chrisgrieser/nvim-lsp-endhints"
     },
     "nvim-lspconfig": {
-      "rev": "6658acf2ccc5234cc779207df69e0c82abb6b5f4",
+      "rev": "69e09c3172550c5c345ebdde6e57e9967733c0d9",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-navic": {
