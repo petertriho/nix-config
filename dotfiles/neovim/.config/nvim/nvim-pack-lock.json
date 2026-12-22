@@ -9,7 +9,7 @@
       "src": "https://github.com/pechorin/any-jump.vim"
     },
     "blink-ripgrep.nvim": {
-      "rev": "8f796c5c217ea1ee55af5b0eb6bfa37ff6e48a29",
+      "rev": "c60325e7cd62c1d9aa411169bab36d6865196535",
       "src": "https://github.com/mikavilpas/blink-ripgrep.nvim"
     },
     "blink.cmp": {
@@ -194,7 +194,7 @@
       "src": "https://github.com/nvim-tree/nvim-tree.lua"
     },
     "nvim-treesitter": {
-      "rev": "ac130d8d0b6bbcd7e1bb77c350790739557b224b",
+      "rev": "7691d6af4e970f33c80369e25bd151c62b21d04d",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
@@ -232,7 +232,7 @@
       "src": "https://github.com/cenk1cenk2/schema-companion.nvim"
     },
     "schemastore.nvim": {
-      "rev": "1d0f91de33e3c508cd872129332704a4201d262c",
+      "rev": "9af67c7f3b059857c51b0d663c0d6eb8182e8b94",
       "src": "https://github.com/b0o/schemastore.nvim"
     },
     "scope.nvim": {
@@ -272,7 +272,7 @@
       "src": "https://github.com/folke/tokyonight.nvim"
     },
     "touchup.nvim": {
-      "rev": "6de2316db0c2cda0bd0e69e021b4aaf8af6e5363",
+      "rev": "dd133cc4e9f39c1b303f6ad3b551238ab9a0aaa1",
       "src": "https://github.com/noisesfromspace/touchup.nvim"
     },
     "ts-error-translator.nvim": {
