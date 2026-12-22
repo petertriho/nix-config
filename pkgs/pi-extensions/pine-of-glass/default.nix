@@ -21,13 +21,13 @@ stdenvNoCC.mkDerivation (let
     ++ lib.optional enableMeantime "./extensions/pi-meantime";
  in {
   pname = "pine-of-glass";
-  version = "0.19.1-unstable-2026-12-14";
+  version = "0.21.2-unstable-2026-12-21";
 
   src = fetchFromGitHub {
     owner = "tmustier";
     repo = "pine-of-glass";
-    rev = "f89869d8f1b8079d3e48876ff9d4037bfa3bf597";
-    hash = "sha256-RO3+ej81cRk9rWgyMZvM42iwiHiBu5jJ+EzjKl9Hv48=";
+    rev = "1613ec607d4c04c56b248291ad04655bd3da8528";
+    hash = "sha256-a8kTUr/V6Y1fH8s2MIX+w4wlrETaPYW7phGKkW+gndw=";
   };
 
   dontBuild = true;

@@ -4,12 +4,12 @@
 }:
 buildNpmPackage {
   pname = "sort-package-json";
-  version = "4.2.0-unstable-2026-12-18";
+  version = "4.2.1-unstable-2026-12-21";
   src = fetchFromGitHub {
     owner = "keithamus";
     repo = "sort-package-json";
-    rev = "a620cf55ff235ddc53cef2aa1f587515d819cf47";
-    sha256 = "sha256-bF9Bm9uSTyfI5MXf6AcnZmpm7g8u/MRCT6Tdz6Zj5nk=";
+    rev = "e9297d90816905c0421ca540eb42dcce8c2957f4";
+    sha256 = "sha256-0VXg/IoYYxclMN2nCaClU7aZd9w2jzuH477O/8vJqY8=";
   };
   npmDepsHash = "sha256-6EXgFwaULC8Y8gZ0+zN02o1IXIHjxIU4izqyLYEfp4E=";
   dontNpmBuild = true;
