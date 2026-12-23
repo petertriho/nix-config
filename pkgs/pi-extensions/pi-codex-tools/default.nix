@@ -10,8 +10,8 @@ let
   src = fetchFromGitHub {
     owner = "jvm";
     repo = "pi-mono";
-    rev = "b9d4dcfac05315c2094d0532f456c27db6b3eff6";
-    hash = "sha256-E+bms9QLRKkalDLsK26n1W8dncZviWsQrIdqnpBPNY0=";
+    rev = "87bf2b5639fd47ffd82b69a83c9ebf2ce63021a9";
+    hash = "sha256-gQ7ZYXhpD36TLZvmFElbb/i51lvjE8vmJO3BcjEOtZM=";
   };
 in
 buildNpmPackage (finalAttrs: {
@@ -32,7 +32,7 @@ buildNpmPackage (finalAttrs: {
   };
 
   nodejs = nodejs_24;
-  npmDepsHash = "sha256-dTSXM+vRwKimAGT/e0Bms2ceVFXVOKa6qubak6rG3mg=";
+  npmDepsHash = "sha256-jBpth3JxcEWkq0MdesTsmBWE2rnTZTjKqfdVgT0P/5Q=";
   npmDepsFetcherVersion = 2;
 
   # Ignore lifecycle scripts so npm never attempts a native build. Disable npm

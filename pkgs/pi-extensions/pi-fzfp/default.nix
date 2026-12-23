@@ -5,13 +5,13 @@
 }:
 stdenv.mkDerivation {
   pname = "pi-fzfp";
-  version = "0-unstable-2026-06-19";
+  version = "0-unstable-2026-12-23";
 
   src = fetchFromGitHub {
     owner = "burneikis";
     repo = "pi-fzfp";
-    rev = "00d0190e69544c5f0008178df38376f318eb2978";
-    hash = "sha256-3Dq0VwaR2EdXH5YkGnk0LEqahqwDNeZrMQA310Y/b4Y=";
+    rev = "a065e70719240521662152ca8e0595654c8f5176";
+    hash = "sha256-EZU6pRSxNl5SYW2w2l4M5FYKnBaC50qGx4l/xY7ft10=";
   };
 
   dontBuild = true;
