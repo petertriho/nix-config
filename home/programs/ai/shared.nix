@@ -1,6 +1,7 @@
 { pkgs, ... }:
 let
   llmAgents = with pkgs.llm-agents; [
+    claude-history
     pi-acp
     tokscale
     # docker-sbx
