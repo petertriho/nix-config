@@ -6,7 +6,7 @@
   cacert,
 }:
 let
-  version = "0.88.1";
+  version = "0.88.2";
 
   # Official prebuilt static-musl Linux tarballs. Static-musl → no dynamic lib
   # deps, so no patchelf/runtimeDeps; only a CA-bundle wrapper for
@@ -16,11 +16,11 @@ let
   assets = {
     x86_64-linux = {
       url = "https://github.com/steipete/CodexBar/releases/download/v${version}/CodexBarCLI-v${version}-linux-musl-x86_64.tar.gz";
-      hash = "sha256-VuDPInFHj1iqEVbJJKkQWutwS+KiIgj4821yKMlBoVQ=";
+      hash = "sha256-yvhqai8m03IZ+YyVqYZYnGCQXSgFoT92I70hszhhkHc=";
     };
     aarch64-linux = {
       url = "https://github.com/steipete/CodexBar/releases/download/v${version}/CodexBarCLI-v${version}-linux-musl-aarch64.tar.gz";
-      hash = "sha256-w8w0752CwWubqP2BdXfW6fvfKOHA3Ho2gq663ZZSWuw=";
+      hash = "sha256-DJkvIhbaLfdzS3zlPSmafEIttcGivB7PCh3eOZHADkY=";
     };
   };
   asset = assets.${stdenv.hostPlatform.system};
