@@ -29,6 +29,7 @@ with pkgs;
   terraform-skill = callPackage ./terraform-skill { };
   vicinae = inputs.vicinae.packages.${stdenv.hostPlatform.system}.default;
   vim-custom = callPackage ./vim-custom { };
+  visualize = callPackage ./visualize { };
   vulnscan = callPackage ./vulnscan { };
   write-better = callPackage ./write-better { };
 }

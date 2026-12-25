@@ -23,6 +23,7 @@
     ./portless.nix
     ./rea.nix
     ./terraform-skill.nix
+    ./visualize.nix
     ./vulnscan.nix
     ./write-better.nix
   ];

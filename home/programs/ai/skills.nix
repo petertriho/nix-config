@@ -28,6 +28,7 @@
     portless.enable = true;
     rea.enable = lib.mkDefault false;
     terraform-skill.enable = false;
+    visualize.enable = true;
     write-better.enable = true;
   };
 }
