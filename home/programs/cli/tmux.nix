@@ -89,6 +89,15 @@ in
           '';
       }
       {
+        plugin = open-hints;
+        extraConfig =
+          # tmux
+          ''
+            # prefix f, the plugin default, replaces find-window.
+            set -g @jump-theme "${colors.base0A}"
+          '';
+      }
+      {
         plugin = fuzzback;
         extraConfig =
           # tmux
