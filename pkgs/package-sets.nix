@@ -63,6 +63,44 @@ let
         buildInputs = (old.buildInputs or [ ]) ++ [ final.libgit2 ];
       });
 
+      # devenv pins Nix 2.35, which does not compile with the libgit2 2.0 that
+      # nixComponents_git uses. Remove after NixOS/nixpkgs#606791 is available.
+      devenv = prev.devenv.override {
+        nixVersions = final.nixVersions // {
+          nixComponents_git = final.nixVersions.nixComponents_git.overrideScope (
+            _: _: { inherit (final) libgit2; }
+          );
+        };
+      };
+
+      # Clang 23 build fix from NixOS/nixpkgs@58bb696fd7. lib.unique drops these
+      # patches when nixpkgs already applies them.
+      gnustep-base = prev.gnustep-base.overrideAttrs (old: {
+        patches = final.lib.unique (
+          (old.patches or [ ])
+          ++ [
+            (final.fetchpatch {
+              url = "https://github.com/gnustep/libs-base/commit/bace6f54fd5fb882cb3adc79c87cc82d5c6d9c70.patch";
+              hash = "sha256-+dYOpMulyB2A4O2yILrE0EhrerEmhmN1jY4xwgdxcYo=";
+            })
+            (final.fetchpatch {
+              url = "https://github.com/gnustep/libs-base/commit/4a61eee44f537e5f83f68d447c29a6e5b6e40fdc.patch";
+              hash = "sha256-f3v4JxHnUnIoyfecXx4B051OKyWXLLpHrUZbP9N4WYI=";
+            })
+          ]
+        );
+      });
+
+      # build.rs writes the man page relative to OUT_DIR, so its location depends on
+      # the Cargo build directory layout. nixpkgs expects the older layout.
+      television = prev.television.overrideAttrs (old: {
+        postInstall =
+          builtins.replaceStrings
+            [ "target/${final.stdenv.hostPlatform.rust.cargoShortTarget}/assets/tv.1" ]
+            [ ''"$(find target -path '*/assets/tv.1' -print -quit)"'' ]
+            old.postInstall;
+      });
+
       # Fixed upstream in NixOS/nixpkgs@eeae8a6c12.
       zizmor = prev.zizmor.overrideAttrs (old: {
         buildInputs = (old.buildInputs or [ ]) ++ [ final.aws-lc ];

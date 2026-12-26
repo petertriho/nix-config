@@ -8,7 +8,7 @@
 let
   open-hints = rustPlatform.buildRustPackage {
     pname = "tmux-open-hints";
-    version = "0.1.0-unstable-2026-12-25";
+    version = "0-unstable-2026-12-25";
 
     src = fetchFromGitHub {
       owner = "yayoi111";

@@ -5,13 +5,13 @@
 }:
 stdenvNoCC.mkDerivation {
   pname = "effective-html";
-  version = "0-unstable-2026-10-31";
+  version = "0-unstable-2026-12-24";
 
   src = fetchFromGitHub {
     owner = "plannotator";
     repo = "effective-html";
-    rev = "5ce160a3e76dc1c0f9301f8a1903704ec607636a";
-    hash = "sha256-Yam2kp28QrUzoZy57AHU3G7jbFXRdaLHezOIq7POgWg=";
+    rev = "f285e00857e393b07c3f7bdfddc811161c36d1ec";
+    hash = "sha256-LqTPRMFe02wFA3Yw788rGy0QH2RXJc4YUXZI1J/gl5w=";
   };
 
   dontBuild = true;

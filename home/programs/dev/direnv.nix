@@ -11,7 +11,7 @@
     };
   };
   home = {
-    packages = with pkgs; [ unstable.devenv ];
+    packages = with pkgs; [ devenv ];
     sessionVariables.DIRENV_LOG_FORMAT = "";
   };
 

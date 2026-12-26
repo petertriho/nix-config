@@ -10,13 +10,13 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "portless";
-  version = "0.19.0-unstable-2026-12-20";
+  version = "0.19.0-unstable-2026-12-24";
 
   src = fetchFromGitHub {
     owner = "vercel-labs";
     repo = "portless";
-    rev = "419d7bceaf77f11766849f130387e57a0919ff8a";
-    hash = "sha256-FyJ0Kzxep3y40LiOFo3SxnPx5A6/8wioUR1wIHkwCKE=";
+    rev = "80a0c5bdd10be36e8b3b2a85d83a43f4a736733a";
+    hash = "sha256-9R4MCmrHAOMkDS9puq05p8ZjwddZhi2kZZQ28h748fU=";
   };
 
   # The workspace also holds the Next.js docs site, tests, and examples.
