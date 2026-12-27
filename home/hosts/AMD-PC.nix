@@ -7,6 +7,23 @@
   ...
 }:
 let
+  # The upstream module reads the deprecated `stdenv.isLinux`, which causes an
+  # evaluation warning. Import the module directly when upstream uses
+  # `stdenv.hostPlatform.isLinux`.
+  lgBuddyUpstreamModule = inputs.lg-buddy.homeManagerModules.default;
+  lgBuddyModule = lib.setFunctionArgs (
+    args:
+    lgBuddyUpstreamModule (
+      args
+      // {
+        pkgs = args.pkgs // {
+          stdenv = args.pkgs.stdenv // {
+            inherit (args.pkgs.stdenv.hostPlatform) isLinux;
+          };
+        };
+      }
+    )
+  ) (lib.functionArgs lgBuddyUpstreamModule);
   lgBuddy = lib.getExe config.services.lg-buddy.package;
   inputRemapperAutoload = pkgs.writeShellScript "input-remapper-autoload" ''
     sleep 3
@@ -15,7 +32,7 @@ let
 in
 {
   imports = [
-    inputs.lg-buddy.homeManagerModules.default
+    lgBuddyModule
     ../profiles/desktop.nix
     ../programs/desktop/gaming.nix
   ];

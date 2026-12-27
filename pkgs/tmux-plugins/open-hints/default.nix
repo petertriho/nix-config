@@ -8,13 +8,13 @@
 let
   open-hints = rustPlatform.buildRustPackage {
     pname = "tmux-open-hints";
-    version = "0-unstable-2026-12-25";
+    version = "0.1.0-unstable-2026-12-27";
 
     src = fetchFromGitHub {
       owner = "yayoi111";
       repo = "tmux-open-hints";
-      rev = "3b1fce93d56c8c5b0cf9844bcf24124981f1d59c";
-      hash = "sha256-9vOFUQly+T9vSMwrNQsQo+oxlch0c7AgCy2wT8RUM1M=";
+      rev = "813c4dc9e3f1461b96e5469deec18d71f5970c54";
+      hash = "sha256-x4nkaZNRx66QPOAajq/1UFYj+zqdh0Odp5Wf64dydQk=";
     };
 
     cargoHash = "sha256-AnhaXgNfbZT9Ggx8u2f0bh4gGtNyVKxZoakwxaLZme8=";
@@ -32,12 +32,13 @@ tmuxPlugins.mkTmuxPlugin {
   pluginName = "open-hints";
   inherit (open-hints) version src;
   rtpFilePath = "jump.tmux";
-  # jump.tmux runs make each time tmux loads it, to rebuild a stale binary. The
-  # store is read-only and the binary is always current, so check only that the
-  # binary exists.
+  # jump.tmux runs scripts/install.sh each time tmux loads it, to download or
+  # build the binary. The store is read-only and the binary is always current,
+  # so check only that the binary exists.
   postPatch = ''
     substituteInPlace jump.tmux \
-      --replace-fail 'if ! make -sq -C "$base" all; then' 'if [[ ! -x "$bin" ]]; then'
+      --replace-fail 'if ! bin="$("$base/scripts/install.sh" "$source_build")"; then' \
+        'bin="$base/bin/tmux-open-hints"; if [[ ! -x "$bin" ]]; then'
   '';
   postInstall = ''
     mkdir -p $target/bin

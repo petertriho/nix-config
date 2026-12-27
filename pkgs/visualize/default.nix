@@ -25,13 +25,13 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "visualize";
-  version = "5.0.0-beta-unstable-2026-12-25";
+  version = "5.0.0-unstable-2026-12-26";
 
   src = fetchFromGitHub {
     owner = "Aaryan1524";
     repo = "Visualize";
-    rev = "3acbc7f0e66c2236a3e483356a5b334aa228b6f0";
-    hash = "sha256-Up9Ce0r8NegDRv0i9aRkDqBm8/2W2tKVVcqxUqVEUaQ=";
+    rev = "7acb74bc8aa800a1290f4f4fcf1f7b352c13e29b";
+    hash = "sha256-W5OJPlx8ekEF9btDwmK668IXtqa25u7OkqAxnLEkRfc=";
   };
 
   pnpmDeps = fetchPnpmDeps {
@@ -136,7 +136,8 @@ stdenv.mkDerivation (finalAttrs: {
 
     node $skill/scripts/new-studio.mjs demo --topic "how an LRU cache evicts" --engine C --mode interactive
     node --test .artifacts/visualize/demo/model.test.mjs
-    node .artifacts/visualize/demo/build.mjs --no-voice
+    # The scaffold has no sources yet, and only a preview builds without them.
+    node .artifacts/visualize/demo/build.mjs --no-voice --preview
     test -s .artifacts/visualize/demo/dist/demo.html
 
     if node $skill/scripts/publish.mjs demo 2> publish.err; then
