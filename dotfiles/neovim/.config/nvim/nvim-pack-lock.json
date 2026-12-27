@@ -9,7 +9,7 @@
       "src": "https://github.com/pechorin/any-jump.vim"
     },
     "blink-ripgrep.nvim": {
-      "rev": "82a36066b21ba07da1308cd0e43cc802492eabb5",
+      "rev": "a86a6d8c7f89c1995d1bc250c4d99ad58ff0e0b1",
       "src": "https://github.com/mikavilpas/blink-ripgrep.nvim"
     },
     "blink.cmp": {
@@ -42,7 +42,7 @@
       "src": "https://github.com/esmuellert/codediff.nvim"
     },
     "coerce.nvim": {
-      "rev": "115d962e57405cc4ded6fee8e2ee76622ff2a9fb",
+      "rev": "03f050ae1398427fc8b31ddf63c9e8d55c901252",
       "src": "https://github.com/gregorias/coerce.nvim"
     },
     "colorful-menu.nvim": {
@@ -142,7 +142,7 @@
       "src": "https://github.com/bassamsdata/namu.nvim"
     },
     "neogit": {
-      "rev": "c0f10e534b0f64518a445d35833b9bc95c224224",
+      "rev": "cb3e8f74556f816341d5f4525aad596d228d52bd",
       "src": "https://github.com/NeogitOrg/neogit"
     },
     "nui.nvim": {
@@ -190,11 +190,11 @@
       "src": "https://github.com/chrisgrieser/nvim-tinygit"
     },
     "nvim-tree.lua": {
-      "rev": "017a2e40d926b3a7f6683400696d53a0fdd23a54",
+      "rev": "db38ab66edea53ca56d85e462b661d889973d607",
       "src": "https://github.com/nvim-tree/nvim-tree.lua"
     },
     "nvim-treesitter": {
-      "rev": "e5761b293d91875585ff3d96b60fb9d7d778d30a",
+      "rev": "8ba77e79d8d734ac2184bfee0aaff397d3eb7f49",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
@@ -224,7 +224,7 @@
       "src": "https://github.com/kevinhwang91/promise-async"
     },
     "quicker.nvim": {
-      "rev": "1f2d24cba52d2cd6ab48a99a8a62df7e67a9cb69",
+      "rev": "20aec20f2685cc7df04966f51b9d47f6ed5a98a2",
       "src": "https://github.com/stevearc/quicker.nvim"
     },
     "schema-companion.nvim": {
@@ -232,7 +232,7 @@
       "src": "https://github.com/cenk1cenk2/schema-companion.nvim"
     },
     "schemastore.nvim": {
-      "rev": "eb6efc4aadfc276e3f0bcef5fec1f8ddacc91b4d",
+      "rev": "c0d0c784f2be152608edd9ce14d0a5142f0f2891",
       "src": "https://github.com/b0o/schemastore.nvim"
     },
     "scope.nvim": {
