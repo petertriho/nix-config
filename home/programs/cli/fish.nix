@@ -34,6 +34,7 @@
       # bi = "bd init --stealth";
       c = "claude";
       ca = "claude --permission-mode auto";
+      ch = "claude-history";
       d = "docker";
       dc = "docker compose";
       dcd = "docker compose down --remove-orphans";
@@ -196,7 +197,7 @@
           "g++"
           "ls"
           "ifconfig"
-        #   "make"
+          # "make"
           "mount"
           "mtr"
           "netstat"
