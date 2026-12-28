@@ -30,6 +30,7 @@ NC='\033[0m' # No Color
 SKIP_PACKAGES=(
     "keymods"
     "tmux-plugins.palette"
+    "vicinae"
     "vim-custom"
     "vulnscan"
 )
