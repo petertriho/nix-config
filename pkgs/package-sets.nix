@@ -91,6 +91,18 @@ let
         );
       });
 
+      # Clang 23 build fix for Darwin from NixOS/nixpkgs#608337. lib.unique drops
+      # the flag when nixpkgs already sets it.
+      zig_0_16 = prev.zig_0_16.overrideAttrs (
+        old:
+        final.lib.optionalAttrs final.stdenv.hostPlatform.isDarwin {
+          cmakeFlags = final.lib.unique (
+            (old.cmakeFlags or [ ])
+            ++ [ (final.lib.cmakeFeature "CMAKE_C_FLAGS" "-Wno-error=incompatible-pointer-types") ]
+          );
+        }
+      );
+
       # build.rs writes the man page relative to OUT_DIR, so its location depends on
       # the Cargo build directory layout. nixpkgs expects the older layout.
       television = prev.television.overrideAttrs (old: {
