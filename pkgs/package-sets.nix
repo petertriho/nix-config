@@ -9,7 +9,6 @@ let
 
   nixpkgsConfig = {
     allowUnfree = true;
-    allowBroken = true;
   };
 
   stableFor =
