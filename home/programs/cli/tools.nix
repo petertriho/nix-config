@@ -41,8 +41,8 @@ in
     poppler-utils # PDF utilities (pdftotext, pdfinfo, etc.)
     # python3Packages.pipdeptree # view installed Python packages as a tree
     ripgrep # search tool
+    tealdeer # tldr client, short command examples
     television # fuzzy finder tui
-    # tldr # help pages for command-line tools
     tree # directory listing
     # tuxedo # todo.txt list manager
     typst # typesetting system
