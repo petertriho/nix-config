@@ -18,6 +18,8 @@ in
 
   # font = "iosevka";
 
+  programs.steam.enable = true;
+
   services.input-remapper.enable = true;
   services.openlinkhub.enable = true;
 
