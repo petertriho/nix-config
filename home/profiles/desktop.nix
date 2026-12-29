@@ -77,6 +77,7 @@
     gtk2.enable = false;
   };
 
+  programs.mpv.enable = true;
   programs.zathura.enable = true;
 
   dconf.settings = {
