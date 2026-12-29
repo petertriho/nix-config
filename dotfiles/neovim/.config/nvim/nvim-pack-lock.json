@@ -9,7 +9,7 @@
       "src": "https://github.com/pechorin/any-jump.vim"
     },
     "blink-ripgrep.nvim": {
-      "rev": "c75c9a71e35ea8bfed46336eea0ebbbd33cb13e4",
+      "rev": "1f0902b8a61622543cd02a03e30812d30c0afbde",
       "src": "https://github.com/mikavilpas/blink-ripgrep.nvim"
     },
     "blink.cmp": {
@@ -22,7 +22,7 @@
       "src": "https://github.com/saghen/blink.lib"
     },
     "blink.pairs": {
-      "rev": "ef8fc29c8afa0fc1d0eb611a1a76fd87f0951f6e",
+      "rev": "6c952a16e0eff26835feab25aa1d3225058da3d3",
       "src": "https://github.com/saghen/blink.pairs"
     },
     "celeste_comment.nvim": {
@@ -66,7 +66,7 @@
       "src": "https://github.com/monaqa/dial.nvim"
     },
     "diffbandit.nvim": {
-      "rev": "dfddfdecb0c22738c2f23cb24a6eb4b7bb8f0d5f",
+      "rev": "e5d9aacf2538413d53915abbbeabfe6f3cc9a292",
       "src": "https://github.com/CoreyKaylor/diffbandit.nvim"
     },
     "eyeliner.nvim": {
@@ -166,7 +166,7 @@
       "src": "https://github.com/chrisgrieser/nvim-lsp-endhints"
     },
     "nvim-lspconfig": {
-      "rev": "d74c816c4917a3b752adb68b24f82c3900088705",
+      "rev": "57a0b8f0d20062ba0f8bf821f02eec96c99461d9",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-navic": {
@@ -190,11 +190,11 @@
       "src": "https://github.com/chrisgrieser/nvim-tinygit"
     },
     "nvim-tree.lua": {
-      "rev": "db38ab66edea53ca56d85e462b661d889973d607",
+      "rev": "12d3a7d657a188177cba6009ce9537401b75c1c6",
       "src": "https://github.com/nvim-tree/nvim-tree.lua"
     },
     "nvim-treesitter": {
-      "rev": "8ba77e79d8d734ac2184bfee0aaff397d3eb7f49",
+      "rev": "33948e31a38c921755a24f0b9edfdce29d257482",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
@@ -212,7 +212,7 @@
       "src": "https://github.com/chrisgrieser/nvim-various-textobjs"
     },
     "nvim-web-devicons": {
-      "rev": "567ab1b3bf6c4ee39ed80e3ef0bf2514df0923f3",
+      "rev": "1058ecdb7f3b6395dd464b02581ee0e4b1ff44d9",
       "src": "https://github.com/nvim-tree/nvim-web-devicons"
     },
     "plenary.nvim": {
@@ -232,7 +232,7 @@
       "src": "https://github.com/cenk1cenk2/schema-companion.nvim"
     },
     "schemastore.nvim": {
-      "rev": "c0d0c784f2be152608edd9ce14d0a5142f0f2891",
+      "rev": "a3f6efeeab25a8123f7fb1f09af0caefdfefa8f9",
       "src": "https://github.com/b0o/schemastore.nvim"
     },
     "scope.nvim": {
