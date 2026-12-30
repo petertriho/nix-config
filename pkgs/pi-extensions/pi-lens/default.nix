@@ -54,14 +54,8 @@ buildNpmPackage (finalAttrs: {
   # stripped manifest is vendored (the pi-tasks pattern):
   #  - @earendil-works/pi-coding-agent is declared both as an optional
   #    peerDependency (pi injects it at runtime) and as a devDependency (for
-  #    type-checking). Its nested transitive deps land in npm's lockfile with
-  #    `resolved` but no `integrity` — six entries upstream — which panics
-  #    nixpkgs' fetcher parser. These entries were previously integrity-patched
-  #    by hand via substituteInPlace; instead the whole pi-coding-agent tree is
-  #    dropped from the manifest, which removes the broken entries at the
-  #    source, shrinks the FOD from ~170 locked packages (aws-sdk, openai,
-  #    google/genai, ...) to 56, and stops the hand-patched integrity hashes
-  #    tracking every pi release.
+  #    type-checking). Dropping it removes its whole tree (aws-sdk, openai,
+  #    google/genai, ...) from the npm dependency fetch.
   #  - devDependencies are pruned to typescript + @types/node, the tsc the
   #    buildPhase runs from node_modules; the tsc run is --noCheck (see
   #    buildPhase), so the stripped peers' types are never consulted. They are

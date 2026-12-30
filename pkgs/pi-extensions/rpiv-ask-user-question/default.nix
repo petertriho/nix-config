@@ -13,15 +13,6 @@ stdenvNoCC.mkDerivation {
   dontConfigure = true;
   dontBuild = true;
 
-  # Pi supplies TypeBox, including typebox/value used by rpiv-config.
-  postPatch = ''
-    for manifest in packages/{rpiv-ask-user-question,rpiv-config}/package.json; do
-      jq 'del(.dependencies.typebox) | .peerDependencies.typebox = "*"' \
-        "$manifest" > "$manifest.tmp"
-      mv "$manifest.tmp" "$manifest"
-    done
-  '';
-
   installPhase = ''
     runHook preInstall
 
@@ -41,6 +32,8 @@ stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
 
+  # Pi supplies TypeBox, including typebox/value used by rpiv-config. Fail if
+  # upstream makes it a regular dependency, because nothing here installs it.
   doInstallCheck = true;
   installCheckPhase = ''
     runHook preInstallCheck

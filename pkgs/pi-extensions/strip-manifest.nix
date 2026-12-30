@@ -1,13 +1,11 @@
 # Shared postPatch fragment for the buildNpmPackage-based pi extensions.
 #
-# Why package.json gets rewritten at all: these extensions declare the
-# @earendil-works/* packages as peerDependencies, which pi injects at runtime,
-# and upstream lockfiles record them (and pi-coding-agent's own nested peers)
-# with `resolved` but no `integrity` — that panics nixpkgs' npm fetcher
-# lockfile parser. devDependencies are dropped as well because fetchNpmDeps
-# prefetches every tarball the lockfile references: --omit=dev only prunes the
-# *install*, so keeping them made builds hostage to unrelated tooling (an
-# unpublished @biomejs/biome release broke pi-tasks exactly this way).
+# Why package.json gets rewritten at all: fetchNpmDeps prefetches every tarball
+# the lockfile references, and --omit=dev only prunes the *install*. Dropping
+# devDependencies keeps builds independent of unrelated tooling (an unpublished
+# @biomejs/biome release broke pi-tasks exactly this way). The @earendil-works/*
+# peerDependencies are dropped because pi injects them at runtime, and their
+# trees are large.
 #
 # Why jq instead of a vendored package-*.json copy: the vendored copies went
 # stale on every rev bump (version/description/files drift). Stripping
