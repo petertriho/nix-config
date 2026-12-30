@@ -35,6 +35,7 @@ in
     mddog # markdown viewer
     # mermaid-cli # render mermaid diagrams
     # navi # interactive cheatsheet tool
+    nh # Nix rebuild and cleanup helper, used by nixcfg
     nix-auth # nix auth for providers (e.g. GitHub)
     nix-update # update Nix packages
     openssl # for generating certificates
