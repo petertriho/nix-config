@@ -6,7 +6,6 @@
 }:
 {
   imports = [
-    inputs.vicinae.nixosModules.default
     ../base.nix
     ./audio.nix
     ./bluetooth.nix
@@ -65,7 +64,14 @@
 
   # security.pam.services.login.enableGnomeKeyring = true;
 
-  programs.vicinae.input-server.package = pkgs.vicinae;
+  # Vicinae finds this wrapper by name. It needs the capability to paste from the
+  # clipboard history and to expand snippets.
+  security.wrappers.vicinae-input-server = {
+    source = "${pkgs.vicinae}/libexec/vicinae/vicinae-input-server";
+    capabilities = "cap_dac_override+ep";
+    owner = "root";
+    group = "root";
+  };
 
   # Every profile stays installed so apps outside Nix can use any of them.
   fonts.packages = lib.unique (

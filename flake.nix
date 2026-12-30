@@ -8,13 +8,11 @@
     ];
     extra-substituters = [
       "https://nix-community.cachix.org"
-      "https://vicinae.cachix.org"
       "https://cache.numtide.com"
       "https://nixpkgs-python.cachix.org"
     ];
     extra-trusted-public-keys = [
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      "vicinae.cachix.org-1:1kDrfienkGHPYbkpNj1mWTr7Fm1+zcenzgTizIcI3oc="
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "nixpkgs-python.cachix.org-1:hxjI7pFxTyuTHn2NkvWCrAUcNZLNS3ZAvfYNuYifcEU="
     ];
@@ -58,9 +56,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
-    vicinae.url = "github:vicinaehq/vicinae";
     llm-agents.url = "github:numtide/llm-agents.nix";
-    nix-auth.url = "github:numtide/nix-auth";
     # nix-flatpak.url = "github:gmodena/nix-flatpak";
   };
 

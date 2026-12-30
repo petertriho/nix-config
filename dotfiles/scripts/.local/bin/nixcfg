@@ -24,7 +24,6 @@ NC='\033[0m' # No Color
 SKIP_PACKAGES=(
     "keymods"
     "tmux-plugins.palette"
-    "vicinae"
     "vim-custom"
     "vulnscan"
 )
@@ -33,7 +32,6 @@ SKIP_PACKAGES=(
 STABLE_PACKAGES=(
     "bladebro"
     "chrome-extensions.chromium-web-store"
-    "codexbar"
     "donsetch"
     "modern-web-guidance"
     "strix"
@@ -383,7 +381,7 @@ function git_path_changed() {
 }
 
 # Prefetch all `url = "https://..."` assets in a multi-platform binary package
-# (donsetch/bladebro/codexbar pattern: assets.<system> = { url; hash; }).
+# (donsetch/bladebro pattern: assets.<system> = { url; hash; }).
 # Download-only via `nix store prefetch-file`, so darwin hashes refresh from
 # linux and vice versa. No cross builds, no remote builders.
 function prefetch_assets_for_file() {
@@ -531,7 +529,7 @@ function tool:pkgs:hashes() {
                 fi
             fi
 
-            # Multi-platform binary packages (donsetch/bladebro/codexbar pattern):
+            # Multi-platform binary packages (donsetch/bladebro pattern):
             # the nix-build check above only fixes the current system's hash.
             # Prefetch every asset URL by download so the other platforms stay
             # in sync. Download-only, no cross builds.

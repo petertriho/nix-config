@@ -3,7 +3,6 @@
   buildNpmPackage,
   fetchFromGitHub,
   jq,
-  runtimeShell,
 }:
 buildNpmPackage (finalAttrs: {
   pname = "vicinae-bitwarden";
@@ -33,8 +32,6 @@ buildNpmPackage (finalAttrs: {
   doCheck = true;
   checkPhase = ''
     runHook preCheck
-    substituteInPlace test/rbw.test.cjs \
-      --replace-fail '#!/bin/sh' '#!${runtimeShell}'
     npm test
     runHook postCheck
   '';

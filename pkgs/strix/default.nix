@@ -9,7 +9,7 @@ let
   # Hashes of the release tarballs, each unpacking to a single PyInstaller
   # onefile binary. Refresh all four together on a version bump: tag is
   # v${version} and URLs embed the platform, matching the
-  # donsetch/bladebro/codexbar pattern the nixcfg asset prefetcher walks.
+  # donsetch/bladebro pattern the nixcfg asset prefetcher walks.
   assets = {
     x86_64-linux = {
       url = "https://github.com/usestrix/strix/releases/download/v${version}/strix-${version}-linux-x86_64.tar.gz";

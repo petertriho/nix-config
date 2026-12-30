@@ -1,6 +1,5 @@
 {
   pkgs ? import <nixpkgs> { },
-  inputs,
   ...
 }:
 with pkgs;
@@ -8,7 +7,6 @@ with pkgs;
   anthropic-skills = callPackage ./anthropic-skills { };
   betterfox = callPackage ./betterfox { };
   bladebro = callPackage ./bladebro { };
-  codexbar = callPackage ./codexbar { };
   cups-brother-mfc9335cdw = callPackage ./cups-brother-mfc9335cdw { };
   donsetch = callPackage ./donsetch { };
   effective-html = callPackage ./effective-html { };
@@ -27,7 +25,6 @@ with pkgs;
   spotlight-exclude = callPackage ./spotlight-exclude { };
   strix = callPackage ./strix { };
   terraform-skill = callPackage ./terraform-skill { };
-  vicinae = inputs.vicinae.packages.${stdenv.hostPlatform.system}.default;
   vim-custom = callPackage ./vim-custom { };
   visualize = callPackage ./visualize { };
   vulnscan = callPackage ./vulnscan { };

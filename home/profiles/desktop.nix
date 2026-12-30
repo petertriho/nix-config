@@ -1,5 +1,4 @@
 {
-  inputs,
   pkgs,
   config,
   ...
@@ -7,7 +6,6 @@
 {
   imports = [
     ./base.nix
-    inputs.vicinae.homeManagerModules.default
     ../programs/desktop/stylix-desktop.nix
     ../programs/desktop/alacritty.nix
     ../programs/desktop/ghostty.nix
