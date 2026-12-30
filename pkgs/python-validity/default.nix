@@ -37,14 +37,13 @@ python3Packages.buildPythonPackage rec {
     install -D -m 644 debian/python3-validity.service \
       $out/lib/systemd/system/python3-validity.service
     substituteInPlace $out/lib/systemd/system/python3-validity.service \
-      --replace /usr/lib/python-validity "$out/lib/python-validity"
+      --replace-fail /usr/lib/python-validity "$out/lib/python-validity"
 
     chmod +x $out/lib/python-validity/dbus-service
   '';
 
   dontWrapGApps = true;
   makeWrapperArgs = [
-    "\${gappsWrapperArgs[@]}"
     "--prefix"
     "PATH"
     ":"
@@ -53,6 +52,10 @@ python3Packages.buildPythonPackage rec {
       innoextract
     ])
   ];
+
+  preFixup = ''
+    makeWrapperArgs+=("''${gappsWrapperArgs[@]}")
+  '';
 
   postFixup = ''
     wrapPythonProgramsIn "$out/lib/python-validity" "$out ''${pythonPath[*]}"
