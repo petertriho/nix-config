@@ -7,7 +7,7 @@
 }:
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "impeccable";
-  version = "skill-v4.13.22-unstable-2026-12-29";
+  version = "skill-v4.13.23-unstable-2026-12-29";
 
   src = fetchFromGitHub {
     owner = "pbakaus";

@@ -10,13 +10,13 @@ let
   src = fetchFromGitHub {
     owner = "jvm";
     repo = "pi-mono";
-    rev = "5c39c67b9e047bb9f96c6adad513d79ffc0d65c7";
-    hash = "sha256-hUf3ldT0fHXHPVU2T794ylIJB1m/LrZFtKbQiIg+a7w=";
+    rev = "004a3f9441cae51f325f9d15df35cb7836fb5403";
+    hash = "sha256-ZrgCkeN0u77JSZzJyZNlro70Plw2Q2UOZ2XcjreyzU0=";
   };
 in
 buildNpmPackage (finalAttrs: {
   pname = "pi-codex-tools";
-  version = "pi-skillful@0.6.1-unstable-2026-12-29";
+  version = "pi-skillful@0.6.1-unstable-2026-12-30";
   inherit src;
 
   sourceRoot = "${src.name}/packages/pi-codex-tools";
