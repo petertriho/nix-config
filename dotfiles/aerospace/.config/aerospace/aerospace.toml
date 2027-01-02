@@ -15,8 +15,9 @@ after-login-command = []
 # Available commands : https://nikitabobko.github.io/AeroSpace/commands
 after-startup-command = []
 
-# Start AeroSpace at login
-start-at-login = true
+# Rift is the active window manager, and AeroSpace is the fallback. Only one can run.
+# To use AeroSpace, run 'brew services stop rift' and open AeroSpace.
+start-at-login = false
 
 # Workspaces that stay alive with no windows. Only available since
 # 'config-version = 2', which falls back to [] instead of inferring the list

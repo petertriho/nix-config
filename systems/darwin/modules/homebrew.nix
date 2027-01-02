@@ -59,6 +59,12 @@ in
       # "mas"
       "mole"
       # "terminal-notifier"
+      {
+        # Trust only this formula, so the tap is not in `taps`.
+        name = "acsandmann/tap/rift";
+        trusted = true;
+        start_service = true;
+      }
     ];
     casks = [
       "codex-app"

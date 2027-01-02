@@ -18,5 +18,6 @@
 
   xdg.configFile = {
     "aerospace".source = config.lib.meta.mkDotfilesSymlink "aerospace/.config/aerospace";
+    "rift".source = config.lib.meta.mkDotfilesSymlink "rift/.config/rift";
   };
 }

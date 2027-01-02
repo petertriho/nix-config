@@ -1,0 +1,206 @@
+# rift config. All commands and settings:
+# https://github.com/acsandmann/rift/blob/main/rift.default.toml
+#
+# The binds follow home/programs/desktop/niri.nix, with Alt in place of Mod.
+# Monitor binds use Alt+Ctrl, as in aerospace.toml.
+
+[settings]
+# The rift default is true, and then rift manages no windows until you activate each Space.
+default_disable = false
+animate = true
+focus_follows_mouse = true
+mouse_follows_focus = true
+mouse_hides_on_focus = true
+hot_reload = true
+
+# An installed update applies at the next start of rift.
+auto_download_updates = true
+auto_install_updates = true
+# This works only with 'rift service', and Homebrew runs the service here.
+auto_restart_after_updates = false
+
+[settings.layout]
+mode = "scrolling"
+
+[settings.layout.scrolling]
+column_width_ratio = 1.0
+# Without this, new windows keep their own width and do not open at full width.
+preserve_window_sizes = false
+preset_column_widths = [0.33333, 0.5, 0.66667, 1.0]
+# The Alt+A bind depends on this minimum.
+min_column_width_ratio = 0.33333
+max_column_width_ratio = 1.0
+focus_navigation_style = "niri"
+
+[settings.layout.gaps.outer]
+top = 0
+left = 0
+bottom = 0
+right = 0
+
+[settings.layout.gaps.inner]
+horizontal = 0
+vertical = 0
+
+# Window previews need the Screen Recording permission.
+[settings.ui.mission_control]
+enabled = true
+
+# Show a label with the name of each workspace that has windows, like i3.
+[settings.ui.menu_bar]
+enabled = true
+display_style = "label"
+active_label = "name"
+
+[virtual_workspaces]
+# Number the workspaces across all displays, like AeroSpace. Display rules need this mode.
+mode = "global"
+default_workspace_count = 10
+workspace_names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+# Indices start at 0, so this is workspace 1.
+workspace_rules = [{ workspace = 0, display = "builtin" }]
+# Float DBeaver dialogs by title. The main window stays tiled.
+app_rules = [
+  { app_id = "org.jkiss.dbeaver.core.product", title_regex = '(?i)(connect|preference|wizard|confirm|error|progress|data transfer|generate sql|install|new |edit )', floating = true },
+]
+
+# Keep all [keys] entries above the first [binding_modes.*] table.
+[keys]
+# Launch
+"Alt + Enter" = { exec = ["/usr/bin/open", "-n", "-a", "Ghostty"] }
+"Alt + E" = { exec = ["/bin/sh", "-c", "open ~"] }
+"Alt + T" = { exec = ["/usr/bin/open", "-n", "-a", "Firefox"] }
+
+# Window: Misc
+"Alt + Tab" = { cycle_workspace_windows = { backwards = false } }
+"Alt + Shift + Tab" = { cycle_workspace_windows = { backwards = true } }
+"Alt + Q" = "close_window"
+"Alt + F" = "toggle_fullscreen_within_gaps"
+"Alt + M" = "toggle_fullscreen"
+"Alt + Shift + F" = "toggle_fullscreen"
+"Alt + Shift + Space" = "toggle_window_floating"
+"Alt + Shift + V" = "toggle_focus_floating"
+"Alt + O" = "show_mission_control_all"
+
+# Column
+# Rift cannot set an absolute width. Shrink to the minimum of 1/3, and then add 1/3.
+"Alt + A" = [{ resize_window_by = { amount = -1.0 } }, { resize_window_by = { amount = 0.33334 } }, "center_selection"]
+"Alt + C" = "center_selection"
+"Alt + Shift + C" = "center_selection"
+"Alt + R" = { switch_preset_column_width = { backwards = false } }
+"Alt + Shift + R" = { switch_preset_column_width = { backwards = true } }
+"Alt + Minus" = { resize_window_by = { amount = -0.1 } }
+"Alt + Equal" = { resize_window_by = { amount = 0.1 } }
+"Alt + Shift + Minus" = { resize_window_shrink = "vertical" }
+"Alt + Shift + Equal" = { resize_window_grow = "vertical" }
+"Alt + BracketLeft" = { consume_or_expel_window = "left" }
+"Alt + BracketRight" = { consume_or_expel_window = "right" }
+"Alt + Comma" = { join_window = "right" }
+"Alt + Period" = "unjoin_windows"
+
+# Layout
+"Alt + W" = "toggle_stack"
+"Alt + Shift + W" = { set_workspace_layout = { mode = "traditional" } }
+"Alt + Ctrl + W" = { set_workspace_layout = { mode = "scrolling" } }
+
+# Window: Focus
+"Alt + H" = { move_focus = "left" }
+"Alt + J" = { move_focus = "down" }
+"Alt + K" = { move_focus = "up" }
+"Alt + L" = { move_focus = "right" }
+
+# Window: Move
+"Alt + Shift + H" = { move_node = "left" }
+"Alt + Shift + J" = { move_node = "down" }
+"Alt + Shift + K" = { move_node = "up" }
+"Alt + Shift + L" = { move_node = "right" }
+
+# Workspace: Focus. true skips empty workspaces.
+"Alt + N" = { next_workspace = true }
+"Alt + P" = { prev_workspace = true }
+"Alt + Backquote" = "switch_to_last_workspace"
+"Alt + 1" = { switch_to_workspace = 0 }
+"Alt + 2" = { switch_to_workspace = 1 }
+"Alt + 3" = { switch_to_workspace = 2 }
+"Alt + 4" = { switch_to_workspace = 3 }
+"Alt + 5" = { switch_to_workspace = 4 }
+"Alt + 6" = { switch_to_workspace = 5 }
+"Alt + 7" = { switch_to_workspace = 6 }
+"Alt + 8" = { switch_to_workspace = 7 }
+"Alt + 9" = { switch_to_workspace = 8 }
+"Alt + 0" = { switch_to_workspace = 9 }
+
+# Workspace: Move
+"Alt + Shift + N" = { move_window_to_workspace = { workspace = "next", follow = true } }
+"Alt + Shift + P" = { move_window_to_workspace = { workspace = "prev", follow = true } }
+"Alt + Shift + 1" = { move_window_to_workspace = { workspace = 0, follow = true } }
+"Alt + Shift + 2" = { move_window_to_workspace = { workspace = 1, follow = true } }
+"Alt + Shift + 3" = { move_window_to_workspace = { workspace = 2, follow = true } }
+"Alt + Shift + 4" = { move_window_to_workspace = { workspace = 3, follow = true } }
+"Alt + Shift + 5" = { move_window_to_workspace = { workspace = 4, follow = true } }
+"Alt + Shift + 6" = { move_window_to_workspace = { workspace = 5, follow = true } }
+"Alt + Shift + 7" = { move_window_to_workspace = { workspace = 6, follow = true } }
+"Alt + Shift + 8" = { move_window_to_workspace = { workspace = 7, follow = true } }
+"Alt + Shift + 9" = { move_window_to_workspace = { workspace = 8, follow = true } }
+"Alt + Shift + 0" = { move_window_to_workspace = { workspace = 9, follow = true } }
+"Alt + Shift + M" = { move_workspace_to_display = { selector = "next", wrap_around = true } }
+
+# Monitor: Focus
+"Alt + Ctrl + H" = { focus_display = "left" }
+"Alt + Ctrl + J" = { focus_display = "down" }
+"Alt + Ctrl + K" = { focus_display = "up" }
+"Alt + Ctrl + L" = { focus_display = "right" }
+"Alt + Ctrl + Left" = { focus_display = "left" }
+"Alt + Ctrl + Down" = { focus_display = "down" }
+"Alt + Ctrl + Up" = { focus_display = "up" }
+"Alt + Ctrl + Right" = { focus_display = "right" }
+"Alt + Ctrl + N" = { focus_display = "next" }
+"Alt + Ctrl + P" = { focus_display = "prev" }
+
+# Monitor: Move Window
+"Alt + Ctrl + Shift + H" = { move_window_to_display = { selector = "left" } }
+"Alt + Ctrl + Shift + J" = { move_window_to_display = { selector = "down" } }
+"Alt + Ctrl + Shift + K" = { move_window_to_display = { selector = "up" } }
+"Alt + Ctrl + Shift + L" = { move_window_to_display = { selector = "right" } }
+"Alt + Ctrl + Shift + Left" = { move_window_to_display = { selector = "left" } }
+"Alt + Ctrl + Shift + Down" = { move_window_to_display = { selector = "down" } }
+"Alt + Ctrl + Shift + Up" = { move_window_to_display = { selector = "up" } }
+"Alt + Ctrl + Shift + Right" = { move_window_to_display = { selector = "right" } }
+"Alt + Ctrl + Shift + N" = { move_window_to_display = { selector = "next" } }
+"Alt + Ctrl + Shift + P" = { move_window_to_display = { selector = "prev" } }
+
+# Modes
+"Alt + Semicolon" = { binding_mode = "service" }
+
+# Not ported, because rift has no command for them:
+# - AeroSpace: close all windows but current, native fullscreen, flatten, swap, fine height resize
+# - niri: focus or move to the first or last column, expand column, center visible columns,
+#   windowed fullscreen, reset or preset window height, reorder workspaces, move a column to a
+#   workspace or monitor, session actions, wheel binds
+# Not ported, for other reasons:
+# - AeroSpace workspaces A, B, and C: dropped
+# - niri notifications, caffeine, launcher, and clipboard: Linux tools
+# - niri media, brightness, and screenshot keys: macOS and kanata handle them
+# - niri workspace to monitor by direction: Alt+Shift+M covers it
+# - niri arrow, Home, End, and Page keys: apps use Alt+arrows to move through text
+
+[binding_modes.service]
+"Escape" = ["reload_config", { binding_mode = "default" }]
+# Up and down act only in the traditional layout.
+"H" = [{ join_window = "left" }, { binding_mode = "default" }]
+"J" = [{ join_window = "down" }, { binding_mode = "default" }]
+"K" = [{ join_window = "up" }, { binding_mode = "default" }]
+"L" = [{ join_window = "right" }, { binding_mode = "default" }]
+"Equal" = ["balance", { binding_mode = "default" }]
+"R" = { binding_mode = "resize" }
+
+[binding_modes.resize]
+"Escape" = { binding_mode = "default" }
+"Enter" = { binding_mode = "default" }
+"H" = { resize_window_by = { amount = -0.05 } }
+"L" = { resize_window_by = { amount = 0.05 } }
+"J" = { resize_window_grow = "vertical" }
+"K" = { resize_window_shrink = "vertical" }
+"Shift + H" = { resize_window_by = { amount = -0.01 } }
+"Shift + L" = { resize_window_by = { amount = 0.01 } }
+"Equal" = ["balance", { binding_mode = "default" }]
