@@ -9,11 +9,11 @@
       "src": "https://github.com/pechorin/any-jump.vim"
     },
     "blink-ripgrep.nvim": {
-      "rev": "b0d8c696fd17a6084653ac00fab5efb06a64fd26",
+      "rev": "89b8c39c682e068fa1460869497ad9cc8cca11aa",
       "src": "https://github.com/mikavilpas/blink-ripgrep.nvim"
     },
     "blink.cmp": {
-      "rev": "8f2c81103f2ca612fb8c7a81e493677e38fb1756",
+      "rev": "1601e16a46e2d1d62cf0e00a12ffbd792b6f7655",
       "src": "https://github.com/saghen/blink.cmp",
       "version": "'main'"
     },
@@ -66,7 +66,7 @@
       "src": "https://github.com/monaqa/dial.nvim"
     },
     "diffbandit.nvim": {
-      "rev": "05f02b13c782eb35d90007797e10046ca9abb968",
+      "rev": "a16aac5ce5431d9fcf1a28c6cc9338a61473f0f1",
       "src": "https://github.com/CoreyKaylor/diffbandit.nvim"
     },
     "eyeliner.nvim": {
@@ -166,7 +166,7 @@
       "src": "https://github.com/chrisgrieser/nvim-lsp-endhints"
     },
     "nvim-lspconfig": {
-      "rev": "37967137030908f63fe654affe22d71cd2abf7d1",
+      "rev": "82a7c21e36349252857e12188f991c0316d1fa9e",
       "src": "https://github.com/neovim/nvim-lspconfig"
     },
     "nvim-navic": {
@@ -190,11 +190,11 @@
       "src": "https://github.com/chrisgrieser/nvim-tinygit"
     },
     "nvim-tree.lua": {
-      "rev": "74803662e2e29662212f9259813db8126e2781db",
+      "rev": "eae46af7294b148f37a8e937ae541340be5a02b2",
       "src": "https://github.com/nvim-tree/nvim-tree.lua"
     },
     "nvim-treesitter": {
-      "rev": "5cc7f4c105f890c010edd75d70537d2062517b7e",
+      "rev": "d8d58084b773d2dcb5bed45567266f8d5694c9f4",
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
@@ -232,7 +232,7 @@
       "src": "https://github.com/cenk1cenk2/schema-companion.nvim"
     },
     "schemastore.nvim": {
-      "rev": "4f7d4505414eded328f84060be14b5d26b77f464",
+      "rev": "1b20a98e6d95d2c1f9bb486417e5de1a3ff64296",
       "src": "https://github.com/b0o/schemastore.nvim"
     },
     "scope.nvim": {
