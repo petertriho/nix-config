@@ -96,7 +96,7 @@ in
             rm $out/share/applications/orca-ide.desktop
             substitute ${cfg.package}/share/applications/orca-ide.desktop \
               $out/share/applications/orca-ide.desktop \
-              --replace-fail "Exec=orca-ide " "Exec=orca-ide-gui "
+              --replace-fail "Exec=${cfg.package}/bin/orca-ide " "Exec=orca-ide-gui "
 
             # Fail loudly if the llm-agents layout changes.
             for cmd in orca orca-ide orca-ide-gui; do
